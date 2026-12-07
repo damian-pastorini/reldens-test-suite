@@ -21,7 +21,6 @@ class DatabaseResetUtility
         this.config = config;
         this.databaseNamePattern = /^[A-Za-z0-9_]+$/;
         this.productionPath = FileHandler.joinPaths(process.cwd(), 'migrations', 'production');
-        this.developmentPath = FileHandler.joinPaths(process.cwd(), 'migrations', 'development');
         this.fixturesPath = FileHandler.joinPaths(suiteRoot, 'tests', 'fixtures');
         this.schemaFiles = [
             {path: this.fixturesPath, file: 'database-drop-tables.sql', label: 'Drop tables'},
@@ -29,7 +28,11 @@ class DatabaseResetUtility
         ];
         this.seedFiles = seedFiles || [
             {path: this.productionPath, file: 'reldens-basic-config-v4.0.0.sql', label: 'Basic config'},
-            {path: this.developmentPath, file: 'reldens-test-sample-data-v4.0.0.sql', label: 'Test sample data'}
+            {
+                path: FileHandler.joinPaths(suiteRoot, 'migrations'),
+                file: 'reldens-test-sample-data-v4.0.0.sql',
+                label: 'Test sample data'
+            }
         ];
     }
 
