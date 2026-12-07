@@ -13,8 +13,8 @@ class GenerateEntitiesFixtures
 {
     async generate(outputFileName)
     {
-        let reldensModuleLibPath = FileHandler.joinPaths(__dirname, '..', '..', 'lib');
-        let projectRoot = FileHandler.joinPaths(__dirname, '..', '..', '..');
+        let reldensModuleLibPath = FileHandler.joinPaths(process.cwd(), 'lib');
+        let projectRoot = FileHandler.joinPaths(process.cwd(), '..');
         let bucketFullPath = FileHandler.joinPaths(projectRoot, 'theme', 'default');
         let distPath = FileHandler.joinPaths(projectRoot, 'dist');
         let storageDriver = process.env.RELDENS_STORAGE_DRIVER || 'knex';

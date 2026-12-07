@@ -14,8 +14,8 @@ class GenerateCompleteComparison
     async generate()
     {
         Logger.info('Starting complete comparison analysis...');
-        let projectRoot = FileHandler.joinPaths(__dirname, '..', '..', '..');
-        let reldensModuleLibPath = FileHandler.joinPaths(__dirname, '..', '..', 'lib');
+        let projectRoot = FileHandler.joinPaths(process.cwd(), '..');
+        let reldensModuleLibPath = FileHandler.joinPaths(process.cwd(), 'lib');
         let generatedEntitiesPath = FileHandler.joinPaths(projectRoot, 'src', 'generated-entities');
         let report = {
             timestamp: new Date().toISOString(),
