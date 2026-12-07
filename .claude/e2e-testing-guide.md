@@ -1,7 +1,9 @@
 # E2E Testing Guide
 
-Playwright end-to-end suite under `tests/e2e/`. It boots a real Reldens server against a real database and
-drives the real client in a browser.
+Playwright end-to-end suite under `tests/e2e/` of `@reldens/test-suite`. It boots a real Reldens server against a real
+database and drives the real client in a browser. The commands run from the tested reldens checkout (its `package.json`
+scripts call the suite runners), which keeps `tests/config.json`, the `test-results/` output and the `lib/`,
+`migrations/production/` and `theme/` the tests read; the suite runs its own Playwright (`@playwright/test`).
 
 ALL TESTS (UNIT, INTEGRATION, E2E) MUST ALWAYS RUN IN THEIR OWN SELF-HOSTED ENVIRONMENT: the e2e suite boots its own
 server (see "App under test") and the unit and integration tests run with `RELDENS_TESTS_CONFIRMED=1 npm run
@@ -131,16 +133,16 @@ Do NOT point `tests/config.json` at the app database.
 
 `--db-reset` rebuilds the e2e database from scratch on every run, so each run starts from the same content:
 `DatabaseResetUtility` (`tests/database-reset-utility.js`) drops every table of the configured database with
-`tests/fixtures/database-drop-tables.sql`, then runs the production scripts from `migrations/production`:
+`tests/fixtures/database-drop-tables.sql`, then runs the production scripts from the project `migrations/production`:
 `reldens-install-v4.0.0.sql`, `reldens-basic-config-v4.0.0.sql` and `reldens-sample-data-v4.0.0.sql`. The
-self-hosted integration tests (`npm run test:default`) run the same drop and install before the basic config and
-`migrations/development/reldens-test-sample-data-v4.0.0.sql`. Tables or columns left by an older schema never
+self-hosted integration tests (`npm run test:default`) run the same drop and install before the basic config and the
+suite test data `migrations/reldens-test-sample-data-v4.0.0.sql`. Tables or columns left by an older schema never
 survive a reset.
 
 ### Sample data files sync
 
-`migrations/development/reldens-test-sample-data-v4.0.0.sql` is a copy of `migrations/production/reldens-sample-data-v4.0.0.sql`
-plus the test-only rows (ids 100+ and 1001+). Every change to one of them, including the rows seeded by a new
+The suite `migrations/reldens-test-sample-data-v4.0.0.sql` is a copy of the reldens
+`migrations/production/reldens-sample-data-v4.0.0.sql` plus the test-only rows (ids 100+ and 1001+). Every change to one of them, including the rows seeded by a new
 `migrations/development/*-sql-update.sql`, must be applied to the other one in the same change: when they drift, a
 database last reset by the unit tests misses the e2e data (the `root2` and `root3` accounts were only in the production
 file until 2026-10-12). Every checkout uses its own `dbName` in `tests/config.json`, never a database shared with
@@ -174,7 +176,8 @@ appends its name (`e2e-deleted-room-players-p1`), since every instance shares th
 The suite runs against its OWN app instance, never a shared project (like a demo or a development project): its
 `.env`, `generated-entities/` and theme are the ones the server reads.
 
-`tests/config.json` is local and gitignored, create it from `tests/config.json.dist`. Its `serverPath` defaults to
+`tests/config.json` is local to the checkout and gitignored, `npx reldens-test-suite createTestsConfig` creates it from
+the suite `tests/config.json.dist`. Its `serverPath` defaults to
 `../app`, a project next to the Reldens checkout. A relative `serverPath` is resolved from the folder the tests
 run in (`tests/server-path-resolver.js`), an absolute path is used as it is.
 
