@@ -15,6 +15,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { AdminPanelSession } = require('./helpers/admin-panel-session');
 const { ChangePointsSteps } = require('./helpers/change-points-steps');
@@ -25,8 +26,8 @@ const { RoomObjectsApi } = require('./helpers/room-objects-api');
 const { SecurityApi } = require('./helpers/security-api');
 const { WalkableTileLocator } = require('./helpers/walkable-tile-locator');
 const { Login } = require('./helpers/login');
-const { FileHandler } = require('@reldens/server-utils');
-const { sc } = require('@reldens/utils');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { sc } = projectRequire('@reldens/utils');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

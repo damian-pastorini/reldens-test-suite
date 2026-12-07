@@ -12,13 +12,14 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { LongRunShowcase } = require('./long-run-showcase');
 const { RecordingStepReadTimer } = require('./recording-step-read-timer');
 const { MovementScenario } = require('./movement-scenario');
 const { E2eSeedAndRestoreApi } = require('./e2e-seed-and-restore-api');
 const { SceneInterpolationProbe } = require('./scene-interpolation-probe');
 const { WalkableTileLocator } = require('./walkable-tile-locator');
-const { sc } = require('@reldens/utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class SceneInterpolationShowcase
 {

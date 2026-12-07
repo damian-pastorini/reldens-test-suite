@@ -4,12 +4,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { AdsRewardClaimsBuilder } = require('./fixtures/ads-reward-claims-builder');
-const { AdsConst } = require('../lib/ads/constants');
-const { GameConst } = require('../lib/game/constants');
+const { AdsConst } = projectRequire('./lib/ads/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { Logger } = require('@reldens/utils');
+const { Logger } = projectRequire('@reldens/utils');
 
 class TestAdsMessagesGuards extends BaseTest
 {

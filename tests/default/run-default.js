@@ -7,8 +7,9 @@
  *
  */
 
-const { FileHandler } = require('@reldens/server-utils');
-const { Logger, sc } = require('@reldens/utils');
+const { projectRequire, suiteRoot } = require('../project-require');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { Logger, sc } = projectRequire('@reldens/utils');
 const { DatabaseResetUtility } = require('../database-reset-utility');
 const { BaseTest } = require('../base-test');
 const { ServerLauncher } = require('./server-launcher');
@@ -19,7 +20,7 @@ class RunDefault
 
     constructor()
     {
-        this.testsDir = FileHandler.joinPaths(process.cwd(), 'tests');
+        this.testsDir = FileHandler.joinPaths(suiteRoot, 'tests');
         this.configFile = FileHandler.joinPaths(this.testsDir, 'config.json');
         this.launcher = new ServerLauncher();
         this.config = {};

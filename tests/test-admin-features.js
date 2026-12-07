@@ -4,9 +4,10 @@
  *
  */
 
+const { projectRequire, suiteRoot } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { Logger } = require('@reldens/utils');
-const { FileHandler } = require('@reldens/server-utils');
+const { Logger } = projectRequire('@reldens/utils');
+const { FileHandler } = projectRequire('@reldens/server-utils');
 const { FeaturesTestData } = require('./fixtures/features-test-data');
 const { CrudTestData } = require('./fixtures/crud-test-data');
 const { ServerPathResolver } = require('./server-path-resolver');
@@ -364,7 +365,7 @@ class TestAdminFeatures extends BaseTest
     async createTestAudioFile()
     {
         let filename = this.testPrefix+'-audio.mp3';
-        let fixtureFilePath = FileHandler.joinPaths(process.cwd(), 'tests', 'fixtures', 'test-audio.mp3');
+        let fixtureFilePath = FileHandler.joinPaths(suiteRoot, 'tests', 'fixtures', 'test-audio.mp3');
         if(!FileHandler.exists(fixtureFilePath)){
             throw new Error('Test fixture file not found: '+fixtureFilePath);
         }

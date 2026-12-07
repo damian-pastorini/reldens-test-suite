@@ -11,6 +11,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { DeathReviveSteps } = require('./helpers/death-revive-steps');
 const { DeathReviveShowcase } = require('./helpers/death-revive-showcase');
@@ -19,7 +20,7 @@ const { AdMessagesPlayer } = require('./helpers/ad-messages-player');
 const { GameplayE2eStateApi } = require('./helpers/gameplay-e2e-state-api');
 const { Login } = require('./helpers/login');
 const { Selectors } = require('./selectors');
-const { AdsConst } = require('../../lib/ads/constants');
+const { AdsConst } = projectRequire('./lib/ads/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

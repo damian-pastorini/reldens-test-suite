@@ -9,11 +9,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ItemsGrowthApplierBuilder } = require('./fixtures/items-growth-applier-builder');
-const { Processor } = require('../lib/inventory/server/exchange/processor');
-const { RequirementsCollection, RewardsCollection } = require('@reldens/items-system');
-const { sc } = require('@reldens/utils');
+const { Processor } = projectRequire('./lib/inventory/server/exchange/processor');
+const { RequirementsCollection, RewardsCollection } = projectRequire('@reldens/items-system');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestExchangeProcessorEquipped extends BaseTest
 {

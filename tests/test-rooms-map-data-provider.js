@@ -4,8 +4,9 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { RoomsMapDataProvider } = require('../lib/admin/server/rooms-map-data-provider');
+const { RoomsMapDataProvider } = projectRequire('./lib/admin/server/rooms-map-data-provider');
 
 class TestRoomsMapDataProvider extends BaseTest
 {

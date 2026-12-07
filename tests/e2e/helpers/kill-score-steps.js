@@ -15,6 +15,7 @@
  *
  */
 
+const { projectRequire, suiteRoot } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { BaseE2eTest } = require('../base-e2e-test');
 const { Login } = require('./login');
@@ -28,8 +29,8 @@ const { LongRunShowcase } = require('./long-run-showcase');
 const { SecurityApi } = require('./security-api');
 const { TimeConstants } = require('./time-constants');
 const { Selectors } = require('../selectors');
-const { FileHandler } = require('@reldens/server-utils');
-const { sc } = require('@reldens/utils');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class KillScoreSteps
 {
@@ -40,7 +41,7 @@ class KillScoreSteps
     static LATE_SCORE_WALK_KEYS = ['ArrowDown', 'ArrowUp'];
     static LATE_SCORE_WALK_MS = TimeConstants.SERVER_RESPONSE / 2;
     static CALLS_KEY_PREFIX = 'killScore.';
-    static STORED_HTML_PATH = FileHandler.joinPaths(process.cwd(), 'tests', 'e2e', 'assets', 'stored-html-payload.html');
+    static STORED_HTML_PATH = FileHandler.joinPaths(suiteRoot, 'tests', 'e2e', 'assets', 'stored-html-payload.html');
 
     static async createHtmlNamedPlayer(gameConfig, e2eGroup, username)
     {

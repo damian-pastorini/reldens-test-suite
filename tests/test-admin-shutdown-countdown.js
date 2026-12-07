@@ -10,12 +10,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ScheduledTimeouts } = require('./fixtures/scheduled-timeouts');
-const { ShutdownSubscriber } = require('../lib/admin/server/subscribers/shutdown-subscriber');
-const { ServerManager } = require('../lib/game/server/manager');
-const { RoomScene } = require('../lib/rooms/server/scene');
-const { ChatConst } = require('../lib/chat/constants');
+const { ShutdownSubscriber } = projectRequire('./lib/admin/server/subscribers/shutdown-subscriber');
+const { ServerManager } = projectRequire('./lib/game/server/manager');
+const { RoomScene } = projectRequire('./lib/rooms/server/scene');
+const { ChatConst } = projectRequire('./lib/chat/constants');
 
 class TestAdminShutdownCountdown extends BaseTest
 {

@@ -15,11 +15,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { CrazyGamesProviderBuilder } = require('./fixtures/crazy-games-provider-builder');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { AdsConst } = require('../lib/ads/constants');
-const { Logger } = require('@reldens/utils');
+const { AdsConst } = projectRequire('./lib/ads/constants');
+const { Logger } = projectRequire('@reldens/utils');
 
 class TestCrazyGamesVideoAds extends BaseTest
 {

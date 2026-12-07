@@ -13,6 +13,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { Selectors } = require('../selectors');
 const { TimeConstants } = require('./time-constants');
@@ -22,7 +23,7 @@ const { RoomObjectsApi } = require('./room-objects-api');
 const { E2eSeedAndRestoreApi } = require('./e2e-seed-and-restore-api');
 const { GameplayE2eStateApi } = require('./gameplay-e2e-state-api');
 const { RoomMessagesRecorder } = require('./room-messages-recorder');
-const { sc } = require('@reldens/utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class Login
 {

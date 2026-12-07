@@ -9,11 +9,12 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { AdminPanelSession } = require('./helpers/admin-panel-session');
 const { E2eSeedAndRestoreApi } = require('./helpers/e2e-seed-and-restore-api');
 const { Selectors } = require('./selectors');
-const { RoomsConst } = require('../../lib/rooms/constants');
+const { RoomsConst } = projectRequire('./lib/rooms/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

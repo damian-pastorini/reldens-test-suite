@@ -4,11 +4,12 @@
  *
  */
 
+const { projectRequire, suiteRoot } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const ActionsTranslations = require('../lib/actions/client/snippets/en_US');
-const InventoryTranslations = require('../lib/inventory/client/snippets/en_US');
-const UsersTranslations = require('../lib/users/client/snippets/en_US');
-const { FileHandler } = require('@reldens/server-utils');
+const ActionsTranslations = projectRequire('./lib/actions/client/snippets/en_US');
+const InventoryTranslations = projectRequire('./lib/inventory/client/snippets/en_US');
+const UsersTranslations = projectRequire('./lib/users/client/snippets/en_US');
+const { FileHandler } = projectRequire('@reldens/server-utils');
 
 class TestSampleDataSpanishSnippets extends BaseTest
 {
@@ -19,7 +20,7 @@ class TestSampleDataSpanishSnippets extends BaseTest
         this.spanishLocaleId = 2;
         this.sampleDataPaths = [
             FileHandler.joinPaths(process.cwd(), 'migrations', 'production', 'reldens-sample-data-v4.0.0.sql'),
-            FileHandler.joinPaths(process.cwd(), 'migrations', 'development', 'reldens-test-sample-data-v4.0.0.sql')
+            FileHandler.joinPaths(suiteRoot, 'migrations', 'reldens-test-sample-data-v4.0.0.sql')
         ];
         this.englishSnippets = Object.assign(
             this.flattenSnippets('actions.death.', ActionsTranslations.actions.death),

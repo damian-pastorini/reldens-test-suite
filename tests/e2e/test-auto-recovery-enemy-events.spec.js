@@ -17,6 +17,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { AutoRecoverySteps } = require('./helpers/auto-recovery-steps');
 const { AutoRecoveryShowcase } = require('./helpers/auto-recovery-showcase');
@@ -28,8 +29,8 @@ const { RoomObjectsApi } = require('./helpers/room-objects-api');
 const { TestCombatDeath } = require('./helpers/test-combat-death');
 const { Login } = require('./helpers/login');
 const { TimeConstants } = require('./helpers/time-constants');
-const { ActionsConst } = require('../../lib/actions/constants');
-const { UsersConst } = require('../../lib/users/constants');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const { UsersConst } = projectRequire('./lib/users/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

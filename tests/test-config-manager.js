@@ -4,9 +4,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { ConfigManager } = require('../lib/config/server/manager');
-const { ConfigConst } = require('../lib/config/constants');
+const { ConfigManager } = projectRequire('./lib/config/server/manager');
+const { ConfigConst } = projectRequire('./lib/config/constants');
 
 class TestConfigManager extends BaseTest
 {

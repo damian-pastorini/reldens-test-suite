@@ -13,12 +13,13 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { CollectGameData } = require('./collect-game-data');
 const { ServerTeardown } = require('./server-teardown');
 const { E2eServerInstances } = require('./helpers/e2e-server-instances');
 const { E2eInstance } = require('./helpers/e2e-instance');
 const { ServerPathResolver } = require('../server-path-resolver');
-const { Logger, sc } = require('@reldens/utils');
+const { Logger, sc } = projectRequire('@reldens/utils');
 
 class ForkedServerInstance
 {

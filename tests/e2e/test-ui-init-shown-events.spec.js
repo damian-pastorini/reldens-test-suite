@@ -14,6 +14,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { ClientEventsRecorder } = require('./helpers/client-events-recorder');
 const { TeamSteps } = require('./helpers/team-steps');
@@ -22,7 +23,7 @@ const { TradeSteps } = require('./helpers/trade-steps');
 const { NpcDialogSteps } = require('./helpers/npc-dialog-steps');
 const { Phaser } = require('./helpers/phaser');
 const { TimeConstants } = require('./helpers/time-constants');
-const { TeamsConst } = require('../../lib/teams/constants');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

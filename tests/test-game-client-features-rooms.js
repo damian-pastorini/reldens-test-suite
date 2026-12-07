@@ -11,10 +11,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { GameClient } = require('../lib/game/client/game-client');
-const { GameConst } = require('../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { GameClient } = projectRequire('./lib/game/client/game-client');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestGameClientFeaturesRooms extends BaseTest
 {

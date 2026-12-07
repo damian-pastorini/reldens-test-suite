@@ -11,9 +11,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { CollisionsBaseTest } = require('./fixtures/collisions-base-test');
-const { AnimationObject } = require('../lib/objects/server/object/type/animation-object');
-const { WorldConst } = require('../lib/world/constants');
+const { AnimationObject } = projectRequire('./lib/objects/server/object/type/animation-object');
+const { WorldConst } = projectRequire('./lib/world/constants');
 
 class TestCollisionsPlayersAndObjects extends CollisionsBaseTest
 {

@@ -8,10 +8,11 @@
  *
  */
 
-const { RoomGame } = require('../../lib/rooms/server/game');
-const { RoomScene } = require('../../lib/rooms/server/scene');
-const { RoomChat } = require('../../lib/chat/server/room-chat');
-const { ActivePlayers } = require('../../lib/game/server/memory/active-players');
+const { projectRequire } = require('../project-require');
+const { RoomGame } = projectRequire('./lib/rooms/server/game');
+const { RoomScene } = projectRequire('./lib/rooms/server/scene');
+const { RoomChat } = projectRequire('./lib/chat/server/room-chat');
+const { ActivePlayers } = projectRequire('./lib/game/server/memory/active-players');
 
 class ActiveSessionsBuilder
 {

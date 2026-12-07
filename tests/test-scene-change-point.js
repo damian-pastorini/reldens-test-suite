@@ -4,9 +4,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { SceneChangeRoomBuilder } = require('./fixtures/scene-change-room-builder');
-const { GameConst } = require('../lib/game/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestSceneChangePoint extends BaseTest
 {

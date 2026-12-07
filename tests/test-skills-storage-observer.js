@@ -8,10 +8,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { StorageObserver } = require('../lib/actions/server/storage-observer');
-const { ModifiersGenerator } = require('../lib/actions/server/storage/modifiers-generator');
-const { ModifierConst } = require('@reldens/modifiers');
+const { StorageObserver } = projectRequire('./lib/actions/server/storage-observer');
+const { ModifiersGenerator } = projectRequire('./lib/actions/server/storage/modifiers-generator');
+const { ModifierConst } = projectRequire('@reldens/modifiers');
 
 class TestSkillsStorageObserver extends BaseTest
 {

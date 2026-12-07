@@ -19,6 +19,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { TeamSteps } = require('./team-steps');
 const { RoomMessagesRecorder } = require('./room-messages-recorder');
@@ -29,9 +30,9 @@ const { ParallelSpecGroups } = require('./parallel-spec-groups');
 const { SecurityApi } = require('./security-api');
 const { RoomMovementApi } = require('./room-movement-api');
 const { TimeConstants } = require('./time-constants');
-const { InventoryConst } = require('../../../lib/inventory/constants');
-const { ObjectsConst } = require('../../../lib/objects/constants');
-const { GameConst } = require('../../../lib/game/constants');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TradeSteps
 {

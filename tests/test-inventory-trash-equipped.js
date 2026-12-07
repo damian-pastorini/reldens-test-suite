@@ -11,11 +11,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const timersPromises = require('timers/promises');
 const { BaseTest } = require('./base-test');
-const { InventoryMessageActions } = require('../lib/inventory/server/message-actions');
-const { InventoryConst } = require('../lib/inventory/constants');
-const { ErrorManager, Logger } = require('@reldens/utils');
+const { InventoryMessageActions } = projectRequire('./lib/inventory/server/message-actions');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
+const { ErrorManager, Logger } = projectRequire('@reldens/utils');
 
 class TestInventoryTrashEquipped extends BaseTest
 {

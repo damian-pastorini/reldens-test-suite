@@ -10,14 +10,15 @@
  *
  */
 
-const { GameOverReviveMessage } = require('../../lib/actions/client/game-over-revive-message');
-const { Translator } = require('../../lib/snippets/translator');
-const { TranslationsMapper } = require('../../lib/snippets/client/translations-mapper');
-const { SnippetsConst } = require('../../lib/snippets/constants');
-const { ActionsConst } = require('../../lib/actions/constants');
-const ActionsTranslations = require('../../lib/actions/client/snippets/en_US');
-const { FileHandler } = require('@reldens/server-utils');
-const TemplateEngineRender = require('mustache');
+const { projectRequire } = require('../project-require');
+const { GameOverReviveMessage } = projectRequire('./lib/actions/client/game-over-revive-message');
+const { Translator } = projectRequire('./lib/snippets/translator');
+const { TranslationsMapper } = projectRequire('./lib/snippets/client/translations-mapper');
+const { SnippetsConst } = projectRequire('./lib/snippets/constants');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const ActionsTranslations = projectRequire('./lib/actions/client/snippets/en_US');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const TemplateEngineRender = projectRequire('mustache');
 
 class GameOverReviveMessageBuilder
 {

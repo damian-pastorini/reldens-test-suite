@@ -20,11 +20,12 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { RoomObjectsState } = require('./room-objects-state');
 const { RoomAnchoredPlacement } = require('./room-anchored-placement');
 const { RoomEnemiesReset } = require('./room-enemies-reset');
-const { GameConst } = require('../../../lib/game/constants');
-const { Logger, sc } = require('@reldens/utils');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { Logger, sc } = projectRequire('@reldens/utils');
 
 class RoomEnemyPlacement
 {

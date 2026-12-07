@@ -4,13 +4,14 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ClanFixturesBuilder } = require('./fixtures/clan-fixtures-builder');
 const { ServerMessengerPropsBuilder } = require('./fixtures/server-messenger-props-builder');
-const { ClanLeave } = require('../lib/teams/server/message-actions/clan-leave');
-const { TeamsPlugin } = require('../lib/teams/server/plugin');
-const { RoomScene } = require('../lib/rooms/server/scene');
-const { EventsManager, sc } = require('@reldens/utils');
+const { ClanLeave } = projectRequire('./lib/teams/server/message-actions/clan-leave');
+const { TeamsPlugin } = projectRequire('./lib/teams/server/plugin');
+const { RoomScene } = projectRequire('./lib/rooms/server/scene');
+const { EventsManager, sc } = projectRequire('@reldens/utils');
 const timersPromises = require('timers/promises');
 
 class TestClanModifiersStatsPersistence extends BaseTest

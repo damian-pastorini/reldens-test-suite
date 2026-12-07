@@ -15,6 +15,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { CharacterCreation } = require('./helpers/character-creation');
 const { DirectFormSubmit } = require('./helpers/direct-form-submit');
@@ -24,8 +25,8 @@ const { Login } = require('./helpers/login');
 const { SecurityApi } = require('./helpers/security-api');
 const { ServerEventsApi } = require('./helpers/server-events-api');
 const { Selectors } = require('./selectors');
-const { GameConst } = require('../../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

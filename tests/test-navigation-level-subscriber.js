@@ -4,10 +4,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { NavigationLevelSubscriber } = require('../lib/admin/server/subscribers/navigation-level-subscriber');
-const { EntitiesConfigOverrides } = require('../lib/admin/server/entities-config-override');
-const { entitiesTranslations } = require('../generated-entities/entities-translations');
+const { NavigationLevelSubscriber } = projectRequire('./lib/admin/server/subscribers/navigation-level-subscriber');
+const { EntitiesConfigOverrides } = projectRequire('./lib/admin/server/entities-config-override');
+const { entitiesTranslations } = projectRequire('./generated-entities/entities-translations');
 
 class TestNavigationLevelSubscriber extends BaseTest
 {

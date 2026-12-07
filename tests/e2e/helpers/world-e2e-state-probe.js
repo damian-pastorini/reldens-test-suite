@@ -10,10 +10,11 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { RoomMovementState } = require('./room-movement-state');
 const { RoomPlayerPlacement } = require('./room-player-placement');
-const { GameConst } = require('../../../lib/game/constants');
-const { Logger, sc } = require('@reldens/utils');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { Logger, sc } = projectRequire('@reldens/utils');
 
 class WorldE2eStateProbe
 {

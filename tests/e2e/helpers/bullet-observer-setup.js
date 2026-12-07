@@ -10,13 +10,14 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { Login } = require('./login');
 const { TeamSteps } = require('./team-steps');
 const { MovementScenario } = require('./movement-scenario');
 const { RoomObjectsApi } = require('./room-objects-api');
-const { GameConst } = require('../../../lib/game/constants');
-const { ObjectsConst } = require('../../../lib/objects/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
 
 class BulletObserverSetup
 {

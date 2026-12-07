@@ -4,12 +4,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { IpListsEntitySubscriber } = require('../lib/admin/server/subscribers/ip-lists-entity-subscriber');
-const { IpListsUpgradeGuard } = require('../lib/game/server/ip-lists-upgrade-guard');
-const { ConfigManager } = require('../lib/config/server/manager');
-const { AppServerFactory } = require('@reldens/server-utils');
-const { EventsManager } = require('@reldens/utils');
+const { IpListsEntitySubscriber } = projectRequire('./lib/admin/server/subscribers/ip-lists-entity-subscriber');
+const { IpListsUpgradeGuard } = projectRequire('./lib/game/server/ip-lists-upgrade-guard');
+const { ConfigManager } = projectRequire('./lib/config/server/manager');
+const { AppServerFactory } = projectRequire('@reldens/server-utils');
+const { EventsManager } = projectRequire('@reldens/utils');
 
 class TestIpListsEntitySubscriber extends BaseTest
 {

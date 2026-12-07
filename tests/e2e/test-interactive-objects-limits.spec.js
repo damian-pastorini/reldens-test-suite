@@ -15,6 +15,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { TimingMiningSteps } = require('./helpers/timing-mining-steps');
 const { TimingObjectSession } = require('./helpers/timing-object-session');
@@ -26,8 +27,8 @@ const { Navigation } = require('./helpers/navigation');
 const { Phaser } = require('./helpers/phaser');
 const { Login } = require('./helpers/login');
 const { TimeConstants } = require('./helpers/time-constants');
-const { GameConst } = require('../../lib/game/constants');
-const { ObjectsConst } = require('../../lib/objects/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

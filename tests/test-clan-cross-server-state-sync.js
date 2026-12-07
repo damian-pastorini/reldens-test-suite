@@ -15,14 +15,15 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { ClanUpdatesHandler } = require('../lib/teams/server/clan-updates-handler');
-const { ClanDisconnect } = require('../lib/teams/server/message-actions/clan-disconnect');
-const { TeamsConst } = require('../lib/teams/constants');
+const { ClanUpdatesHandler } = projectRequire('./lib/teams/server/clan-updates-handler');
+const { ClanDisconnect } = projectRequire('./lib/teams/server/message-actions/clan-disconnect');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
 const { ClanServersBuilder } = require('./fixtures/clan-servers-builder');
 const { FetchStubRouteDispatcher } = require('./fixtures/fetch-stub-route-dispatcher');
 const { ScheduledTimeouts } = require('./fixtures/scheduled-timeouts');
-const { Logger } = require('@reldens/utils');
+const { Logger } = projectRequire('@reldens/utils');
 
 class TestClanCrossServerStateSync extends BaseTest
 {

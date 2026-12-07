@@ -4,11 +4,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { EntitiesLoader } = require('../lib/game/server/entities-loader');
-const { entitiesConfig } = require('../generated-entities/entities-config');
-const { entitiesTranslations } = require('../generated-entities/entities-translations');
-const { FileHandler } = require('@reldens/server-utils');
+const { EntitiesLoader } = projectRequire('./lib/game/server/entities-loader');
+const { entitiesConfig } = projectRequire('./generated-entities/entities-config');
+const { entitiesTranslations } = projectRequire('./generated-entities/entities-translations');
+const { FileHandler } = projectRequire('@reldens/server-utils');
 
 class TestEntitiesTranslationsKeys extends BaseTest
 {

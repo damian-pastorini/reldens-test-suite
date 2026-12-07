@@ -19,13 +19,14 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { PlayerTradeBuilder } = require('./fixtures/player-trade-builder');
-const { InventoryMessageActions } = require('../lib/inventory/server/message-actions');
-const { Processor } = require('../lib/inventory/server/exchange/processor');
-const { InventoryConst } = require('../lib/inventory/constants');
-const { ObjectsConst } = require('../lib/objects/constants');
-const { sc } = require('@reldens/utils');
+const { InventoryMessageActions } = projectRequire('./lib/inventory/server/message-actions');
+const { Processor } = projectRequire('./lib/inventory/server/exchange/processor');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestPlayerTradeExchanges extends BaseTest
 {

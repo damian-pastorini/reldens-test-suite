@@ -12,8 +12,9 @@
  *
  */
 
-const { GameConst } = require('../../../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { projectRequire } = require('../../project-require');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class SilentStatusServersProbe
 {

@@ -9,10 +9,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { IncreaseScoreOnKillBuilder } = require('./fixtures/increase-score-on-kill-builder');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { Logger } = require('@reldens/utils');
+const { Logger } = projectRequire('@reldens/utils');
 
 class TestIncreaseScoreOnKillFailures extends BaseTest
 {

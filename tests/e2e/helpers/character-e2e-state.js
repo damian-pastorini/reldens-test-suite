@@ -11,8 +11,9 @@
  *
  */
 
-const { sc } = require('@reldens/utils');
-const { DeletedRoomCloser } = require('../../../lib/rooms/server/deleted-room-closer');
+const { projectRequire } = require('../../project-require');
+const { sc } = projectRequire('@reldens/utils');
+const { DeletedRoomCloser } = projectRequire('./lib/rooms/server/deleted-room-closer');
 
 class CharacterE2eState
 {

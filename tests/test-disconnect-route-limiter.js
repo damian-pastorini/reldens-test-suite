@@ -8,11 +8,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { UserDisconnectionBuilder } = require('./fixtures/user-disconnection-builder');
-const { ServerManager } = require('../lib/game/server/manager');
-const { GameConst } = require('../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { ServerManager } = projectRequire('./lib/game/server/manager');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestDisconnectRouteLimiter extends BaseTest
 {

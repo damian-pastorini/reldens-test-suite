@@ -10,6 +10,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { EnemiesWanderSummary } = require('./helpers/enemies-wander-summary');
 const { Login } = require('./helpers/login');
@@ -18,9 +19,9 @@ const { PhaserRange } = require('./helpers/phaser-range');
 const { RoomObjectsApi } = require('./helpers/room-objects-api');
 const { TestCombatDeath } = require('./helpers/test-combat-death');
 const { TimeConstants } = require('./helpers/time-constants');
-const { ObjectsConst } = require('../../lib/objects/constants');
-const { GameConst } = require('../../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

@@ -9,13 +9,14 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { ClientInterpolationShowcase } = require('./client-interpolation-showcase');
 const { InterpolationFramesRecorder } = require('./interpolation-frames-recorder');
 const { WalkableTileLocator } = require('./walkable-tile-locator');
 const { RoomMovementApi } = require('./room-movement-api');
 const { Navigation } = require('./navigation');
-const { sc } = require('@reldens/utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class ObjectInterpolationSteps
 {

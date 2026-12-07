@@ -26,6 +26,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { TeamSteps } = require('./team-steps');
 const { ChatSteps } = require('./chat-steps');
@@ -38,8 +39,8 @@ const { ServerEventsApi } = require('./server-events-api');
 const { CrossServerHouseAssignment } = require('./cross-server-house-assignment');
 const { TimeConstants } = require('./time-constants');
 const { Selectors } = require('../selectors');
-const { TeamsConst } = require('../../../lib/teams/constants');
-const { ChatConst } = require('../../../lib/chat/constants');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
+const { ChatConst } = projectRequire('./lib/chat/constants');
 
 class ClanSteps
 {

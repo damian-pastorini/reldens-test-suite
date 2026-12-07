@@ -11,8 +11,9 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { RoomObjectsState } = require('./room-objects-state');
-const { Logger } = require('@reldens/utils');
+const { Logger } = projectRequire('@reldens/utils');
 
 class RoomEnemiesReset
 {

@@ -4,13 +4,14 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { GuestsCleanup } = require('../lib/users/server/guests-cleanup');
-const { UsersManager } = require('../lib/users/server/manager');
-const { GameConst } = require('../lib/game/constants');
+const { GuestsCleanup } = projectRequire('./lib/users/server/guests-cleanup');
+const { UsersManager } = projectRequire('./lib/users/server/manager');
+const { GameConst } = projectRequire('./lib/game/constants');
 const { ScheduledTimeouts } = require('./fixtures/scheduled-timeouts');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { Logger } = require('@reldens/utils');
+const { Logger } = projectRequire('@reldens/utils');
 
 class TestGuestsCleanup extends BaseTest
 {

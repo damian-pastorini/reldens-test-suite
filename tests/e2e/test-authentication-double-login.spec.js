@@ -16,6 +16,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { Login } = require('./helpers/login');
 const { LoginServerApi } = require('./helpers/login-server-api');
@@ -29,7 +30,7 @@ const { RoomMovementApi } = require('./helpers/room-movement-api');
 const { ChatSteps } = require('./helpers/chat-steps');
 const { MovementScenario } = require('./helpers/movement-scenario');
 const { CharacterCreation } = require('./helpers/character-creation');
-const { GameConst } = require('../../lib/game/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 const { TimeConstants } = require('./helpers/time-constants');
 const { Selectors } = require('./selectors');
 let test = BaseE2eTest.test;

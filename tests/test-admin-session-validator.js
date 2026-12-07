@@ -4,9 +4,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { AdminSessionValidator } = require('../lib/admin/server/admin-session-validator');
-const { Encryptor } = require('@reldens/server-utils');
+const { AdminSessionValidator } = projectRequire('./lib/admin/server/admin-session-validator');
+const { Encryptor } = projectRequire('@reldens/server-utils');
 
 class TestAdminSessionValidator extends BaseTest
 {

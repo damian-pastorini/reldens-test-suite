@@ -4,12 +4,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { AnimationObject } = require('../lib/objects/server/object/type/animation-object');
-const { NpcObject } = require('../lib/objects/server/object/type/npc-object');
+const { AnimationObject } = projectRequire('./lib/objects/server/object/type/animation-object');
+const { NpcObject } = projectRequire('./lib/objects/server/object/type/npc-object');
 const { GameplayPlayerBuilder } = require('./fixtures/gameplay-player-builder');
-const { ObjectsConst } = require('../lib/objects/constants');
-const { GameConst } = require('../lib/game/constants');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestAnimationObjectActionVisibility extends BaseTest
 {

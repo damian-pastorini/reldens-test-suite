@@ -7,10 +7,11 @@
  *
  */
 
-const { Body, Box } = require('p2');
-const { PhysicalBody } = require('../../lib/world/server/physical-body');
-const { PathFinder } = require('../../lib/world/server/path-finder');
-const { GameConst } = require('../../lib/game/constants');
+const { projectRequire } = require('../project-require');
+const { Body, Box } = projectRequire('p2');
+const { PhysicalBody } = projectRequire('./lib/world/server/physical-body');
+const { PathFinder } = projectRequire('./lib/world/server/path-finder');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class RandomMovementBodyBuilder
 {

@@ -8,10 +8,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { ThemeManager } = require('../lib/game/server/theme-manager');
-const { GameConst } = require('../lib/game/constants');
-const { FileHandler } = require('@reldens/server-utils');
+const { ThemeManager } = projectRequire('./lib/game/server/theme-manager');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { FileHandler } = projectRequire('@reldens/server-utils');
 const os = require('os');
 
 class TestThemeManagerBuildCssCopiesToDist extends BaseTest

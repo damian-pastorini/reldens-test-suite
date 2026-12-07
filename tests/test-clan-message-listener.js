@@ -4,9 +4,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { ClanMessageListener } = require('../lib/teams/client/clan-message-listener');
-const { TeamsConst } = require('../lib/teams/constants');
+const { ClanMessageListener } = projectRequire('./lib/teams/client/clan-message-listener');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
 
 class TestClanMessageListener extends BaseTest
 {

@@ -4,8 +4,9 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { ServerUrlMatcher } = require('../lib/game/server-url-matcher');
+const { ServerUrlMatcher } = projectRequire('./lib/game/server-url-matcher');
 
 class TestServerUrlMatcher extends BaseTest
 {

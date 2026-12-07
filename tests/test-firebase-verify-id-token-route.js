@@ -8,9 +8,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { FirebasePlugin } = require('../lib/firebase/server/plugin');
-const { FirebaseConst } = require('../lib/firebase/constants');
+const { FirebasePlugin } = projectRequire('./lib/firebase/server/plugin');
+const { FirebaseConst } = projectRequire('./lib/firebase/constants');
 
 class TestFirebaseVerifyIdTokenRoute extends BaseTest
 {

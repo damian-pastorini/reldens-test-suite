@@ -9,10 +9,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { UsersManager } = require('../lib/users/server/manager');
-const { UserLoginCountRaiser } = require('../lib/users/server/user-login-count-raiser');
-const { UsersConst } = require('../lib/users/constants');
+const { UsersManager } = projectRequire('./lib/users/server/manager');
+const { UserLoginCountRaiser } = projectRequire('./lib/users/server/user-login-count-raiser');
+const { UsersConst } = projectRequire('./lib/users/constants');
 
 class TestUserLoginCountRaiser extends BaseTest
 {

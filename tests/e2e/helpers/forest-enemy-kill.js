@@ -18,13 +18,14 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { Login } = require('./login');
 const { Phaser } = require('./phaser');
 const { RoomObjectsApi } = require('./room-objects-api');
 const { LongRunShowcase } = require('./long-run-showcase');
 const { E2eSeedAndRestoreApi } = require('./e2e-seed-and-restore-api');
-const { sc } = require('@reldens/utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class ForestEnemyKill
 {

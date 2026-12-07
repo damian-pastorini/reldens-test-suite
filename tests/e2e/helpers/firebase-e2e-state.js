@@ -8,8 +8,9 @@
  *
  */
 
-const { FirebaseIdTokenVerifier } = require('../../../lib/firebase/server/firebase-id-token-verifier');
-const { sc } = require('@reldens/utils');
+const { projectRequire } = require('../../project-require');
+const { FirebaseIdTokenVerifier } = projectRequire('./lib/firebase/server/firebase-id-token-verifier');
+const { sc } = projectRequire('@reldens/utils');
 
 class FirebaseE2eState
 {

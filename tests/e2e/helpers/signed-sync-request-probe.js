@@ -9,8 +9,9 @@
  *
  */
 
-const { TeamsConst } = require('../../../lib/teams/constants');
-const { sc } = require('@reldens/utils');
+const { projectRequire } = require('../../project-require');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class SignedSyncRequestProbe
 {

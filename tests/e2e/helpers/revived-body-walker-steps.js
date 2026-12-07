@@ -12,6 +12,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { DeathReviveSteps } = require('./death-revive-steps');
 const { CombatSkillCasting } = require('./combat-skill-casting');
@@ -22,7 +23,7 @@ const { RoomMovementApi } = require('./room-movement-api');
 const { RoomMessagesRecorder } = require('./room-messages-recorder');
 const { Login } = require('./login');
 const { TimeConstants } = require('./time-constants');
-const { GameConst } = require('../../../lib/game/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class RevivedBodyWalkerSteps
 {

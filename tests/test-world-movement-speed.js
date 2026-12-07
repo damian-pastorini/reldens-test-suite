@@ -4,11 +4,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { P2world } = require('../lib/world/server/p2world');
-const { WorldConfig } = require('../lib/rooms/server/world-config');
-const { ConfigProcessor } = require('../lib/config/processor');
-const { GameConst } = require('../lib/game/constants');
+const { P2world } = projectRequire('./lib/world/server/p2world');
+const { WorldConfig } = projectRequire('./lib/rooms/server/world-config');
+const { ConfigProcessor } = projectRequire('./lib/config/processor');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestWorldMovementSpeed extends BaseTest
 {

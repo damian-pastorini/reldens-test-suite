@@ -9,15 +9,16 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { ItemGrowthSteps } = require('./item-growth-steps');
 const { ItemDetailsShowcase } = require('./item-details-showcase');
 const { Login } = require('./login');
 const { TimeConstants } = require('./time-constants');
 const { Selectors } = require('../selectors');
-const { ResolveOperation } = require('../../../lib/inventory/server/resolve-operation');
-const InventoryTranslations = require('../../../lib/inventory/client/snippets/en_US');
-const { ItemGrowthCalculator } = require('@reldens/items-system');
+const { ResolveOperation } = projectRequire('./lib/inventory/server/resolve-operation');
+const InventoryTranslations = projectRequire('./lib/inventory/client/snippets/en_US');
+const { ItemGrowthCalculator } = projectRequire('@reldens/items-system');
 
 class ItemGrowthChecks
 {

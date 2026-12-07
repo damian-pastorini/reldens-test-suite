@@ -10,13 +10,14 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { Login } = require('./login');
 const { DirectFormSubmit } = require('./direct-form-submit');
 const { E2eSeedAndRestoreApi } = require('./e2e-seed-and-restore-api');
 const { TimeConstants } = require('./time-constants');
 const { Selectors } = require('../selectors');
-const { GameConst } = require('../../../lib/game/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class CharacterCreation
 {

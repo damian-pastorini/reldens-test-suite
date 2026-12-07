@@ -18,6 +18,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { E2eSeedAndRestoreApi } = require('./e2e-seed-and-restore-api');
 const { ForestEnemyKill } = require('./forest-enemy-kill');
@@ -28,8 +29,8 @@ const { RoomMovementApi } = require('./room-movement-api');
 const { RoomObjectsApi } = require('./room-objects-api');
 const { SecurityApi } = require('./security-api');
 const { WalkableTileLocator } = require('./walkable-tile-locator');
-const { ActionsConst } = require('../../../lib/actions/constants');
-const { ObjectsConst } = require('../../../lib/objects/constants');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
 
 class AutoRecoveryShowcase
 {

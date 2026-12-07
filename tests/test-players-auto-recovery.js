@@ -9,12 +9,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { GameplayPlayerBuilder } = require('./fixtures/gameplay-player-builder');
-const { PlayersAutoRecovery } = require('../lib/actions/server/players-auto-recovery');
-const { RoomScene } = require('../lib/rooms/server/scene');
-const { ActionsConst } = require('../lib/actions/constants');
-const { GameConst } = require('../lib/game/constants');
+const { PlayersAutoRecovery } = projectRequire('./lib/actions/server/players-auto-recovery');
+const { RoomScene } = projectRequire('./lib/rooms/server/scene');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestPlayersAutoRecovery extends BaseTest
 {

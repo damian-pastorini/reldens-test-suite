@@ -4,11 +4,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { Utils } = require('./utils');
 const { ObjectAnimationsBuilder } = require('./fixtures/object-animations-builder');
-const { ObjectsManager } = require('../lib/objects/server/manager');
-const { sc } = require('@reldens/utils');
+const { ObjectsManager } = projectRequire('./lib/objects/server/manager');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestStoredObjectAnimationFrameRanges extends BaseTest
 {

@@ -15,12 +15,13 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { E2eSeedAndRestoreApi } = require('./helpers/e2e-seed-and-restore-api');
 const { ScoresResetSteps } = require('./helpers/scores-reset-steps');
 const { KillScoreSteps } = require('./helpers/kill-score-steps');
 const { Selectors } = require('./selectors');
-const { ScoresConst } = require('../../lib/scores/constants');
+const { ScoresConst } = projectRequire('./lib/scores/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

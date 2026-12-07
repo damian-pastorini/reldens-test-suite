@@ -7,9 +7,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { EnvironmentVariablesReader } = require('../lib/game/server/environment-variables-reader');
-const { sc } = require('@reldens/utils');
+const { EnvironmentVariablesReader } = projectRequire('./lib/game/server/environment-variables-reader');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestRoomsDatabasesEnvironmentReader extends BaseTest
 {

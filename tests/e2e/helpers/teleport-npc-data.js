@@ -7,9 +7,10 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { E2eSeedAndRestoreApi } = require('./e2e-seed-and-restore-api');
-const { sc } = require('@reldens/utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class TeleportNpcData
 {

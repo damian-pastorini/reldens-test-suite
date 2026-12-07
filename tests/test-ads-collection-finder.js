@@ -4,10 +4,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { AdsCollectionFinder } = require('../lib/ads/server/ads-collection-finder');
-const { BaseAd } = require('../lib/ads/server/ads-type/base-ad');
-const { AdsConst } = require('../lib/ads/constants');
+const { AdsCollectionFinder } = projectRequire('./lib/ads/server/ads-collection-finder');
+const { BaseAd } = projectRequire('./lib/ads/server/ads-type/base-ad');
+const { AdsConst } = projectRequire('./lib/ads/constants');
 
 class TestAdsCollectionFinder extends BaseTest
 {

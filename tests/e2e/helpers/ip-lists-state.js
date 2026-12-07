@@ -9,7 +9,8 @@
  *
  */
 
-const { Logger, sc } = require('@reldens/utils');
+const { projectRequire } = require('../../project-require');
+const { Logger, sc } = projectRequire('@reldens/utils');
 
 class IpListsState
 {

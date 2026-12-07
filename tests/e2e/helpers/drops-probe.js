@@ -10,9 +10,10 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { RoomObjectsState } = require('./room-objects-state');
-const { ObjectsConst } = require('../../../lib/objects/constants');
-const { Logger, sc } = require('@reldens/utils');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
+const { Logger, sc } = projectRequire('@reldens/utils');
 
 class DropsProbe
 {

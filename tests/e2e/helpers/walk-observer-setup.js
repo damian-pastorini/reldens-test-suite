@@ -10,13 +10,14 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { MovementScenario } = require('./movement-scenario');
 const { RoomMovementApi } = require('./room-movement-api');
 const { RoomMessagesRecorder } = require('./room-messages-recorder');
 const { Login } = require('./login');
-const { GameConst } = require('../../../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class WalkObserverSetup
 {

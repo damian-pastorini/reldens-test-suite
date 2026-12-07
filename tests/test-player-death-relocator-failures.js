@@ -4,14 +4,15 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { DeathRelocationBuilder } = require('./fixtures/death-relocation-builder');
-const { ActionsConst } = require('../lib/actions/constants');
-const { AdsConst } = require('../lib/ads/constants');
-const { GameConst } = require('../lib/game/constants');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const { AdsConst } = projectRequire('./lib/ads/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 const { ScheduledTimeouts } = require('./fixtures/scheduled-timeouts');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { Logger, sc } = require('@reldens/utils');
+const { Logger, sc } = projectRequire('@reldens/utils');
 const timersPromises = require('timers/promises');
 
 class TestPlayerDeathRelocatorFailures extends BaseTest

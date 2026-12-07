@@ -4,11 +4,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { AdminSessionStore } = require('../lib/admin/server/admin-session-store');
+const { AdminSessionStore } = projectRequire('./lib/admin/server/admin-session-store');
 const { ScheduledTimeouts } = require('./fixtures/scheduled-timeouts');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { Logger, sc } = require('@reldens/utils');
+const { Logger, sc } = projectRequire('@reldens/utils');
 const util = require('util');
 
 class TestAdminSessionStore extends BaseTest

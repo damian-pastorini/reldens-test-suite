@@ -4,8 +4,9 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { GroupHotPlugCallbacks } = require('../lib/inventory/server/group-hot-plug-callbacks');
+const { GroupHotPlugCallbacks } = projectRequire('./lib/inventory/server/group-hot-plug-callbacks');
 
 class TestGroupHotPlugCallbacks extends BaseTest
 {

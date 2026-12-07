@@ -10,10 +10,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ActiveSessionsBuilder } = require('./fixtures/active-sessions-builder');
-const { SyncServerDriver } = require('../lib/sync/server/colyseus/sync-server-driver');
-const { GameConst } = require('../lib/game/constants');
+const { SyncServerDriver } = projectRequire('./lib/sync/server/colyseus/sync-server-driver');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestSceneSessionEnd extends BaseTest
 {

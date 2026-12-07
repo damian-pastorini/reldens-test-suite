@@ -11,9 +11,10 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { GameplayPlayerBuilder } = require('./gameplay-player-builder');
-const { Pve } = require('../../lib/actions/server/pve');
-const { GameConst } = require('../../lib/game/constants');
+const { Pve } = projectRequire('./lib/actions/server/pve');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class PveBattleBuilder
 {

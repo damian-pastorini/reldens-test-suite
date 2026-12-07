@@ -9,10 +9,11 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { GameplayPlayerBuilder } = require('./gameplay-player-builder');
-const { RoomScene } = require('../../lib/rooms/server/scene');
-const { GameConst } = require('../../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { RoomScene } = projectRequire('./lib/rooms/server/scene');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class SceneChangeRoomBuilder
 {

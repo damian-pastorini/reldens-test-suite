@@ -10,13 +10,14 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { SecurityApi } = require('./helpers/security-api');
 const { AdminPanelSession } = require('./helpers/admin-panel-session');
 const { E2eSeedAndRestoreApi } = require('./helpers/e2e-seed-and-restore-api');
 const { TimeConstants } = require('./helpers/time-constants');
 const { Selectors } = require('./selectors');
-const { GameConst } = require('../../lib/game/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 const MarkupInjectionPayloads = require('../fixtures/markup-injection-payloads.json');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;

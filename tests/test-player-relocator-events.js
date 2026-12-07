@@ -9,9 +9,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { RelocationRoomBuilder } = require('./fixtures/relocation-room-builder');
-const { PlayerRelocator } = require('../lib/rooms/server/player-relocator');
+const { PlayerRelocator } = projectRequire('./lib/rooms/server/player-relocator');
 
 class TestPlayerRelocatorEvents extends BaseTest
 {

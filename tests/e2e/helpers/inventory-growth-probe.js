@@ -15,11 +15,12 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { LiveObjectsOverrides } = require('./live-objects-overrides');
 const { RoomObjectsState } = require('./room-objects-state');
-const { AddItemToInventory } = require('../../../lib/rewards/server/add-item-to-inventory');
-const { Reward } = require('../../../lib/rewards/server/reward');
-const { Logger, sc } = require('@reldens/utils');
+const { AddItemToInventory } = projectRequire('./lib/rewards/server/add-item-to-inventory');
+const { Reward } = projectRequire('./lib/rewards/server/reward');
+const { Logger, sc } = projectRequire('@reldens/utils');
 
 class InventoryGrowthProbe
 {

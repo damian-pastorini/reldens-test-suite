@@ -10,8 +10,9 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { Phaser } = require('./phaser');
-const { Logger } = require('@reldens/utils');
+const { Logger } = projectRequire('@reldens/utils');
 const { Selectors } = require('../selectors');
 
 class Navigation

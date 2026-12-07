@@ -16,6 +16,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { SkinSteps } = require('./helpers/skin-steps');
 const { TradeSteps } = require('./helpers/trade-steps');
@@ -27,8 +28,8 @@ const { SceneSpritesRecorder } = require('./helpers/scene-sprites-recorder');
 const { GameplayE2eStateApi } = require('./helpers/gameplay-e2e-state-api');
 const { Login } = require('./helpers/login');
 const { TimeConstants } = require('./helpers/time-constants');
-const { AdsConst } = require('../../lib/ads/constants');
-const { GameConst } = require('../../lib/game/constants');
+const { AdsConst } = projectRequire('./lib/ads/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 const { E2eSeedAndRestoreApi } = require('./helpers/e2e-seed-and-restore-api');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;

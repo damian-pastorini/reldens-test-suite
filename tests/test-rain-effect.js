@@ -4,8 +4,9 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { RainEffect } = require('../theme/plugins/effects/client/rain-effect');
+const { RainEffect } = projectRequire('./theme/plugins/effects/client/rain-effect');
 
 class TestRainEffect extends BaseTest
 {

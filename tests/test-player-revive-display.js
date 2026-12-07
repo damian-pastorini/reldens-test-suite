@@ -4,10 +4,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { PlayerReviveDisplay } = require('../lib/game/client/player-revive-display');
-const { Battle } = require('../lib/actions/server/battle');
-const { GameConst } = require('../lib/game/constants');
+const { PlayerReviveDisplay } = projectRequire('./lib/game/client/player-revive-display');
+const { Battle } = projectRequire('./lib/actions/server/battle');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestPlayerReviveDisplay extends BaseTest
 {

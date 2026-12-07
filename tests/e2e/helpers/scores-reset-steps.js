@@ -8,10 +8,11 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { E2eSeedAndRestoreApi } = require('./e2e-seed-and-restore-api');
 const { GameplayE2eStateApi } = require('./gameplay-e2e-state-api');
-const { ScoresPeriodKeyBuilder } = require('../../../lib/scores/server/scores-period-key-builder');
-const { ScoresConst } = require('../../../lib/scores/constants');
+const { ScoresPeriodKeyBuilder } = projectRequire('./lib/scores/server/scores-period-key-builder');
+const { ScoresConst } = projectRequire('./lib/scores/constants');
 
 class ScoresResetSteps
 {

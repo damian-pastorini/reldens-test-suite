@@ -13,16 +13,17 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { UserDisconnectionBuilder } = require('./fixtures/user-disconnection-builder');
 const { ClanFixturesBuilder } = require('./fixtures/clan-fixtures-builder');
 const { ClanServersBuilder } = require('./fixtures/clan-servers-builder');
-const { ActivePlayers } = require('../lib/game/server/memory/active-players');
-const { TeamLeave } = require('../lib/teams/server/message-actions/team-leave');
-const { ClanJoin } = require('../lib/teams/server/message-actions/clan-join');
-const { ClanLeave } = require('../lib/teams/server/message-actions/clan-leave');
-const { TeamsConst } = require('../lib/teams/constants');
-const { GameConst } = require('../lib/game/constants');
+const { ActivePlayers } = projectRequire('./lib/game/server/memory/active-players');
+const { TeamLeave } = projectRequire('./lib/teams/server/message-actions/team-leave');
+const { ClanJoin } = projectRequire('./lib/teams/server/message-actions/clan-join');
+const { ClanLeave } = projectRequire('./lib/teams/server/message-actions/clan-leave');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestMissingStateGuards extends BaseTest
 {

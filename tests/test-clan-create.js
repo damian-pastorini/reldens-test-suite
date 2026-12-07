@@ -12,11 +12,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ClanFixturesBuilder } = require('./fixtures/clan-fixtures-builder');
-const { ClanCreate } = require('../lib/teams/server/message-actions/clan-create');
-const { ClanCrossServerStateSync } = require('../lib/teams/server/clan-cross-server-state-sync');
-const { TeamsConst } = require('../lib/teams/constants');
+const { ClanCreate } = projectRequire('./lib/teams/server/message-actions/clan-create');
+const { ClanCrossServerStateSync } = projectRequire('./lib/teams/server/clan-cross-server-state-sync');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
 
 class TestClanCreate extends BaseTest
 {

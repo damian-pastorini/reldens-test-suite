@@ -13,14 +13,15 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const timersPromises = require('node:timers/promises');
 const { BaseTest } = require('./base-test');
 const { ClanServersBuilder } = require('./fixtures/clan-servers-builder');
 const { ScheduledTimeouts } = require('./fixtures/scheduled-timeouts');
 const { ClanFixturesBuilder } = require('./fixtures/clan-fixtures-builder');
-const { ClanJoin } = require('../lib/teams/server/message-actions/clan-join');
-const { ClanLeave } = require('../lib/teams/server/message-actions/clan-leave');
-const { TeamsConst } = require('../lib/teams/constants');
+const { ClanJoin } = projectRequire('./lib/teams/server/message-actions/clan-join');
+const { ClanLeave } = projectRequire('./lib/teams/server/message-actions/clan-leave');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
 
 class TestClanMembersChangeResend extends BaseTest
 {

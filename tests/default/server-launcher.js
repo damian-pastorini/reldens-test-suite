@@ -8,9 +8,10 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { createRequire } = require('module');
-const { FileHandler } = require('@reldens/server-utils');
-const { Logger, sc } = require('@reldens/utils');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { Logger, sc } = projectRequire('@reldens/utils');
 const { DatabaseEnvVarsExporter } = require('../database-env-vars-exporter');
 const { ServerPathResolver } = require('../server-path-resolver');
 

@@ -8,11 +8,12 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { GameplayPlayerBuilder } = require('./gameplay-player-builder');
-const { SkinAdTicketGate } = require('../../lib/users/server/skin-ad-ticket-gate');
-const { UsersConst } = require('../../lib/users/constants');
-const { InventoryConst } = require('../../lib/inventory/constants');
-const { AdsConst } = require('../../lib/ads/constants');
+const { SkinAdTicketGate } = projectRequire('./lib/users/server/skin-ad-ticket-gate');
+const { UsersConst } = projectRequire('./lib/users/constants');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
+const { AdsConst } = projectRequire('./lib/ads/constants');
 
 class SkinAdTicketGateBuilder
 {

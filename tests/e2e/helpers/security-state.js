@@ -14,8 +14,9 @@
  *
  */
 
-const { Logger, sc } = require('@reldens/utils');
-const { GameConst } = require('../../../lib/game/constants');
+const { projectRequire } = require('../../project-require');
+const { Logger, sc } = projectRequire('@reldens/utils');
+const { GameConst } = projectRequire('./lib/game/constants');
 const { ParallelSpecGroups } = require('./parallel-spec-groups');
 const { LoginServerState } = require('./login-server-state');
 const { IpListsState } = require('./ip-lists-state');

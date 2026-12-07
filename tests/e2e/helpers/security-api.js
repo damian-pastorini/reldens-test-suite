@@ -16,11 +16,12 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
-const { GameConst } = require('../../../lib/game/constants');
-const { TeamsConst } = require('../../../lib/teams/constants');
-const { ChatConst } = require('../../../lib/chat/constants');
-const { Logger, sc } = require('@reldens/utils');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
+const { ChatConst } = projectRequire('./lib/chat/constants');
+const { Logger, sc } = projectRequire('@reldens/utils');
 
 class SecurityApi
 {

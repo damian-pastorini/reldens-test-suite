@@ -4,11 +4,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { ObjectsManager } = require('../lib/objects/server/manager');
-const { ObjectTypesClasses } = require('../lib/objects/server/object/object-types-classes');
-const { ObjectTypes } = require('../lib/objects/server/object/object-types');
-const { BaseObject } = require('../lib/objects/server/object/type/base-object');
+const { ObjectsManager } = projectRequire('./lib/objects/server/manager');
+const { ObjectTypesClasses } = projectRequire('./lib/objects/server/object/object-types-classes');
+const { ObjectTypes } = projectRequire('./lib/objects/server/object/object-types');
+const { BaseObject } = projectRequire('./lib/objects/server/object/type/base-object');
 
 class TestObjectsManagerObjectTypes extends BaseTest
 {

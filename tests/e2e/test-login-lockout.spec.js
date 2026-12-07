@@ -9,6 +9,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { GameRoomJoin } = require('./helpers/game-room-join');
 const { AdminPanelSession } = require('./helpers/admin-panel-session');
@@ -19,8 +20,8 @@ const { DirectFormSubmit } = require('./helpers/direct-form-submit');
 const { SecurityApi } = require('./helpers/security-api');
 const { PlayerReset } = require('./helpers/player-reset');
 const { Selectors } = require('./selectors');
-const { GameConst } = require('../../lib/game/constants');
-const { UsersConst } = require('../../lib/users/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { UsersConst } = projectRequire('./lib/users/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

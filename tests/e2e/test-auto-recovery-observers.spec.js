@@ -13,6 +13,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { AutoRecoverySteps } = require('./helpers/auto-recovery-steps');
 const { DeathObserverSteps } = require('./helpers/death-observer-steps');
@@ -27,8 +28,8 @@ const { TestCombatDeath } = require('./helpers/test-combat-death');
 const { Login } = require('./helpers/login');
 const { TimeConstants } = require('./helpers/time-constants');
 const { Selectors } = require('./selectors');
-const { GameConst } = require('../../lib/game/constants');
-const { ObjectsConst } = require('../../lib/objects/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

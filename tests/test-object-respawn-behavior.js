@@ -4,10 +4,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { RandomMovementBaseTest } = require('./fixtures/random-movement-base-test');
-const { ObjectRespawnBehavior } = require('../lib/respawn/server/object-respawn-behavior');
-const { ObjectRandomMovement } = require('../lib/objects/server/object/object-random-movement');
-const { GameConst } = require('../lib/game/constants');
+const { ObjectRespawnBehavior } = projectRequire('./lib/respawn/server/object-respawn-behavior');
+const { ObjectRandomMovement } = projectRequire('./lib/objects/server/object/object-random-movement');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestObjectRespawnBehavior extends RandomMovementBaseTest
 {

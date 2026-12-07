@@ -4,12 +4,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { RoomsAvailability } = require('../lib/game/server/health/rooms-availability');
-const { RemoteServersStatus } = require('../lib/game/server/health/remote-servers-status');
+const { RoomsAvailability } = projectRequire('./lib/game/server/health/rooms-availability');
+const { RemoteServersStatus } = projectRequire('./lib/game/server/health/remote-servers-status');
 const { ServerMessengerPropsBuilder } = require('./fixtures/server-messenger-props-builder');
-const { GameConst } = require('../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestRoomsAvailability extends BaseTest
 {

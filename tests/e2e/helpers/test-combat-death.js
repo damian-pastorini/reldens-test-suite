@@ -17,6 +17,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { Login } = require('./login');
 const { RoomObjectsApi } = require('./room-objects-api');
@@ -24,8 +25,8 @@ const { CombatSkillCasting } = require('./combat-skill-casting');
 const { GameplayE2eStateApi } = require('./gameplay-e2e-state-api');
 const { TimeConstants } = require('./time-constants');
 const { BaseE2eTest } = require('../base-e2e-test');
-const { GameConst } = require('../../../lib/game/constants');
-const { Logger, sc } = require('@reldens/utils');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { Logger, sc } = projectRequire('@reldens/utils');
 
 class TestCombatDeath
 {

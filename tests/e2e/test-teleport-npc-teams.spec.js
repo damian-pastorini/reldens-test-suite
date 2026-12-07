@@ -12,12 +12,13 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { ClanSteps } = require('./helpers/clan-steps');
 const { TeamSteps } = require('./helpers/team-steps');
 const { RoomMessagesRecorder } = require('./helpers/room-messages-recorder');
 const { TeleportNpcSteps } = require('./helpers/teleport-npc-steps');
-const { TeamsConst } = require('../../lib/teams/constants');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
 const { Login } = require('./helpers/login');
 const { TimeConstants } = require('./helpers/time-constants');
 let test = BaseE2eTest.test;

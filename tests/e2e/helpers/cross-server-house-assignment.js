@@ -18,6 +18,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { E2eSeedAndRestoreApi } = require('./e2e-seed-and-restore-api');
 const { E2eServerInstances } = require('./e2e-server-instances');
@@ -34,9 +35,9 @@ const { WalkableTileLocator } = require('./walkable-tile-locator');
 const { ChatSteps } = require('./chat-steps');
 const { LoginServerApi } = require('./login-server-api');
 const { Selectors } = require('../selectors');
-const { GameConst } = require('../../../lib/game/constants');
-const { ChatConst } = require('../../../lib/chat/constants');
-const GameTranslations = require('../../../lib/game/client/snippets/en_US');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { ChatConst } = projectRequire('./lib/chat/constants');
+const GameTranslations = projectRequire('./lib/game/client/snippets/en_US');
 
 class CrossServerHouseAssignment
 {

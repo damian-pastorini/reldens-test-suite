@@ -9,6 +9,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { Login } = require('./helpers/login');
 const { Phaser } = require('./helpers/phaser');
@@ -18,7 +19,7 @@ const { RoomMovementApi } = require('./helpers/room-movement-api');
 const { RoomObjectsApi } = require('./helpers/room-objects-api');
 const { WalkableTileLocator } = require('./helpers/walkable-tile-locator');
 const { ObjectAnimationFrameRangesReader } = require('./helpers/object-animation-frame-ranges-reader');
-const { sc } = require('@reldens/utils');
+const { sc } = projectRequire('@reldens/utils');
 const { TimeConstants } = require('./helpers/time-constants');
 const { Selectors } = require('./selectors');
 let test = BaseE2eTest.test;

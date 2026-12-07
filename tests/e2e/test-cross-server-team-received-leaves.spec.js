@@ -17,10 +17,11 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { TeamSteps } = require('./helpers/team-steps');
 const { E2eSeedAndRestoreApi } = require('./helpers/e2e-seed-and-restore-api');
-const { TeamsConst } = require('../../lib/teams/constants');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

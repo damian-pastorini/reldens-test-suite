@@ -9,6 +9,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { DirectFormSubmit } = require('./helpers/direct-form-submit');
 const { InitialClientConfig } = require('./helpers/initial-client-config');
@@ -17,8 +18,8 @@ const { E2eSeedAndRestoreApi } = require('./helpers/e2e-seed-and-restore-api');
 const { SecurityApi } = require('./helpers/security-api');
 const { TimeConstants } = require('./helpers/time-constants');
 const { Selectors } = require('./selectors');
-const { UsersConst } = require('../../lib/users/constants');
-const { GameConst } = require('../../lib/game/constants');
+const { UsersConst } = projectRequire('./lib/users/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

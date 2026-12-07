@@ -8,11 +8,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { RewardsSubscriber } = require('../lib/rewards/server/subscribers/rewards-subscriber');
-const { RewardsPlugin } = require('../lib/rewards/server/plugin');
-const { Reward } = require('../lib/rewards/server/reward');
-const { RewardsConst } = require('../lib/rewards/constants');
+const { RewardsSubscriber } = projectRequire('./lib/rewards/server/subscribers/rewards-subscriber');
+const { RewardsPlugin } = projectRequire('./lib/rewards/server/plugin');
+const { Reward } = projectRequire('./lib/rewards/server/reward');
+const { RewardsConst } = projectRequire('./lib/rewards/constants');
 
 class TestRewardsSubscriber extends BaseTest
 {

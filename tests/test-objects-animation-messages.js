@@ -4,11 +4,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { ObjectsPlugin } = require('../lib/objects/client/plugin');
-const { ObjectBattleAnimation } = require('../lib/objects/client/object-battle-animation');
-const { ObjectsConst } = require('../lib/objects/constants');
-const { ActionsConst } = require('../lib/actions/constants');
+const { ObjectsPlugin } = projectRequire('./lib/objects/client/plugin');
+const { ObjectBattleAnimation } = projectRequire('./lib/objects/client/object-battle-animation');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
 const { ScheduledTimeouts } = require('./fixtures/scheduled-timeouts');
 
 class TestObjectsAnimationMessages extends BaseTest

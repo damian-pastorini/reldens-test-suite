@@ -4,9 +4,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { CreatePlayerAdsHandler } = require('../lib/ads/server/event-handlers/create-player-ads-handler');
-const { AdsConst } = require('../lib/ads/constants');
+const { CreatePlayerAdsHandler } = projectRequire('./lib/ads/server/event-handlers/create-player-ads-handler');
+const { AdsConst } = projectRequire('./lib/ads/constants');
 
 class TestCreatePlayerAdsHandler extends BaseTest
 {

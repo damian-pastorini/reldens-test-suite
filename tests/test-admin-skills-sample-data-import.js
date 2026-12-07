@@ -9,10 +9,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { AdminBrowserScriptLoader } = require('./fixtures/admin-browser-script-loader');
 const { LoginFormStubsBuilder } = require('./fixtures/login-form-stubs-builder');
-const { sc } = require('@reldens/utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestAdminSkillsSampleDataImport extends BaseTest
 {

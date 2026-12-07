@@ -18,6 +18,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { TradeSteps } = require('./helpers/trade-steps');
 const { ItemsSteps } = require('./helpers/items-steps');
@@ -28,7 +29,7 @@ const { SecurityApi } = require('./helpers/security-api');
 const { ServerEventsApi } = require('./helpers/server-events-api');
 const { Selectors } = require('./selectors');
 const { TimeConstants } = require('./helpers/time-constants');
-const { InventoryConst } = require('../../lib/inventory/constants');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

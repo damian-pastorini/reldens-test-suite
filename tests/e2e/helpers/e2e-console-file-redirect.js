@@ -10,9 +10,10 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const util = require('util');
 const { E2eInstance } = require('./e2e-instance');
-const { FileHandler } = require('@reldens/server-utils');
+const { FileHandler } = projectRequire('@reldens/server-utils');
 
 class E2eConsoleFileRedirect
 {

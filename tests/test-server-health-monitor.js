@@ -4,19 +4,20 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const os = require('os');
 const { BaseTest } = require('./base-test');
-const { ServerHealthMonitor } = require('../lib/game/server/health/server-health-monitor');
-const { ServerUsageSampler } = require('../lib/game/server/health/server-usage-sampler');
-const { RoomsUsageCollector } = require('../lib/game/server/health/rooms-usage-collector');
-const { ActivePlayers } = require('../lib/game/server/memory/active-players');
-const { WorldTimer } = require('../lib/world/world-timer');
-const { EnvironmentVariablesReader } = require('../lib/game/server/environment-variables-reader');
-const { ServerManagersInitializer } = require('../lib/game/server/server-managers-initializer');
+const { ServerHealthMonitor } = projectRequire('./lib/game/server/health/server-health-monitor');
+const { ServerUsageSampler } = projectRequire('./lib/game/server/health/server-usage-sampler');
+const { RoomsUsageCollector } = projectRequire('./lib/game/server/health/rooms-usage-collector');
+const { ActivePlayers } = projectRequire('./lib/game/server/memory/active-players');
+const { WorldTimer } = projectRequire('./lib/world/world-timer');
+const { EnvironmentVariablesReader } = projectRequire('./lib/game/server/environment-variables-reader');
+const { ServerManagersInitializer } = projectRequire('./lib/game/server/server-managers-initializer');
 const { ServerMessengerPropsBuilder } = require('./fixtures/server-messenger-props-builder');
-const { GameServer } = require('../lib/game/server/game-server');
-const { GameConst } = require('../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { GameServer } = projectRequire('./lib/game/server/game-server');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestServerHealthMonitor extends BaseTest
 {

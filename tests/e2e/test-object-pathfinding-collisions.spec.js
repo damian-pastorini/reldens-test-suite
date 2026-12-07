@@ -13,6 +13,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { Login } = require('./helpers/login');
 const { Navigation } = require('./helpers/navigation');
@@ -22,7 +23,7 @@ const { RoomMovementApi } = require('./helpers/room-movement-api');
 const { WalkableTileLocator } = require('./helpers/walkable-tile-locator');
 const { TimeConstants } = require('./helpers/time-constants');
 const { InterpolationFramesRecorder } = require('./helpers/interpolation-frames-recorder');
-const { sc } = require('@reldens/utils');
+const { sc } = projectRequire('@reldens/utils');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

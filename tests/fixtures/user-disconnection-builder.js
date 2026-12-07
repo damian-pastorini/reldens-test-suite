@@ -13,11 +13,12 @@
  *
  */
 
-const { LoginManager } = require('../../lib/game/server/login-manager');
-const { ExpiringHmacToken } = require('../../lib/game/server/expiring-hmac-token');
+const { projectRequire } = require('../project-require');
+const { LoginManager } = projectRequire('./lib/game/server/login-manager');
+const { ExpiringHmacToken } = projectRequire('./lib/game/server/expiring-hmac-token');
 const { ServerMessengerPropsBuilder } = require('./server-messenger-props-builder');
-const { GameConst } = require('../../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class UserDisconnectionBuilder
 {

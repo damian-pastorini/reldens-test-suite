@@ -11,12 +11,13 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { LocaleSteps } = require('./helpers/locale-steps');
 const { TimeConstants } = require('./helpers/time-constants');
 const { E2eSeedAndRestoreApi } = require('./helpers/e2e-seed-and-restore-api');
 const { Selectors } = require('./selectors');
-const SnippetsTranslations = require('../../lib/snippets/client/snippets/en_US');
+const SnippetsTranslations = projectRequire('./lib/snippets/client/snippets/en_US');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

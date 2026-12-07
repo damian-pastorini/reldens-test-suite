@@ -13,6 +13,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { CombatSkillCasting } = require('./helpers/combat-skill-casting');
 const { GameplayE2eStateApi } = require('./helpers/gameplay-e2e-state-api');
@@ -21,9 +22,9 @@ const { RoomMessagesRecorder } = require('./helpers/room-messages-recorder');
 const { SceneSpritesRecorder } = require('./helpers/scene-sprites-recorder');
 const { Navigation } = require('./helpers/navigation');
 const { Login } = require('./helpers/login');
-const { ActionsConst } = require('../../lib/actions/constants');
-const { GameConst } = require('../../lib/game/constants');
-const { SkillConst } = require('@reldens/skills');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { SkillConst } = projectRequire('@reldens/skills');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

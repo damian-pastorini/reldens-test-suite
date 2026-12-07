@@ -4,13 +4,14 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const os = require('os');
 const { BaseTest } = require('./base-test');
-const { Mailer } = require('../lib/game/server/mailer');
-const { MailerServiceRegistry } = require('../lib/game/server/mailer/mailer-service-registry');
-const { NodemailerFactory } = require('../lib/game/server/mailer/nodemailer-factory');
-const { EnvironmentVariablesReader } = require('../lib/game/server/environment-variables-reader');
-const { sc } = require('@reldens/utils');
+const { Mailer } = projectRequire('./lib/game/server/mailer');
+const { MailerServiceRegistry } = projectRequire('./lib/game/server/mailer/mailer-service-registry');
+const { NodemailerFactory } = projectRequire('./lib/game/server/mailer/nodemailer-factory');
+const { EnvironmentVariablesReader } = projectRequire('./lib/game/server/environment-variables-reader');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestMailer extends BaseTest
 {
@@ -48,7 +49,7 @@ class TestMailer extends BaseTest
         await this.test('the enabled mailer passes the package loaded from the project to the factory', async () => {
             let mailer = new Mailer(this.nodemailerProps);
             this.assert.strictEqual(mailer.serviceInstance instanceof NodemailerFactory, true);
-            this.assert.strictEqual(mailer.serviceInstance.nodemailer, require('nodemailer'));
+            this.assert.strictEqual(mailer.serviceInstance.nodemailer, projectRequire('nodemailer'));
             this.assert.strictEqual(Boolean(mailer.readyForSetup), true);
         });
     }
@@ -100,7 +101,7 @@ class TestMailer extends BaseTest
     {
         await this.test('the registry loads the service package from the next path when the first one misses it', () => {
             let packagePaths = [os.tmpdir(), this.projectRoot];
-            this.assert.strictEqual(MailerServiceRegistry.loadPackage('nodemailer', packagePaths), require('nodemailer'));
+            this.assert.strictEqual(MailerServiceRegistry.loadPackage('nodemailer', packagePaths), projectRequire('nodemailer'));
             this.assert.strictEqual(MailerServiceRegistry.loadPackage('none', packagePaths), false);
         });
     }

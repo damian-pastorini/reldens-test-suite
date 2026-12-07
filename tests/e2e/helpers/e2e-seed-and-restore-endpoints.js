@@ -29,12 +29,13 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { TestDataSetup } = require('./test-data-setup');
 const { RoomObjectsState } = require('./room-objects-state');
 const { ServersSignedRequestsState } = require('./servers-signed-requests-state');
 const { LoadedConfigReloader } = require('./loaded-config-reloader');
-const { DataLoader } = require('../../../lib/actions/server/data-loader');
-const { Logger, sc } = require('@reldens/utils');
+const { DataLoader } = projectRequire('./lib/actions/server/data-loader');
+const { Logger, sc } = projectRequire('@reldens/utils');
 
 class E2eSeedAndRestoreEndpoints
 {

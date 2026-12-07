@@ -12,14 +12,15 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ClanFixturesBuilder } = require('./fixtures/clan-fixtures-builder');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { CreatePlayerClanHandler } = require('../lib/teams/server/event-handlers/create-player-clan-handler');
-const { TeamsConst } = require('../lib/teams/constants');
+const { CreatePlayerClanHandler } = projectRequire('./lib/teams/server/event-handlers/create-player-clan-handler');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
 const { EventEmitter, once } = require('events');
 const timersPromises = require('timers/promises');
-const { Logger } = require('@reldens/utils');
+const { Logger } = projectRequire('@reldens/utils');
 
 class TestClanLoginMemberships extends BaseTest
 {

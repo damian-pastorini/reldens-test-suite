@@ -9,6 +9,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { Login } = require('./login');
 const { LongRunShowcase } = require('./long-run-showcase');
@@ -18,7 +19,7 @@ const { GameplayE2eStateApi } = require('./gameplay-e2e-state-api');
 const { ClientInterpolationShowcase } = require('./client-interpolation-showcase');
 const { E2eSeedAndRestoreApi } = require('./e2e-seed-and-restore-api');
 const { TimeConstants } = require('./time-constants');
-const { sc } = require('@reldens/utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class ClientInterpolationBulletShowcase
 {

@@ -4,9 +4,10 @@
  *
  */
 
+const { projectRequire, suiteRoot } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { Logger } = require('@reldens/utils');
-const { FileHandler } = require('@reldens/server-utils');
+const { Logger } = projectRequire('@reldens/utils');
+const { FileHandler } = projectRequire('@reldens/server-utils');
 const { CrudTestData } = require('./fixtures/crud-test-data');
 const { EntitiesList } = require('./fixtures/entities-list');
 const { ServerPathResolver } = require('./server-path-resolver');
@@ -395,33 +396,33 @@ class TestAdminCrud extends BaseTest
             rooms: {
                 map_filename: {
                     filename: 'test-file.json',
-                    filePath: FileHandler.joinPaths(process.cwd(), 'tests', 'fixtures', 'test-file.json'),
+                    filePath: FileHandler.joinPaths(suiteRoot, 'tests', 'fixtures', 'test-file.json'),
                     contentType: 'application/json'
                 },
                 scene_images: {
                     filename: 'test-file.png',
-                    filePath: FileHandler.joinPaths(process.cwd(), 'tests', 'fixtures', 'test-file.png'),
+                    filePath: FileHandler.joinPaths(suiteRoot, 'tests', 'fixtures', 'test-file.png'),
                     contentType: 'image/png'
                 }
             },
             audio: {
                 files_name: {
                     filename: 'test-audio.mp3',
-                    filePath: FileHandler.joinPaths(process.cwd(), 'tests', 'fixtures', 'test-audio.mp3'),
+                    filePath: FileHandler.joinPaths(suiteRoot, 'tests', 'fixtures', 'test-audio.mp3'),
                     contentType: 'audio/mpeg'
                 }
             },
             'items-item': {
                 files_name: {
                     filename: 'test-file.png',
-                    filePath: FileHandler.joinPaths(process.cwd(), 'tests', 'fixtures', 'test-file.png'),
+                    filePath: FileHandler.joinPaths(suiteRoot, 'tests', 'fixtures', 'test-file.png'),
                     contentType: 'image/png'
                 }
             },
             objects: {
                 asset_file: {
                     filename: 'test-file.png',
-                    filePath: FileHandler.joinPaths(process.cwd(), 'tests', 'fixtures', 'test-file.png'),
+                    filePath: FileHandler.joinPaths(suiteRoot, 'tests', 'fixtures', 'test-file.png'),
                     contentType: 'image/png'
                 }
             }
@@ -430,7 +431,7 @@ class TestAdminCrud extends BaseTest
         if(!entityFiles || !entityFiles[field]){
             return {
                 filename: 'test-file.png',
-                filePath: FileHandler.joinPaths(process.cwd(), 'tests', 'fixtures', 'test-file.png'),
+                filePath: FileHandler.joinPaths(suiteRoot, 'tests', 'fixtures', 'test-file.png'),
                 contentType: 'image/png'
             };
         }

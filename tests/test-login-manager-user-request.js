@@ -8,14 +8,15 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { LoginManager } = require('../lib/game/server/login-manager');
+const { LoginManager } = projectRequire('./lib/game/server/login-manager');
 const { ServerMessengerPropsBuilder } = require('./fixtures/server-messenger-props-builder');
-const { RoomGame } = require('../lib/rooms/server/game');
-const { ActivePlayer } = require('../lib/game/server/memory/active-player');
-const { GameConst } = require('../lib/game/constants');
-const { Encryptor } = require('@reldens/server-utils');
-const { sc } = require('@reldens/utils');
+const { RoomGame } = projectRequire('./lib/rooms/server/game');
+const { ActivePlayer } = projectRequire('./lib/game/server/memory/active-player');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { Encryptor } = projectRequire('@reldens/server-utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestLoginManagerUserRequest extends BaseTest
 {

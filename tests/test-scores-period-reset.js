@@ -7,11 +7,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ScoresPeriodResetBuilder } = require('./fixtures/scores-period-reset-builder');
-const { ScoresConst } = require('../lib/scores/constants');
+const { ScoresConst } = projectRequire('./lib/scores/constants');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { Logger } = require('@reldens/utils');
+const { Logger } = projectRequire('@reldens/utils');
 
 class TestScoresPeriodReset extends BaseTest
 {

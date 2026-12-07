@@ -13,11 +13,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ClanFixturesBuilder } = require('./fixtures/clan-fixtures-builder');
-const { TeamJoin } = require('../lib/teams/server/message-actions/team-join');
+const { TeamJoin } = projectRequire('./lib/teams/server/message-actions/team-join');
 const { EventEmitter, once } = require('events');
-const { sc } = require('@reldens/utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestTeamArrivalsHeldCreate extends BaseTest
 {

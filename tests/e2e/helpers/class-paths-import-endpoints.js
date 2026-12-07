@@ -10,9 +10,10 @@
  *
  */
 
-const { ClassPathsImporter } = require('../../../lib/import/server/class-paths-importer');
-const { AttributesPerLevelImporter } = require('../../../lib/import/server/attributes-per-level-importer');
-const { sc } = require('@reldens/utils');
+const { projectRequire } = require('../../project-require');
+const { ClassPathsImporter } = projectRequire('./lib/import/server/class-paths-importer');
+const { AttributesPerLevelImporter } = projectRequire('./lib/import/server/attributes-per-level-importer');
+const { sc } = projectRequire('@reldens/utils');
 
 class ClassPathsImportEndpoints
 {

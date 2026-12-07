@@ -10,8 +10,9 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { FeaturesManager } = require('../lib/features/server/manager');
+const { FeaturesManager } = projectRequire('./lib/features/server/manager');
 
 class TestFeaturesManager extends BaseTest
 {

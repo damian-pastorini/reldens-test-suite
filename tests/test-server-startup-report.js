@@ -4,14 +4,15 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { ServerStartupReport } = require('../lib/game/server/server-startup-report');
-const { GameServer } = require('../lib/game/server/game-server');
-const { ConfigManager } = require('../lib/config/server/manager');
-const PackageData = require('../package.json');
-const { Encryptor } = require('@reldens/server-utils');
-const { Logger } = require('@reldens/utils');
+const { ServerStartupReport } = projectRequire('./lib/game/server/server-startup-report');
+const { GameServer } = projectRequire('./lib/game/server/game-server');
+const { ConfigManager } = projectRequire('./lib/config/server/manager');
+const PackageData = projectRequire('./package.json');
+const { Encryptor } = projectRequire('@reldens/server-utils');
+const { Logger } = projectRequire('@reldens/utils');
 
 class TestServerStartupReport extends BaseTest
 {

@@ -9,15 +9,16 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ClanFixturesBuilder } = require('./fixtures/clan-fixtures-builder');
 const { PlayerTradeBuilder } = require('./fixtures/player-trade-builder');
-const { InventoryMessageActions } = require('../lib/inventory/server/message-actions');
-const { InventoryConst } = require('../lib/inventory/constants');
-const { GameConst } = require('../lib/game/constants');
-const { TeamJoin } = require('../lib/teams/server/message-actions/team-join');
-const { TeamLeave } = require('../lib/teams/server/message-actions/team-leave');
-const { TeamsConst } = require('../lib/teams/constants');
+const { InventoryMessageActions } = projectRequire('./lib/inventory/server/message-actions');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { TeamJoin } = projectRequire('./lib/teams/server/message-actions/team-join');
+const { TeamLeave } = projectRequire('./lib/teams/server/message-actions/team-leave');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
 
 class TestMessageActionsGuards extends BaseTest
 {

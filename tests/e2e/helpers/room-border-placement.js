@@ -10,9 +10,10 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { RoomObjectsState } = require('./room-objects-state');
 const { RoomAggressionPlacement } = require('./room-aggression-placement');
-const { Logger, sc } = require('@reldens/utils');
+const { Logger, sc } = projectRequire('@reldens/utils');
 
 class RoomBorderPlacement
 {

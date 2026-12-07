@@ -13,12 +13,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { TimingObjectBuilder } = require('./fixtures/timing-object-builder');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { ObjectsConst } = require('../lib/objects/constants');
-const { GameConst } = require('../lib/game/constants');
-const { Logger, sc } = require('@reldens/utils');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { Logger, sc } = projectRequire('@reldens/utils');
 
 class TestTimingObjectCooldown extends BaseTest
 {

@@ -8,8 +8,9 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { AdsProvider } = require('../lib/ads/client/ads-provider');
+const { AdsProvider } = projectRequire('./lib/ads/client/ads-provider');
 
 class TestAdsProvider extends BaseTest
 {

@@ -18,18 +18,19 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { PlayerTradeBuilder } = require('./fixtures/player-trade-builder');
 const { DeathRelocationBuilder } = require('./fixtures/death-relocation-builder');
 const { GameplayPlayerBuilder } = require('./fixtures/gameplay-player-builder');
-const { InventoryActionsGuard } = require('../lib/inventory/server/inventory-actions-guard');
-const { InventoryMessageActions } = require('../lib/inventory/server/message-actions');
-const { PlayerDeathSubscriber } = require('../lib/inventory/server/subscribers/player-death-subscriber');
-const { ActionsConst } = require('../lib/actions/constants');
-const { InventoryConst } = require('../lib/inventory/constants');
-const { GameConst } = require('../lib/game/constants');
-const { ExchangePlatform, ItemsEvents } = require('@reldens/items-system');
-const { sc } = require('@reldens/utils');
+const { InventoryActionsGuard } = projectRequire('./lib/inventory/server/inventory-actions-guard');
+const { InventoryMessageActions } = projectRequire('./lib/inventory/server/message-actions');
+const { PlayerDeathSubscriber } = projectRequire('./lib/inventory/server/subscribers/player-death-subscriber');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { ExchangePlatform, ItemsEvents } = projectRequire('@reldens/items-system');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestDeathExchangesAllowWhileDead extends BaseTest
 {

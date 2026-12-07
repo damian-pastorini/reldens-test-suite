@@ -8,12 +8,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { RoomsUsageCollector } = require('../lib/game/server/health/rooms-usage-collector');
-const { ActivePlayers } = require('../lib/game/server/memory/active-players');
-const { GameConst } = require('../lib/game/constants');
-const { Encryptor } = require('@reldens/server-utils');
-const { sc } = require('@reldens/utils');
+const { RoomsUsageCollector } = projectRequire('./lib/game/server/health/rooms-usage-collector');
+const { ActivePlayers } = projectRequire('./lib/game/server/memory/active-players');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { Encryptor } = projectRequire('@reldens/server-utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestRoomsUsageCollector extends BaseTest
 {

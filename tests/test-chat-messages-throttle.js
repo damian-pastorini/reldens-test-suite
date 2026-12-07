@@ -4,11 +4,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { MessagesGuard } = require('../lib/chat/server/messages-guard');
-const { RoomChat } = require('../lib/chat/server/room-chat');
-const { ChatConst } = require('../lib/chat/constants');
-const { GameConst } = require('../lib/game/constants');
+const { MessagesGuard } = projectRequire('./lib/chat/server/messages-guard');
+const { RoomChat } = projectRequire('./lib/chat/server/room-chat');
+const { ChatConst } = projectRequire('./lib/chat/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestChatMessagesThrottle extends BaseTest
 {

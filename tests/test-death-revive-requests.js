@@ -4,10 +4,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { DeathRelocationBuilder } = require('./fixtures/death-relocation-builder');
-const { DeathReviveRequests } = require('../lib/actions/server/death-revive-requests');
-const { ActionsConst } = require('../lib/actions/constants');
+const { DeathReviveRequests } = projectRequire('./lib/actions/server/death-revive-requests');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
 
 class TestDeathReviveRequests extends BaseTest
 {

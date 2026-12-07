@@ -6,12 +6,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { PlayerSkills } = require('../lib/chat/server/event-listener/player-skills');
-const { UsersPlugin } = require('../lib/users/server/plugin');
-const { RoomScene } = require('../lib/rooms/server/scene');
-const { SkillsEvents } = require('@reldens/skills');
-const { EventsManager } = require('@reldens/utils');
+const { PlayerSkills } = projectRequire('./lib/chat/server/event-listener/player-skills');
+const { UsersPlugin } = projectRequire('./lib/users/server/plugin');
+const { RoomScene } = projectRequire('./lib/rooms/server/scene');
+const { SkillsEvents } = projectRequire('@reldens/skills');
+const { EventsManager } = projectRequire('@reldens/utils');
 const { setTimeout: waitFor } = require('node:timers/promises');
 
 class TestSkillHitAfterOwnerLeft extends BaseTest

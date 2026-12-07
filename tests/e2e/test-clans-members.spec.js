@@ -18,6 +18,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { ClanSteps } = require('./helpers/clan-steps');
 const { TeamSteps } = require('./helpers/team-steps');
@@ -30,8 +31,8 @@ const { GameplayE2eStateApi } = require('./helpers/gameplay-e2e-state-api');
 const { Login } = require('./helpers/login');
 const { TimeConstants } = require('./helpers/time-constants');
 const { Selectors } = require('./selectors');
-const { TeamsConst } = require('../../lib/teams/constants');
-const { ChatConst } = require('../../lib/chat/constants');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
+const { ChatConst } = projectRequire('./lib/chat/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

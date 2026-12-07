@@ -4,9 +4,10 @@
  *
  */
 
+const { projectRequire, suiteRoot } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { PlayerCreationBuilder } = require('./fixtures/player-creation-builder');
-const { FileHandler } = require('@reldens/server-utils');
+const { FileHandler } = projectRequire('@reldens/server-utils');
 
 class TestPlayerCreation extends BaseTest
 {
@@ -229,7 +230,7 @@ class TestPlayerCreation extends BaseTest
         await this.test('the spaces, accents and HTML are removed from the name before it is checked and stored', async () => {
             let creationSetup = this.builder.createCreationSetup(4, true);
             let htmlPayload = FileHandler.readFile(
-                FileHandler.joinPaths(process.cwd(), 'tests', 'e2e', 'assets', 'stored-html-payload.html')
+                FileHandler.joinPaths(suiteRoot, 'tests', 'e2e', 'assets', 'stored-html-payload.html')
             ).trim();
             let result = await creationSetup.playerCreation.createNewPlayer(
                 {'new-player-name': '  Hér o_1.x-2 '+htmlPayload+' ', user_id: 1}

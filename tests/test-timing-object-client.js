@@ -11,11 +11,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ObjectAnimationsBuilder } = require('./fixtures/object-animations-builder');
-const { TimingObject } = require('../lib/objects/client/object/type/timing-object');
-const { ObjectsConst } = require('../lib/objects/constants');
-const { GameConst } = require('../lib/game/constants');
+const { TimingObject } = projectRequire('./lib/objects/client/object/type/timing-object');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestTimingObjectClient extends BaseTest
 {

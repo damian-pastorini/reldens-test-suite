@@ -10,9 +10,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { RandomPlayerState } = require('../lib/rooms/server/random-player-state');
-const { PathFinder } = require('../lib/world/server/path-finder');
+const { RandomPlayerState } = projectRequire('./lib/rooms/server/random-player-state');
+const { PathFinder } = projectRequire('./lib/world/server/path-finder');
 
 class TestRandomPlayerState extends BaseTest
 {

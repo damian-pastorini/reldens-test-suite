@@ -11,6 +11,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect, test } = require('@playwright/test');
 const { KillScoreSteps } = require('./kill-score-steps');
 const { E2eSeedAndRestoreApi } = require('./e2e-seed-and-restore-api');
@@ -21,7 +22,7 @@ const { ForestEnemyKill } = require('./forest-enemy-kill');
 const { CombatSkillCasting } = require('./combat-skill-casting');
 const { Login } = require('./login');
 const { TimeConstants } = require('./time-constants');
-const { GameConst } = require('../../../lib/game/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class KillScoreRulesSteps
 {

@@ -13,10 +13,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { InstallationBaseTest } = require('./fixtures/installation-base-test');
-const { GameConst } = require('../lib/game/constants');
-const { FileHandler } = require('@reldens/server-utils');
-const { sc } = require('@reldens/utils');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestInstallationFailures extends InstallationBaseTest
 {

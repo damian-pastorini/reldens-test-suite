@@ -12,13 +12,14 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { CombatSkillCasting } = require('./helpers/combat-skill-casting');
 const { GameplayE2eStateApi } = require('./helpers/gameplay-e2e-state-api');
 const { Login } = require('./helpers/login');
-const { GameConst } = require('../../lib/game/constants');
-const { ActionsConst } = require('../../lib/actions/constants');
-const TypeAttack = require('../../lib/actions/server/skills/type-attack');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const TypeAttack = projectRequire('./lib/actions/server/skills/type-attack');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

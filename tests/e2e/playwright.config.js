@@ -8,8 +8,9 @@
  *
  */
 
+const { projectRequire, suiteRoot } = require('../project-require');
 const { defineConfig } = require('@playwright/test');
-const { FileHandler } = require('@reldens/server-utils');
+const { FileHandler } = projectRequire('@reldens/server-utils');
 const { TimeConstants } = require('./helpers/time-constants');
 const { ParallelSpecGroups } = require('./helpers/parallel-spec-groups');
 const { E2eInstance } = require('./helpers/e2e-instance');
@@ -25,7 +26,7 @@ let browserExecutablePath = process.env.PLAYWRIGHT_BROWSER_EXECUTABLE || '';
 if(browserExecutablePath){
     launchOptions.executablePath = browserExecutablePath;
 }
-if(!ParallelSpecGroups.validateSpecsGroups(FileHandler.joinPaths(process.cwd(), 'tests', 'e2e'))){
+if(!ParallelSpecGroups.validateSpecsGroups(FileHandler.joinPaths(suiteRoot, 'tests', 'e2e'))){
     process.exit(1);
 }
 

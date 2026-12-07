@@ -4,11 +4,12 @@
  *
  */
 
-const { FileHandler } = require('@reldens/server-utils');
-const { KnexDataServer } = require('@reldens/storage');
-const { Logger } = require('@reldens/utils');
+const { projectRequire } = require('./project-require');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { KnexDataServer } = projectRequire('@reldens/storage');
+const { Logger } = projectRequire('@reldens/utils');
 const { EntitiesList } = require('./fixtures/entities-list');
-const { rawRegisteredEntities } = require('../generated-entities/models/knex/registered-models-knex');
+const { rawRegisteredEntities } = projectRequire('./generated-entities/models/knex/registered-models-knex');
 
 class Utils
 {

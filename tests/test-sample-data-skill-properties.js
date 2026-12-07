@@ -8,8 +8,9 @@
  *
  */
 
+const { projectRequire, suiteRoot } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { FileHandler } = require('@reldens/server-utils');
+const { FileHandler } = projectRequire('@reldens/server-utils');
 
 class TestSampleDataSkillProperties extends BaseTest
 {
@@ -19,7 +20,7 @@ class TestSampleDataSkillProperties extends BaseTest
         super(config);
         this.sampleDataPaths = [
             FileHandler.joinPaths(process.cwd(), 'migrations', 'production', 'reldens-sample-data-v4.0.0.sql'),
-            FileHandler.joinPaths(process.cwd(), 'migrations', 'development', 'reldens-test-sample-data-v4.0.0.sql')
+            FileHandler.joinPaths(suiteRoot, 'migrations', 'reldens-test-sample-data-v4.0.0.sql')
         ];
     }
 

@@ -9,8 +9,9 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { LoginFormStubsBuilder } = require('./login-form-stubs-builder');
-const { sc } = require('@reldens/utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class UiBoxesBuilder
 {

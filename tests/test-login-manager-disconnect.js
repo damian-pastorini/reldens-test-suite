@@ -14,14 +14,15 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { UserDisconnectionBuilder } = require('./fixtures/user-disconnection-builder');
 const { JsonResponseRecorder } = require('./fixtures/json-response-recorder');
 const { ScheduledTimeouts } = require('./fixtures/scheduled-timeouts');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { ActivePlayers } = require('../lib/game/server/memory/active-players');
-const { GameConst } = require('../lib/game/constants');
-const { Logger } = require('@reldens/utils');
+const { ActivePlayers } = projectRequire('./lib/game/server/memory/active-players');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { Logger } = projectRequire('@reldens/utils');
 
 class TestLoginManagerDisconnect extends BaseTest
 {

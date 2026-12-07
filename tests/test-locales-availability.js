@@ -4,17 +4,18 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { ConfigurationEnricher } = require('../lib/snippets/server/configuration-enricher');
-const { SnippetsPlugin } = require('../lib/snippets/client/plugin');
-const { Translator } = require('../lib/snippets/translator');
-const { SnippetsUi } = require('../lib/snippets/client/snippets-ui');
-const { LanguageSaveErrorListener } = require('../lib/snippets/client/language-save-error-listener');
-const { InitialGameDataEnricher } = require('../lib/snippets/server/initial-game-data-enricher');
-const { SnippetsConst } = require('../lib/snippets/constants');
-const { GameConst } = require('../lib/game/constants');
-const { ConfigManager } = require('../lib/config/client/config-manager');
-const { EventsManager, sc } = require('@reldens/utils');
+const { ConfigurationEnricher } = projectRequire('./lib/snippets/server/configuration-enricher');
+const { SnippetsPlugin } = projectRequire('./lib/snippets/client/plugin');
+const { Translator } = projectRequire('./lib/snippets/translator');
+const { SnippetsUi } = projectRequire('./lib/snippets/client/snippets-ui');
+const { LanguageSaveErrorListener } = projectRequire('./lib/snippets/client/language-save-error-listener');
+const { InitialGameDataEnricher } = projectRequire('./lib/snippets/server/initial-game-data-enricher');
+const { SnippetsConst } = projectRequire('./lib/snippets/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { ConfigManager } = projectRequire('./lib/config/client/config-manager');
+const { EventsManager, sc } = projectRequire('@reldens/utils');
 
 class TestLocalesAvailability extends BaseTest
 {

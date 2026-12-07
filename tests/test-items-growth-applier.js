@@ -4,14 +4,15 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ItemsGrowthApplierBuilder } = require('./fixtures/items-growth-applier-builder');
-const { MessageFactory } = require('../lib/chat/message-factory');
-const { ChatConst } = require('../lib/chat/constants');
-const { InventoryConst } = require('../lib/inventory/constants');
-const { ItemBase } = require('@reldens/items-system');
-const { SkillsEvents } = require('@reldens/skills');
-const { sc } = require('@reldens/utils');
+const { MessageFactory } = projectRequire('./lib/chat/message-factory');
+const { ChatConst } = projectRequire('./lib/chat/constants');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
+const { ItemBase } = projectRequire('@reldens/items-system');
+const { SkillsEvents } = projectRequire('@reldens/skills');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestItemsGrowthApplier extends BaseTest
 {

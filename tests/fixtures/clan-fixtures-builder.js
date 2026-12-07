@@ -9,16 +9,17 @@
  *
  */
 
-const { Clan } = require('../../lib/teams/server/clan');
-const { Team } = require('../../lib/teams/server/team');
-const { ClanFactory } = require('../../lib/teams/server/clan-factory');
-const { ClanCrossServerStateSync } = require('../../lib/teams/server/clan-cross-server-state-sync');
-const { TeamCrossServerStateSync } = require('../../lib/teams/server/team-cross-server-state-sync');
-const { TeamsPlugin } = require('../../lib/teams/server/plugin');
-const { TeamsConst } = require('../../lib/teams/constants');
-const { ChatConst } = require('../../lib/chat/constants');
+const { projectRequire } = require('../project-require');
+const { Clan } = projectRequire('./lib/teams/server/clan');
+const { Team } = projectRequire('./lib/teams/server/team');
+const { ClanFactory } = projectRequire('./lib/teams/server/clan-factory');
+const { ClanCrossServerStateSync } = projectRequire('./lib/teams/server/clan-cross-server-state-sync');
+const { TeamCrossServerStateSync } = projectRequire('./lib/teams/server/team-cross-server-state-sync');
+const { TeamsPlugin } = projectRequire('./lib/teams/server/plugin');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
+const { ChatConst } = projectRequire('./lib/chat/constants');
 const { ServerMessengerPropsBuilder } = require('./server-messenger-props-builder');
-const { sc } = require('@reldens/utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class ClanFixturesBuilder
 {

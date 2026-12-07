@@ -13,10 +13,11 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { RoomObjectsState } = require('./room-objects-state');
 const { RoomTileKindsClassifier } = require('./room-tile-kinds-classifier');
-const { RoomsConst } = require('../../../lib/rooms/constants');
-const { Logger, sc } = require('@reldens/utils');
+const { RoomsConst } = projectRequire('./lib/rooms/constants');
+const { Logger, sc } = projectRequire('@reldens/utils');
 
 class RoomMovementState
 {

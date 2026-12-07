@@ -4,14 +4,15 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { MapsWizardBaseTest } = require('./fixtures/maps-wizard-base-test');
 const { FeaturesTestData } = require('./fixtures/features-test-data');
-const { MapsWizardFileNamesValidator } = require('../lib/admin/server/maps-wizard-file-names-validator');
-const { SampleFileCopier } = require('../lib/admin/server/sample-file-copier');
-const { CompositeSampleFilesProvider } = require('../lib/admin/server/composite-sample-files-provider');
-const { MapsWizardSubscriber } = require('../lib/admin/server/subscribers/maps-wizard-subscriber');
-const { FileHandler } = require('@reldens/server-utils');
-const { sc } = require('@reldens/utils');
+const { MapsWizardFileNamesValidator } = projectRequire('./lib/admin/server/maps-wizard-file-names-validator');
+const { SampleFileCopier } = projectRequire('./lib/admin/server/sample-file-copier');
+const { CompositeSampleFilesProvider } = projectRequire('./lib/admin/server/composite-sample-files-provider');
+const { MapsWizardSubscriber } = projectRequire('./lib/admin/server/subscribers/maps-wizard-subscriber');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestMapsWizardFileNames extends MapsWizardBaseTest
 {

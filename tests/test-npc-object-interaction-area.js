@@ -4,12 +4,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { RandomMovementBaseTest } = require('./fixtures/random-movement-base-test');
-const { ObjectRandomMovement } = require('../lib/objects/server/object/object-random-movement');
-const { NpcObject } = require('../lib/objects/server/object/type/npc-object');
+const { ObjectRandomMovement } = projectRequire('./lib/objects/server/object/object-random-movement');
+const { NpcObject } = projectRequire('./lib/objects/server/object/type/npc-object');
 const { GameplayPlayerBuilder } = require('./fixtures/gameplay-player-builder');
-const { GameConst } = require('../lib/game/constants');
-const { ObjectsConst } = require('../lib/objects/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
 
 class TestNpcObjectInteractionArea extends RandomMovementBaseTest
 {

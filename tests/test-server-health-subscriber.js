@@ -4,10 +4,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { ServerHealthSubscriber } = require('../lib/admin/server/subscribers/server-health-subscriber');
-const { TemplatesList } = require('../lib/admin/server/templates-list');
-const { FileHandler } = require('@reldens/server-utils');
+const { ServerHealthSubscriber } = projectRequire('./lib/admin/server/subscribers/server-health-subscriber');
+const { TemplatesList } = projectRequire('./lib/admin/server/templates-list');
+const { FileHandler } = projectRequire('@reldens/server-utils');
 
 class TestServerHealthSubscriber extends BaseTest
 {

@@ -36,6 +36,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { Login } = require('./helpers/login');
 const { LoginServerApi } = require('./helpers/login-server-api');
@@ -48,7 +49,7 @@ const { TeleportNpcSteps } = require('./helpers/teleport-npc-steps');
 const { Navigation } = require('./helpers/navigation');
 const { TimeConstants } = require('./helpers/time-constants');
 const { Selectors } = require('./selectors');
-const { TeamsConst } = require('../../lib/teams/constants');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

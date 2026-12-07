@@ -9,10 +9,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { PasswordValidationGuard } = require('../lib/game/server/password-validation-guard');
+const { PasswordValidationGuard } = projectRequire('./lib/game/server/password-validation-guard');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { Logger } = require('@reldens/utils');
+const { Logger } = projectRequire('@reldens/utils');
 
 class TestPasswordValidationGuard extends BaseTest
 {

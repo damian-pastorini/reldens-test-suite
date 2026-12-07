@@ -4,9 +4,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { RandomMovementBaseTest } = require('./fixtures/random-movement-base-test');
-const { ObjectRandomMovement } = require('../lib/objects/server/object/object-random-movement');
-const { GameConst } = require('../lib/game/constants');
+const { ObjectRandomMovement } = projectRequire('./lib/objects/server/object/object-random-movement');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestObjectRandomMovement extends RandomMovementBaseTest
 {

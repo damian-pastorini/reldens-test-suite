@@ -29,19 +29,20 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { RelocationRoomBuilder } = require('./relocation-room-builder');
 const { GameplayPlayerBuilder } = require('./gameplay-player-builder');
-const { DeathReviveNotifier } = require('../../lib/actions/server/death-revive-notifier');
-const { ResurrectionAdGate } = require('../../lib/ads/server/resurrection-ad-gate');
-const { PlayerDeathRelocator } = require('../../lib/actions/server/player-death-relocator');
-const { OfflinePlayerDeaths } = require('../../lib/actions/server/offline-player-deaths');
-const { UserPlayedTimeSaver } = require('../../lib/users/server/user-played-time-saver');
-const { RoomScene } = require('../../lib/rooms/server/scene');
-const { ActionsConst } = require('../../lib/actions/constants');
-const { InventoryConst } = require('../../lib/inventory/constants');
-const { AdsConst } = require('../../lib/ads/constants');
-const { GameConst } = require('../../lib/game/constants');
-const { sc, EventsManager } = require('@reldens/utils');
+const { DeathReviveNotifier } = projectRequire('./lib/actions/server/death-revive-notifier');
+const { ResurrectionAdGate } = projectRequire('./lib/ads/server/resurrection-ad-gate');
+const { PlayerDeathRelocator } = projectRequire('./lib/actions/server/player-death-relocator');
+const { OfflinePlayerDeaths } = projectRequire('./lib/actions/server/offline-player-deaths');
+const { UserPlayedTimeSaver } = projectRequire('./lib/users/server/user-played-time-saver');
+const { RoomScene } = projectRequire('./lib/rooms/server/scene');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
+const { AdsConst } = projectRequire('./lib/ads/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc, EventsManager } = projectRequire('@reldens/utils');
 const { EventEmitter } = require('events');
 
 class DeathRelocationBuilder

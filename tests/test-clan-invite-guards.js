@@ -9,11 +9,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ClanFixturesBuilder } = require('./fixtures/clan-fixtures-builder');
-const { TryClanInvite } = require('../lib/teams/server/message-actions/try-clan-invite');
-const { ClanLeave } = require('../lib/teams/server/message-actions/clan-leave');
-const { TeamsConst } = require('../lib/teams/constants');
+const { TryClanInvite } = projectRequire('./lib/teams/server/message-actions/try-clan-invite');
+const { ClanLeave } = projectRequire('./lib/teams/server/message-actions/clan-leave');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
 
 class TestClanInviteGuards extends BaseTest
 {

@@ -4,10 +4,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { RoomsActivePlayersWarning } = require('../lib/admin/server/rooms-active-players-warning');
-const { RoomsAvailability } = require('../lib/game/server/health/rooms-availability');
-const { sc } = require('@reldens/utils');
+const { RoomsActivePlayersWarning } = projectRequire('./lib/admin/server/rooms-active-players-warning');
+const { RoomsAvailability } = projectRequire('./lib/game/server/health/rooms-availability');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestRoomsActivePlayersWarning extends BaseTest
 {

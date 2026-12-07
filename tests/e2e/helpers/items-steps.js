@@ -12,6 +12,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { TradeSteps } = require('./trade-steps');
 const { GameplayE2eStateApi } = require('./gameplay-e2e-state-api');
@@ -21,8 +22,8 @@ const { SecurityApi } = require('./security-api');
 const { ServerEventsApi } = require('./server-events-api');
 const { TimeConstants } = require('./time-constants');
 const { Selectors } = require('../selectors');
-const { InventoryConst } = require('../../../lib/inventory/constants');
-const { sc } = require('@reldens/utils');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class ItemsSteps
 {

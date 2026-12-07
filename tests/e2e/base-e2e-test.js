@@ -13,9 +13,10 @@
  *
  */
 
+const { projectRequire, suiteRoot } = require('../project-require');
 const { test: baseTest, expect: baseExpect } = require('@playwright/test');
-const { FileHandler } = require('@reldens/server-utils');
-const { Logger, sc } = require('@reldens/utils');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { Logger, sc } = projectRequire('@reldens/utils');
 const { Selectors } = require('./selectors');
 const { PlayerReset } = require('./helpers/player-reset');
 const { Login } = require('./helpers/login');
@@ -39,7 +40,7 @@ class BaseE2eTest
     static instantCameraLerp = 1;
     static cloudTextureKey = 'weather-cloud';
     static gameplayRecordingPages = [];
-    static overlaysStylesPath = FileHandler.joinPaths(process.cwd(), 'tests', 'e2e', 'assets', 'e2e-overlays.css');
+    static overlaysStylesPath = FileHandler.joinPaths(suiteRoot, 'tests', 'e2e', 'assets', 'e2e-overlays.css');
     static recordingNote = 'Automatic e2e test recording - the player teleports skip the walk to the required areas.';
     static screenshotsDir = E2eInstance.resultsPath('screenshots');
     static gameDataPath = E2eInstance.generatedFilePath('game-data.json');

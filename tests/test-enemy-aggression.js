@@ -4,8 +4,9 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { EnemyAggression } = require('../lib/objects/server/object/type/enemy-aggression');
+const { EnemyAggression } = projectRequire('./lib/objects/server/object/type/enemy-aggression');
 
 class TestEnemyAggression extends BaseTest
 {

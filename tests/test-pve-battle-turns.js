@@ -14,11 +14,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { PveBattleBuilder } = require('./fixtures/pve-battle-builder');
 const { GameplayPlayerBuilder } = require('./fixtures/gameplay-player-builder');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { Logger } = require('@reldens/utils');
+const { Logger } = projectRequire('@reldens/utils');
 
 class TestPveBattleTurns extends BaseTest
 {

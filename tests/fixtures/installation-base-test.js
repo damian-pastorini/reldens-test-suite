@@ -8,10 +8,11 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseTest } = require('../base-test');
-const { Installer } = require('../../lib/game/server/installer');
-const { ThemeManager } = require('../../lib/game/server/theme-manager');
-const { FileHandler } = require('@reldens/server-utils');
+const { Installer } = projectRequire('./lib/game/server/installer');
+const { ThemeManager } = projectRequire('./lib/game/server/theme-manager');
+const { FileHandler } = projectRequire('@reldens/server-utils');
 
 class InstallationBaseTest extends BaseTest
 {

@@ -7,8 +7,9 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { UserInterface } = require('../lib/game/client/user-interface');
+const { UserInterface } = projectRequire('./lib/game/client/user-interface');
 
 class TestUserInterfacePreloadListenersRemoval extends BaseTest
 {

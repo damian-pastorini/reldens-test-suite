@@ -10,11 +10,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ClanFixturesBuilder } = require('./fixtures/clan-fixtures-builder');
-const { TeamJoin } = require('../lib/teams/server/message-actions/team-join');
-const { TeamLeave } = require('../lib/teams/server/message-actions/team-leave');
-const { TeamsConst } = require('../lib/teams/constants');
+const { TeamJoin } = projectRequire('./lib/teams/server/message-actions/team-join');
+const { TeamLeave } = projectRequire('./lib/teams/server/message-actions/team-leave');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
 
 class TestTeamDisbandDuringJoin extends BaseTest
 {

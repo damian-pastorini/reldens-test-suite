@@ -4,12 +4,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { LoginAttempts } = require('../lib/game/server/memory/login-attempts');
-const { GameConst } = require('../lib/game/constants');
-const { AppServerFactory } = require('@reldens/server-utils');
+const { LoginAttempts } = projectRequire('./lib/game/server/memory/login-attempts');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { AppServerFactory } = projectRequire('@reldens/server-utils');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { Logger, sc } = require('@reldens/utils');
+const { Logger, sc } = projectRequire('@reldens/utils');
 const timersPromises = require('timers/promises');
 
 class TestLoginAttempts extends BaseTest

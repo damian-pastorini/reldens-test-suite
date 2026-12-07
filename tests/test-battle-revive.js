@@ -10,11 +10,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { Battle } = require('../lib/actions/server/battle');
-const { GameConst } = require('../lib/game/constants');
-const { Logger } = require('@reldens/utils');
+const { Battle } = projectRequire('./lib/actions/server/battle');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { Logger } = projectRequire('@reldens/utils');
 
 class TestBattleRevive extends BaseTest
 {

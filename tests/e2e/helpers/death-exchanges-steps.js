@@ -22,6 +22,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect, test } = require('@playwright/test');
 const { DeathReviveSteps } = require('./death-revive-steps');
 const { DeathObserverSteps } = require('./death-observer-steps');
@@ -38,9 +39,9 @@ const { SecurityApi } = require('./security-api');
 const { Login } = require('./login');
 const { TimeConstants } = require('./time-constants');
 const { Selectors } = require('../selectors');
-const { GameConst } = require('../../../lib/game/constants');
-const { ActionsConst } = require('../../../lib/actions/constants');
-const { InventoryConst } = require('../../../lib/inventory/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
 
 class DeathExchangesSteps
 {

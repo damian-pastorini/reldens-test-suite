@@ -4,10 +4,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { Utils } = require('./utils');
-const { FileHandler } = require('@reldens/server-utils');
-const { sc } = require('@reldens/utils');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestRc1SqlUpdate extends BaseTest
 {

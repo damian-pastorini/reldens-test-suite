@@ -12,15 +12,16 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { GameRoomJoin } = require('./helpers/game-room-join');
 const { DirectFormSubmit } = require('./helpers/direct-form-submit');
 const { LoginServerApi } = require('./helpers/login-server-api');
 const { PlayerReset } = require('./helpers/player-reset');
 const { SecurityApi } = require('./helpers/security-api');
-const { GameConst } = require('../../lib/game/constants');
-const { FirebaseConst } = require('../../lib/firebase/constants');
-const { sc } = require('@reldens/utils');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { FirebaseConst } = projectRequire('./lib/firebase/constants');
+const { sc } = projectRequire('@reldens/utils');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

@@ -11,9 +11,10 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { GameplayPlayerBuilder } = require('./gameplay-player-builder');
-const { ActionsPlugin } = require('../../lib/actions/server/plugin');
-const { ItemsEvents } = require('@reldens/items-system');
+const { ActionsPlugin } = projectRequire('./lib/actions/server/plugin');
+const { ItemsEvents } = projectRequire('@reldens/items-system');
 
 class ExchangeEndsListeners
 {

@@ -10,11 +10,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { UsersPlugin } = require('../lib/users/client/plugin');
-const { GameConst } = require('../lib/game/constants');
-const { Logger } = require('@reldens/utils');
+const { UsersPlugin } = projectRequire('./lib/users/client/plugin');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { Logger } = projectRequire('@reldens/utils');
 const timersPromises = require('timers/promises');
 
 class TestPlayerSelectionEngineStart extends BaseTest

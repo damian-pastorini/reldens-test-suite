@@ -10,10 +10,11 @@
  *
  */
 
-const { UserRegistration } = require('../../lib/game/server/user-registration');
-const { LoginAttempts } = require('../../lib/game/server/memory/login-attempts');
-const { Encryptor } = require('@reldens/server-utils');
-const { sc } = require('@reldens/utils');
+const { projectRequire } = require('../project-require');
+const { UserRegistration } = projectRequire('./lib/game/server/user-registration');
+const { LoginAttempts } = projectRequire('./lib/game/server/memory/login-attempts');
+const { Encryptor } = projectRequire('@reldens/server-utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class UserRegistrationBuilder
 {

@@ -12,10 +12,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { PlayerEngine } = require('../lib/users/client/player-engine');
+const { PlayerEngine } = projectRequire('./lib/users/client/player-engine');
 const { GameplayPlayerBuilder } = require('./fixtures/gameplay-player-builder');
-const { GameConst } = require('../lib/game/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestPlayerEngineAnimations extends BaseTest
 {

@@ -9,13 +9,14 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ServerMessengerPropsBuilder } = require('./fixtures/server-messenger-props-builder');
-const { RoomGame } = require('../lib/rooms/server/game');
-const { RoomsAvailability } = require('../lib/game/server/health/rooms-availability');
-const { GameConst } = require('../lib/game/constants');
-const { RoomsConst } = require('../lib/rooms/constants');
-const { sc } = require('@reldens/utils');
+const { RoomGame } = projectRequire('./lib/rooms/server/game');
+const { RoomsAvailability } = projectRequire('./lib/game/server/health/rooms-availability');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { RoomsConst } = projectRequire('./lib/rooms/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestRoomGameAvailabilityJoins extends BaseTest
 {

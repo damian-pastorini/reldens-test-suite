@@ -21,6 +21,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { CrossServerHouseAssignment } = require('./helpers/cross-server-house-assignment');
 const { AdminPanelSession } = require('./helpers/admin-panel-session');
@@ -35,9 +36,9 @@ const { TestDataSetup } = require('./helpers/test-data-setup');
 const { RoomMessagesRecorder } = require('./helpers/room-messages-recorder');
 const { GameplayE2eStateApi } = require('./helpers/gameplay-e2e-state-api');
 const { Selectors } = require('./selectors');
-const { ChatConst } = require('../../lib/chat/constants');
-const GameTranslations = require('../../lib/game/client/snippets/en_US');
-const { sc } = require('@reldens/utils');
+const { ChatConst } = projectRequire('./lib/chat/constants');
+const GameTranslations = projectRequire('./lib/game/client/snippets/en_US');
+const { sc } = projectRequire('@reldens/utils');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

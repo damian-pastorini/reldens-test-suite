@@ -13,6 +13,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { CombatSkillCasting } = require('./helpers/combat-skill-casting');
 const { GameplayE2eStateApi } = require('./helpers/gameplay-e2e-state-api');
@@ -20,7 +21,7 @@ const { E2eSeedAndRestoreApi } = require('./helpers/e2e-seed-and-restore-api');
 const { SceneSpritesRecorder } = require('./helpers/scene-sprites-recorder');
 const { ChatSteps } = require('./helpers/chat-steps');
 const { Selectors } = require('./selectors');
-const { ChatConst } = require('../../lib/chat/constants');
+const { ChatConst } = projectRequire('./lib/chat/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

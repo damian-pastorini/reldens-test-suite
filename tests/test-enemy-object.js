@@ -4,14 +4,15 @@
  *
  */
 
-const { Body } = require('p2');
+const { projectRequire } = require('./project-require');
+const { Body } = projectRequire('p2');
 const { BaseTest } = require('./base-test');
 const { EnemyObjectBuilder } = require('./fixtures/enemy-object-builder');
-const { EnemyObject } = require('../lib/objects/server/object/type/enemy-object');
-const { Pve } = require('../lib/actions/server/pve');
-const { GameConst } = require('../lib/game/constants');
+const { EnemyObject } = projectRequire('./lib/objects/server/object/type/enemy-object');
+const { Pve } = projectRequire('./lib/actions/server/pve');
+const { GameConst } = projectRequire('./lib/game/constants');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { Logger } = require('@reldens/utils');
+const { Logger } = projectRequire('@reldens/utils');
 
 class TestEnemyObject extends BaseTest
 {

@@ -4,10 +4,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { StorageChangePointsCreator } = require('../lib/world/server/storage-change-points-creator');
+const { StorageChangePointsCreator } = projectRequire('./lib/world/server/storage-change-points-creator');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { Logger, sc } = require('@reldens/utils');
+const { Logger, sc } = projectRequire('@reldens/utils');
 
 class TestStorageChangePointsCreator extends BaseTest
 {

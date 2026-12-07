@@ -4,11 +4,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { NpcSkills } = require('../lib/chat/server/event-listener/npc-skills');
-const { ChatConst } = require('../lib/chat/constants');
-const { SkillsEvents, SkillConst } = require('@reldens/skills');
-const { EventsManager } = require('@reldens/utils');
+const { NpcSkills } = projectRequire('./lib/chat/server/event-listener/npc-skills');
+const { ChatConst } = projectRequire('./lib/chat/constants');
+const { SkillsEvents, SkillConst } = projectRequire('@reldens/skills');
+const { EventsManager } = projectRequire('@reldens/utils');
 
 class TestNpcSkillsChat extends BaseTest
 {

@@ -14,6 +14,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { DirectFormSubmit } = require('./helpers/direct-form-submit');
 const { Login } = require('./helpers/login');
@@ -22,7 +23,7 @@ const { SecurityApi } = require('./helpers/security-api');
 const { ServerEventsApi } = require('./helpers/server-events-api');
 const { Selectors } = require('./selectors');
 const MarkupInjectionPayloads = require('../fixtures/markup-injection-payloads.json');
-const { sc } = require('@reldens/utils');
+const { sc } = projectRequire('@reldens/utils');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

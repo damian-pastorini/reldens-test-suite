@@ -13,9 +13,10 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { Login } = require('./login');
 const { RoomObjectsApi } = require('./room-objects-api');
-const { ObjectsConst } = require('../../../lib/objects/constants');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
 
 class EnemiesWanderSummary
 {

@@ -13,11 +13,12 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { GameplayPlayerBuilder } = require('./gameplay-player-builder');
-const { InventoryPlugin } = require('../../lib/inventory/server/plugin');
-const { InventoryMessageActions } = require('../../lib/inventory/server/message-actions');
-const { InventoryConst } = require('../../lib/inventory/constants');
-const { GameConst } = require('../../lib/game/constants');
+const { InventoryPlugin } = projectRequire('./lib/inventory/server/plugin');
+const { InventoryMessageActions } = projectRequire('./lib/inventory/server/message-actions');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class PlayerTradeBuilder
 {

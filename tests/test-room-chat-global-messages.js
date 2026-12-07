@@ -6,13 +6,14 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { RoomChat } = require('../lib/chat/server/room-chat');
-const { ChatConst } = require('../lib/chat/constants');
-const { MessageFactory } = require('../lib/chat/message-factory');
-const { TranslationsMapper } = require('../lib/snippets/client/translations-mapper');
-const ChatTranslations = require('../lib/chat/client/snippets/en_US');
-const { sc } = require('@reldens/utils');
+const { RoomChat } = projectRequire('./lib/chat/server/room-chat');
+const { ChatConst } = projectRequire('./lib/chat/constants');
+const { MessageFactory } = projectRequire('./lib/chat/message-factory');
+const { TranslationsMapper } = projectRequire('./lib/snippets/client/translations-mapper');
+const ChatTranslations = projectRequire('./lib/chat/client/snippets/en_US');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestRoomChatGlobalMessages extends BaseTest
 {

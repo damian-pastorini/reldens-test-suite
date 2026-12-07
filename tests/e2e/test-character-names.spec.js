@@ -10,7 +10,8 @@
  *
  */
 
-const { FileHandler } = require('@reldens/server-utils');
+const { projectRequire, suiteRoot } = require('../project-require');
+const { FileHandler } = projectRequire('@reldens/server-utils');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { CharacterCreation } = require('./helpers/character-creation');
 const { DirectFormSubmit } = require('./helpers/direct-form-submit');
@@ -29,7 +30,7 @@ class TestCharacterNames
 
     static SHORT_NAME = 'Q9';
     static TARGET_CONTAINER = '#target-container';
-    static STORED_HTML_PATH = FileHandler.joinPaths(process.cwd(), 'tests', 'e2e', 'assets', 'stored-html-payload.html');
+    static STORED_HTML_PATH = FileHandler.joinPaths(suiteRoot, 'tests', 'e2e', 'assets', 'stored-html-payload.html');
 
     static async runNotSentTest(page, screenshots, gameConfig, longRun)
     {

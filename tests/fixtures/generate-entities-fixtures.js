@@ -4,9 +4,10 @@
  *
  */
 
-const { EntitiesLoader } = require('../../lib/game/server/entities-loader');
-const { FileHandler } = require('@reldens/server-utils');
-const { Logger } = require('@reldens/utils');
+const { projectRequire } = require('../project-require');
+const { EntitiesLoader } = projectRequire('./lib/game/server/entities-loader');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { Logger } = projectRequire('@reldens/utils');
 
 class GenerateEntitiesFixtures
 {

@@ -4,9 +4,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { ServerConfigEnricher } = require('../lib/game/server/server-config-enricher');
-const { ConfigManager } = require('../lib/config/server/manager');
+const { ServerConfigEnricher } = projectRequire('./lib/game/server/server-config-enricher');
+const { ConfigManager } = projectRequire('./lib/config/server/manager');
 
 class TestServerConfigEnricher extends BaseTest
 {

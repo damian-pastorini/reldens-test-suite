@@ -4,9 +4,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const timersPromises = require('timers/promises');
 const { RandomMovementBaseTest } = require('./fixtures/random-movement-base-test');
-const { ObjectRandomMovement } = require('../lib/objects/server/object/object-random-movement');
+const { ObjectRandomMovement } = projectRequire('./lib/objects/server/object/object-random-movement');
 
 class TestObjectRandomMovementLimits extends RandomMovementBaseTest
 {

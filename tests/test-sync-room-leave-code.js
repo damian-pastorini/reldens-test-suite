@@ -8,9 +8,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { Room } = require('../lib/sync/server/colyseus/room');
-const { SyncServerDriver } = require('../lib/sync/server/colyseus/sync-server-driver');
+const { Room } = projectRequire('./lib/sync/server/colyseus/room');
+const { SyncServerDriver } = projectRequire('./lib/sync/server/colyseus/sync-server-driver');
 
 class LeaveRecordingRoom extends Room
 {

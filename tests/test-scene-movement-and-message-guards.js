@@ -11,12 +11,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const timersPromises = require('timers/promises');
 const { BaseTest } = require('./base-test');
-const { RoomScene } = require('../lib/rooms/server/scene');
-const { RoomGame } = require('../lib/rooms/server/game');
-const { WorldTimer } = require('../lib/world/world-timer');
-const { GameConst } = require('../lib/game/constants');
+const { RoomScene } = projectRequire('./lib/rooms/server/scene');
+const { RoomGame } = projectRequire('./lib/rooms/server/game');
+const { WorldTimer } = projectRequire('./lib/world/world-timer');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestSceneMovementAndMessageGuards extends BaseTest
 {

@@ -22,18 +22,19 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { DeathRelocationBuilder } = require('./fixtures/death-relocation-builder');
 const { GameplayPlayerBuilder } = require('./fixtures/gameplay-player-builder');
 const { ExchangeEndsListeners } = require('./fixtures/exchange-ends-listeners');
-const { InventoryMessageActions } = require('../lib/inventory/server/message-actions');
-const { Processor } = require('../lib/inventory/server/exchange/processor');
-const { ActionsConst } = require('../lib/actions/constants');
-const { InventoryConst } = require('../lib/inventory/constants');
-const { ObjectsConst } = require('../lib/objects/constants');
-const { GameConst } = require('../lib/game/constants');
-const { ItemsEvents, RequirementsCollection, RewardsCollection } = require('@reldens/items-system');
-const { sc } = require('@reldens/utils');
+const { InventoryMessageActions } = projectRequire('./lib/inventory/server/message-actions');
+const { Processor } = projectRequire('./lib/inventory/server/exchange/processor');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { ItemsEvents, RequirementsCollection, RewardsCollection } = projectRequire('@reldens/items-system');
+const { sc } = projectRequire('@reldens/utils');
 const { setTimeout: waitMs } = require('timers/promises');
 
 class TestDeathReviveExchangeEnds extends BaseTest

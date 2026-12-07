@@ -9,8 +9,9 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { UsersManager } = require('../lib/users/server/manager');
+const { UsersManager } = projectRequire('./lib/users/server/manager');
 
 class TestUsersManagerCreatePlayer extends BaseTest
 {

@@ -4,13 +4,14 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { SkinAdTicketGateBuilder } = require('./fixtures/skin-ad-ticket-gate-builder');
-const { UsersConst } = require('../lib/users/constants');
-const { InventoryConst } = require('../lib/inventory/constants');
-const { AdsConst } = require('../lib/ads/constants');
-const { MessageFactory } = require('../lib/chat/message-factory');
-const { ChatConst } = require('../lib/chat/constants');
+const { UsersConst } = projectRequire('./lib/users/constants');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
+const { AdsConst } = projectRequire('./lib/ads/constants');
+const { MessageFactory } = projectRequire('./lib/chat/message-factory');
+const { ChatConst } = projectRequire('./lib/chat/constants');
 
 class TestSkinAdTicketGate extends BaseTest
 {

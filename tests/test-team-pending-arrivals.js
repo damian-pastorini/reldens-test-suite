@@ -12,10 +12,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ClanFixturesBuilder } = require('./fixtures/clan-fixtures-builder');
-const { TeamsConst } = require('../lib/teams/constants');
-const { sc } = require('@reldens/utils');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestTeamPendingArrivals extends BaseTest
 {

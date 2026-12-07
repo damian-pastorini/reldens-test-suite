@@ -12,11 +12,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { Utils } = require('./utils');
 const { AdminBrowserScriptLoader } = require('./fixtures/admin-browser-script-loader');
-const { SkillsImporter } = require('../lib/import/server/skills-importer');
-const { sc } = require('@reldens/utils');
+const { SkillsImporter } = projectRequire('./lib/import/server/skills-importer');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestSkillsImporter extends BaseTest
 {

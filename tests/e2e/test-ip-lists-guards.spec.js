@@ -11,8 +11,9 @@
  *
  */
 
-const { sc } = require('@reldens/utils');
-const { Client } = require('@colyseus/sdk');
+const { projectRequire } = require('../project-require');
+const { sc } = projectRequire('@reldens/utils');
+const { Client } = projectRequire('@colyseus/sdk');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { GameRoomJoin } = require('./helpers/game-room-join');
 const { AdminPanelSession } = require('./helpers/admin-panel-session');
@@ -22,8 +23,8 @@ const { PlayerReset } = require('./helpers/player-reset');
 const { SecurityApi } = require('./helpers/security-api');
 const { TimeConstants } = require('./helpers/time-constants');
 const { Selectors } = require('./selectors');
-const { GameConst } = require('../../lib/game/constants');
-const GameTranslations = require('../../lib/game/client/snippets/en_US');
+const { GameConst } = projectRequire('./lib/game/constants');
+const GameTranslations = projectRequire('./lib/game/client/snippets/en_US');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

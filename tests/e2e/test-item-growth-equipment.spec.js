@@ -12,6 +12,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { ItemGrowthSteps } = require('./helpers/item-growth-steps');
 const { ItemGrowthChecks } = require('./helpers/item-growth-checks');
@@ -21,10 +22,10 @@ const { RoomMessagesRecorder } = require('./helpers/room-messages-recorder');
 const { Login } = require('./helpers/login');
 const { TimeConstants } = require('./helpers/time-constants');
 const { Selectors } = require('./selectors');
-const { InventoryConst } = require('../../lib/inventory/constants');
-const InventoryTranslations = require('../../lib/inventory/client/snippets/en_US');
-const { ItemGrowthCalculator } = require('@reldens/items-system');
-const { ModifierConst } = require('@reldens/modifiers');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
+const InventoryTranslations = projectRequire('./lib/inventory/client/snippets/en_US');
+const { ItemGrowthCalculator } = projectRequire('@reldens/items-system');
+const { ModifierConst } = projectRequire('@reldens/modifiers');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

@@ -18,6 +18,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { ChangePointsSteps } = require('./helpers/change-points-steps');
 const { CrossServerHouseAssignment } = require('./helpers/cross-server-house-assignment');
@@ -32,7 +33,7 @@ const { Login } = require('./helpers/login');
 const { TeleportNpcSteps } = require('./helpers/teleport-npc-steps');
 const { TimeConstants } = require('./helpers/time-constants');
 const { Selectors } = require('./selectors');
-const { GameConst } = require('../../lib/game/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

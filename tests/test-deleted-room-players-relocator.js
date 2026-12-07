@@ -12,10 +12,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { DeletedRoomPlayersRelocator } = require('../lib/rooms/server/deleted-room-players-relocator');
-const { PlayerStatesMover } = require('../lib/users/server/player-states-mover');
-const { sc } = require('@reldens/utils');
+const { DeletedRoomPlayersRelocator } = projectRequire('./lib/rooms/server/deleted-room-players-relocator');
+const { PlayerStatesMover } = projectRequire('./lib/users/server/player-states-mover');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestDeletedRoomPlayersRelocator extends BaseTest
 {

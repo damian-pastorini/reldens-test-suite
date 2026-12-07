@@ -20,6 +20,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { DeathReviveSteps } = require('./helpers/death-revive-steps');
 const { DeathReviveShowcase } = require('./helpers/death-revive-showcase');
@@ -33,7 +34,7 @@ const { Navigation } = require('./helpers/navigation');
 const { Login } = require('./helpers/login');
 const { TimeConstants } = require('./helpers/time-constants');
 const { Selectors } = require('./selectors');
-const { PlayerReviveDisplay } = require('../../lib/game/client/player-revive-display');
+const { PlayerReviveDisplay } = projectRequire('./lib/game/client/player-revive-display');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

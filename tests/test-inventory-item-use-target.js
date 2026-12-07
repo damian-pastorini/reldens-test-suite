@@ -13,16 +13,17 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { InventoryMessageActions } = require('../lib/inventory/server/message-actions');
-const { InventoryReceiver } = require('../lib/inventory/client/inventory-receiver');
-const { InventoryConst } = require('../lib/inventory/constants');
-const { StorageObserver } = require('../lib/inventory/server/storage-observer');
-const { ModelsManager } = require('../lib/inventory/server/models-manager');
-const { ItemsFactory } = require('../lib/inventory/server/items-factory');
+const { InventoryMessageActions } = projectRequire('./lib/inventory/server/message-actions');
+const { InventoryReceiver } = projectRequire('./lib/inventory/client/inventory-receiver');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
+const { StorageObserver } = projectRequire('./lib/inventory/server/storage-observer');
+const { ModelsManager } = projectRequire('./lib/inventory/server/models-manager');
+const { ItemsFactory } = projectRequire('./lib/inventory/server/items-factory');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { ItemsManager, ItemsDataGenerator, ItemsConst, ItemsEvents } = require('@reldens/items-system');
-const { EventsManager, Logger } = require('@reldens/utils');
+const { ItemsManager, ItemsDataGenerator, ItemsConst, ItemsEvents } = projectRequire('@reldens/items-system');
+const { EventsManager, Logger } = projectRequire('@reldens/utils');
 
 class TestInventoryItemUseTarget extends BaseTest
 {

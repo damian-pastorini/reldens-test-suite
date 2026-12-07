@@ -11,6 +11,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { TeleportNpcData } = require('./teleport-npc-data');
 const { RoomObjectsApi } = require('./room-objects-api');
@@ -24,7 +25,7 @@ const { Navigation } = require('./navigation');
 const { Login } = require('./login');
 const { TimeConstants } = require('./time-constants');
 const { Selectors } = require('../selectors');
-const { GameConst } = require('../../../lib/game/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TeleportNpcSteps
 {

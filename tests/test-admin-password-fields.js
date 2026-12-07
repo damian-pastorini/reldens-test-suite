@@ -4,12 +4,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { PasswordEncryptionHandler } = require('@reldens/cms/lib/password-encryption-handler');
-const { RouterContents } = require('@reldens/cms/lib/admin-manager/router-contents');
-const { Encryptor } = require('@reldens/server-utils');
-const { Logger } = require('@reldens/utils');
+const { PasswordEncryptionHandler } = projectRequire('@reldens/cms/lib/password-encryption-handler');
+const { RouterContents } = projectRequire('@reldens/cms/lib/admin-manager/router-contents');
+const { Encryptor } = projectRequire('@reldens/server-utils');
+const { Logger } = projectRequire('@reldens/utils');
 
 class TestAdminPasswordFields extends BaseTest
 {

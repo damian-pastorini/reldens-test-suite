@@ -17,6 +17,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect, test } = require('@playwright/test');
 const { Login } = require('./login');
 const { Phaser } = require('./phaser');
@@ -27,8 +28,8 @@ const { Navigation } = require('./navigation');
 const { ObjectChase } = require('./object-chase');
 const { TimeConstants } = require('./time-constants');
 const { Selectors } = require('../selectors');
-const { GameConst } = require('../../../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class TimingObjectSession
 {

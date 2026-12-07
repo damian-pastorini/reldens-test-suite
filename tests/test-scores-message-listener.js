@@ -11,12 +11,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { ScoresMessageListener } = require('../lib/scores/client/scores-message-listener');
-const { MessageProcessor } = require('../lib/scores/client/messages-processor');
-const { Translator } = require('../lib/snippets/translator');
-const { ScoresConst } = require('../lib/scores/constants');
-const { sc } = require('@reldens/utils');
+const { ScoresMessageListener } = projectRequire('./lib/scores/client/scores-message-listener');
+const { MessageProcessor } = projectRequire('./lib/scores/client/messages-processor');
+const { Translator } = projectRequire('./lib/snippets/translator');
+const { ScoresConst } = projectRequire('./lib/scores/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestScoresMessageListener extends BaseTest
 {

@@ -4,8 +4,9 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { ExpiringHmacToken } = require('../lib/game/server/expiring-hmac-token');
+const { ExpiringHmacToken } = projectRequire('./lib/game/server/expiring-hmac-token');
 
 class TestExpiringHmacToken extends BaseTest
 {

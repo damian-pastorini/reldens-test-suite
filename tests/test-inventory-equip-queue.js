@@ -9,10 +9,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ItemsGrowthApplierBuilder } = require('./fixtures/items-growth-applier-builder');
-const { InventoryMessageActions } = require('../lib/inventory/server/message-actions');
-const { InventoryConst } = require('../lib/inventory/constants');
+const { InventoryMessageActions } = projectRequire('./lib/inventory/server/message-actions');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
 
 class TestInventoryEquipQueue extends BaseTest
 {

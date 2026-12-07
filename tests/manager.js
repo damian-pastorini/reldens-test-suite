@@ -4,8 +4,9 @@
  *
  */
 
-const { FileHandler } = require('@reldens/server-utils');
-const { Logger } = require('@reldens/utils');
+const { projectRequire } = require('./project-require');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { Logger } = projectRequire('@reldens/utils');
 const { spawn } = require('child_process');
 const readline = require('readline');
 

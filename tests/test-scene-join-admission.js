@@ -4,13 +4,14 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const timersPromises = require('timers/promises');
 const { BaseTest } = require('./base-test');
 const { ScheduledTimeouts } = require('./fixtures/scheduled-timeouts');
-const { RoomScene } = require('../lib/rooms/server/scene');
-const { SyncServerDriver } = require('../lib/sync/server/colyseus/sync-server-driver');
-const { GameConst } = require('../lib/game/constants');
-const { ChatConst } = require('../lib/chat/constants');
+const { RoomScene } = projectRequire('./lib/rooms/server/scene');
+const { SyncServerDriver } = projectRequire('./lib/sync/server/colyseus/sync-server-driver');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { ChatConst } = projectRequire('./lib/chat/constants');
 
 class TestSceneJoinAdmission extends BaseTest
 {

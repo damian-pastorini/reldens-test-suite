@@ -12,6 +12,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { DeathReviveSteps } = require('./helpers/death-revive-steps');
 const { DeathReviveShowcase } = require('./helpers/death-revive-showcase');
@@ -19,7 +20,7 @@ const { RoomMessagesRecorder } = require('./helpers/room-messages-recorder');
 const { ServerEventsApi } = require('./helpers/server-events-api');
 const { DeathObserverSteps } = require('./helpers/death-observer-steps');
 const { Selectors } = require('./selectors');
-const { ActionsConst } = require('../../lib/actions/constants');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

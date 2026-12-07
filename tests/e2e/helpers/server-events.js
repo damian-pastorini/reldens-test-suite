@@ -6,9 +6,10 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { E2eInstance } = require('./e2e-instance');
-const { FileHandler } = require('@reldens/server-utils');
-const { Logger } = require('@reldens/utils');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { Logger } = projectRequire('@reldens/utils');
 
 class ServerEvents
 {

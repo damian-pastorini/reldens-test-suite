@@ -16,6 +16,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { Login } = require('./helpers/login');
 const { TeleportNpcSteps } = require('./helpers/teleport-npc-steps');
@@ -26,9 +27,9 @@ const { Navigation } = require('./helpers/navigation');
 const { CharacterCreation } = require('./helpers/character-creation');
 const { SecurityApi } = require('./helpers/security-api');
 const { TimeConstants } = require('./helpers/time-constants');
-const { GameConst } = require('../../lib/game/constants');
-const { ObjectsConst } = require('../../lib/objects/constants');
-const ObjectsSnippets = require('../../lib/objects/client/snippets/en_US');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
+const ObjectsSnippets = projectRequire('./lib/objects/client/snippets/en_US');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

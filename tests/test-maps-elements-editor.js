@@ -14,11 +14,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { MapsWizardBaseTest } = require('./fixtures/maps-wizard-base-test');
 const { JsonResponseRecorder } = require('./fixtures/json-response-recorder');
-const { MapsElementsEditorSubscriber } = require('../lib/admin/server/subscribers/maps-elements-editor-subscriber');
-const { FileHandler } = require('@reldens/server-utils');
-const { sc } = require('@reldens/utils');
+const { MapsElementsEditorSubscriber } = projectRequire('./lib/admin/server/subscribers/maps-elements-editor-subscriber');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestMapsElementsEditor extends MapsWizardBaseTest
 {

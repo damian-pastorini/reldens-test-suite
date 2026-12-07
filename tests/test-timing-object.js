@@ -9,9 +9,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { TimingObjectBuilder } = require('./fixtures/timing-object-builder');
-const { GameConst } = require('../lib/game/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestTimingObject extends BaseTest
 {

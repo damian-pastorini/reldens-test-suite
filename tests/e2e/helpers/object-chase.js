@@ -13,12 +13,13 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { Navigation } = require('./navigation');
 const { Phaser } = require('./phaser');
 const { PhaserRange } = require('./phaser-range');
 const { RoomMovementApi } = require('./room-movement-api');
 const { BaseE2eTest } = require('../base-e2e-test');
-const { Logger, sc } = require('@reldens/utils');
+const { Logger, sc } = projectRequire('@reldens/utils');
 
 class ObjectChase
 {

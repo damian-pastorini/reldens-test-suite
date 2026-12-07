@@ -13,10 +13,11 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { RoomObjectsState } = require('./room-objects-state');
 const { RoomAggressionPlacement } = require('./room-aggression-placement');
-const { PlayerRelocator } = require('../../../lib/rooms/server/player-relocator');
-const { Logger, sc } = require('@reldens/utils');
+const { PlayerRelocator } = projectRequire('./lib/rooms/server/player-relocator');
+const { Logger, sc } = projectRequire('@reldens/utils');
 
 class RoomChangePointPlacement
 {

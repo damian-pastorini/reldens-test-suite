@@ -16,6 +16,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { Login } = require('./helpers/login');
 const { Navigation } = require('./helpers/navigation');
@@ -28,7 +29,7 @@ const { ItemDetailsShowcase } = require('./helpers/item-details-showcase');
 const { SkinSteps } = require('./helpers/skin-steps');
 const { TimeConstants } = require('./helpers/time-constants');
 const { Selectors } = require('./selectors');
-const UsersTranslations = require('../../lib/users/client/snippets/en_US');
+const UsersTranslations = projectRequire('./lib/users/client/snippets/en_US');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

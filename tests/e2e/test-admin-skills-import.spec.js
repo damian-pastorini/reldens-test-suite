@@ -20,6 +20,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { AdminPanelSession } = require('./helpers/admin-panel-session');
 const { E2eSeedAndRestoreApi } = require('./helpers/e2e-seed-and-restore-api');
@@ -31,9 +32,9 @@ const { CharacterCreation } = require('./helpers/character-creation');
 const { GameplayE2eStateApi } = require('./helpers/gameplay-e2e-state-api');
 const { ItemGrowthSteps } = require('./helpers/item-growth-steps');
 const { Login } = require('./helpers/login');
-const { ClassPathKeyFactory } = require('../../lib/actions/factories/class-path-key-factory');
+const { ClassPathKeyFactory } = projectRequire('./lib/actions/factories/class-path-key-factory');
 const { AdminBrowserScriptLoader } = require('../fixtures/admin-browser-script-loader');
-const { sc } = require('@reldens/utils');
+const { sc } = projectRequire('@reldens/utils');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

@@ -11,8 +11,9 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { ObjectsPlugin } = require('../lib/objects/client/plugin');
+const { ObjectsPlugin } = projectRequire('./lib/objects/client/plugin');
 
 class TestObjectsBulletSprites extends BaseTest
 {

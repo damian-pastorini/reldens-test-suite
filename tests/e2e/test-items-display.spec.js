@@ -15,6 +15,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { TradeSteps } = require('./helpers/trade-steps');
 const { TeamSteps } = require('./helpers/team-steps');
@@ -25,8 +26,8 @@ const { ParallelSpecGroups } = require('./helpers/parallel-spec-groups');
 const { SecurityApi } = require('./helpers/security-api');
 const { TimeConstants } = require('./helpers/time-constants');
 const { Selectors } = require('./selectors');
-const { InventoryConst } = require('../../lib/inventory/constants');
-const { ModifierConst } = require('@reldens/modifiers');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
+const { ModifierConst } = projectRequire('@reldens/modifiers');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

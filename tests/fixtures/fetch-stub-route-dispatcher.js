@@ -8,9 +8,10 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { GlobalFetchStub } = require('./global-fetch-stub');
 const { JsonResponseRecorder } = require('./json-response-recorder');
-const { sc } = require('@reldens/utils');
+const { sc } = projectRequire('@reldens/utils');
 const timersPromises = require('node:timers/promises');
 
 class FetchStubRouteDispatcher

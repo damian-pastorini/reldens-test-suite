@@ -4,10 +4,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { ModifiersGenerator } = require('../lib/actions/server/storage/modifiers-generator');
-const { ModifierConst } = require('@reldens/modifiers');
-const { sc } = require('@reldens/utils');
+const { ModifiersGenerator } = projectRequire('./lib/actions/server/storage/modifiers-generator');
+const { ModifierConst } = projectRequire('@reldens/modifiers');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestSkillsModifiersGenerator extends BaseTest
 {

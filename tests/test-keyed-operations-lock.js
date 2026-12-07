@@ -4,8 +4,9 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { KeyedOperationsLock } = require('../lib/game/server/memory/keyed-operations-lock');
+const { KeyedOperationsLock } = projectRequire('./lib/game/server/memory/keyed-operations-lock');
 const timersPromises = require('timers/promises');
 
 class TestKeyedOperationsLock extends BaseTest

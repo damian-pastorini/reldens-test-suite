@@ -4,8 +4,9 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { CollisionsManager } = require('../lib/world/server/collisions-manager');
+const { CollisionsManager } = projectRequire('./lib/world/server/collisions-manager');
 
 class TestCollisionsWallsFromBelow extends BaseTest
 {

@@ -4,11 +4,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { ForgotPassword } = require('../lib/game/server/forgot-password');
-const { ExpiringHmacToken } = require('../lib/game/server/expiring-hmac-token');
-const { GameConst } = require('../lib/game/constants');
-const { Encryptor } = require('@reldens/server-utils');
+const { ForgotPassword } = projectRequire('./lib/game/server/forgot-password');
+const { ExpiringHmacToken } = projectRequire('./lib/game/server/expiring-hmac-token');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { Encryptor } = projectRequire('@reldens/server-utils');
 
 class TestResetPassword extends BaseTest
 {

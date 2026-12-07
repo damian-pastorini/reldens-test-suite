@@ -15,12 +15,13 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { GameplayPlayerBuilder } = require('./gameplay-player-builder');
 const { ScheduledTimeouts } = require('./scheduled-timeouts');
-const { TimingObject } = require('../../lib/objects/server/object/type/timing-object');
-const { ObjectsConst } = require('../../lib/objects/constants');
-const { GameConst } = require('../../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { TimingObject } = projectRequire('./lib/objects/server/object/type/timing-object');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class TimingObjectBuilder
 {

@@ -16,6 +16,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { ChatSteps } = require('./helpers/chat-steps');
 const { CombatSkillCasting } = require('./helpers/combat-skill-casting');
@@ -25,7 +26,7 @@ const { GameplayE2eStateApi } = require('./helpers/gameplay-e2e-state-api');
 const { TestCombatDeath } = require('./helpers/test-combat-death');
 const { Login } = require('./helpers/login');
 const { TimeConstants } = require('./helpers/time-constants');
-const { ChatConst } = require('../../lib/chat/constants');
+const { ChatConst } = projectRequire('./lib/chat/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

@@ -16,14 +16,15 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect, test } = require('@playwright/test');
 const { BaseE2eTest } = require('../base-e2e-test');
 const { RecordingStepReadTimer } = require('./recording-step-read-timer');
 const { RoomObjectsApi } = require('./room-objects-api');
 const { TimeConstants } = require('./time-constants');
-const { GameConst } = require('../../../lib/game/constants');
-const { ObjectsConst } = require('../../../lib/objects/constants');
-const { sc } = require('@reldens/utils');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class LongRunShowcase
 {

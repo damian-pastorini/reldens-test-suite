@@ -11,13 +11,14 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ClanFixturesBuilder } = require('./fixtures/clan-fixtures-builder');
-const { Team } = require('../lib/teams/server/team');
-const { TeamLeave } = require('../lib/teams/server/message-actions/team-leave');
-const { CreatePlayerTeamHandler } = require('../lib/teams/server/event-handlers/create-player-team-handler');
-const { TeamsConst } = require('../lib/teams/constants');
-const { sc } = require('@reldens/utils');
+const { Team } = projectRequire('./lib/teams/server/team');
+const { TeamLeave } = projectRequire('./lib/teams/server/message-actions/team-leave');
+const { CreatePlayerTeamHandler } = projectRequire('./lib/teams/server/event-handlers/create-player-team-handler');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestTeamStaleArrival extends BaseTest
 {

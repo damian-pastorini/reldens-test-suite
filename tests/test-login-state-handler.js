@@ -11,9 +11,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { LoginStateHandler } = require('../lib/rewards/server/event-handlers/login-state-handler');
-const { sc } = require('@reldens/utils');
+const { LoginStateHandler } = projectRequire('./lib/rewards/server/event-handlers/login-state-handler');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestLoginStateHandler extends BaseTest
 {

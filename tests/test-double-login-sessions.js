@@ -9,12 +9,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ActiveSessionsBuilder } = require('./fixtures/active-sessions-builder');
-const { GameRoomsConnections } = require('../lib/game/client/game-rooms-connections');
-const { SyncServerDriver } = require('../lib/sync/server/colyseus/sync-server-driver');
-const { SyncClientDriver } = require('../lib/sync/client/colyseus/sync-client-driver');
-const { GameConst } = require('../lib/game/constants');
+const { GameRoomsConnections } = projectRequire('./lib/game/client/game-rooms-connections');
+const { SyncServerDriver } = projectRequire('./lib/sync/server/colyseus/sync-server-driver');
+const { SyncClientDriver } = projectRequire('./lib/sync/client/colyseus/sync-client-driver');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestDoubleLoginSessions extends BaseTest
 {

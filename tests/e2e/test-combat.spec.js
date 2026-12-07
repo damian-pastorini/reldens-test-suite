@@ -10,20 +10,21 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { Login } = require('./helpers/login');
 const { Phaser } = require('./helpers/phaser');
 const { RoomObjectsApi } = require('./helpers/room-objects-api');
 const { TimeConstants } = require('./helpers/time-constants');
-const { FileHandler } = require('@reldens/server-utils');
-const { Logger, sc } = require('@reldens/utils');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { Logger, sc } = projectRequire('@reldens/utils');
 const { TestCombatDeath } = require('./helpers/test-combat-death');
 const { CombatSkillCasting } = require('./helpers/combat-skill-casting');
 const { GameplayE2eStateApi } = require('./helpers/gameplay-e2e-state-api');
 const { SceneSpritesRecorder } = require('./helpers/scene-sprites-recorder');
 const { Selectors } = require('./selectors');
-const { ActionsConst } = require('../../lib/actions/constants');
-const { ModifierConst } = require('@reldens/modifiers');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const { ModifierConst } = projectRequire('@reldens/modifiers');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

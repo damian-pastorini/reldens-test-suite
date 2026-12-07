@@ -14,6 +14,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { NpcDialogSteps } = require('./npc-dialog-steps');
 const { RoomMessagesRecorder } = require('./room-messages-recorder');
@@ -24,9 +25,9 @@ const { SecurityApi } = require('./security-api');
 const { Login } = require('./login');
 const { Phaser } = require('./phaser');
 const { TimeConstants } = require('./time-constants');
-const { GameConst } = require('../../../lib/game/constants');
-const { ObjectsConst } = require('../../../lib/objects/constants');
-const ObjectsTranslations = require('../../../lib/objects/client/snippets/en_US');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
+const ObjectsTranslations = projectRequire('./lib/objects/client/snippets/en_US');
 
 class TraderSteps
 {

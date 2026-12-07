@@ -10,10 +10,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { AdminBrowserScriptLoader } = require('./fixtures/admin-browser-script-loader');
-const { MapsRoomsExistenceSubscriber } = require('../lib/admin/server/subscribers/maps-rooms-existence-subscriber');
-const { sc } = require('@reldens/utils');
+const { MapsRoomsExistenceSubscriber } = projectRequire('./lib/admin/server/subscribers/maps-rooms-existence-subscriber');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestMapsWizardRoomsExistence extends BaseTest
 {

@@ -11,9 +11,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { ClassPathsImporter } = require('../lib/import/server/class-paths-importer');
-const { PlayersExperiencePerLevelImporter } = require('../lib/import/server/players-experience-per-level-importer');
+const { ClassPathsImporter } = projectRequire('./lib/import/server/class-paths-importer');
+const { PlayersExperiencePerLevelImporter } = projectRequire('./lib/import/server/players-experience-per-level-importer');
 
 class TestClassPathsImporterUnits extends BaseTest
 {

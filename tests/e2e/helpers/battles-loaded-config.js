@@ -9,8 +9,9 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { RoomObjectsState } = require('./room-objects-state');
-const { ActionsConst } = require('../../../lib/actions/constants');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
 
 class BattlesLoadedConfig
 {

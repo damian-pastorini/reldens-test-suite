@@ -4,9 +4,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { PhysicalBody } = require('../lib/world/server/physical-body');
-const { GameConst } = require('../lib/game/constants');
+const { PhysicalBody } = projectRequire('./lib/world/server/physical-body');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestPhysicalBodyKeyMovement extends BaseTest
 {

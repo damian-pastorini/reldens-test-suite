@@ -12,9 +12,10 @@
  *
  */
 
-const { ConfigManager } = require('../../lib/config/server/manager');
-const { GameConst } = require('../../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { projectRequire } = require('../project-require');
+const { ConfigManager } = projectRequire('./lib/config/server/manager');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class GameplayPlayerBuilder
 {

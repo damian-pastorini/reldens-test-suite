@@ -8,12 +8,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { LoginFormStubsBuilder } = require('./fixtures/login-form-stubs-builder');
-const { TraderObjectUi } = require('../lib/objects/client/trader-object-ui');
-const { ObjectsConst } = require('../lib/objects/constants');
-const ObjectsSnippets = require('../lib/objects/client/snippets/en_US');
-const { sc } = require('@reldens/utils');
+const { TraderObjectUi } = projectRequire('./lib/objects/client/trader-object-ui');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
+const ObjectsSnippets = projectRequire('./lib/objects/client/snippets/en_US');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestTraderObjectUi extends BaseTest
 {

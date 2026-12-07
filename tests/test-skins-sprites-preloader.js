@@ -4,10 +4,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { GameplayPlayerBuilder } = require('./fixtures/gameplay-player-builder');
-const { SkinsSpritesPreloader } = require('../lib/users/client/skins-sprites-preloader');
-const { UsersConst } = require('../lib/users/constants');
+const { SkinsSpritesPreloader } = projectRequire('./lib/users/client/skins-sprites-preloader');
+const { UsersConst } = projectRequire('./lib/users/constants');
 
 class TestSkinsSpritesPreloader extends BaseTest
 {

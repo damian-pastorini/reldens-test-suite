@@ -4,10 +4,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { IpListsUpgradeGuard } = require('../lib/game/server/ip-lists-upgrade-guard');
-const { ConfigManager } = require('../lib/config/server/manager');
-const { AppServerFactory } = require('@reldens/server-utils');
+const { IpListsUpgradeGuard } = projectRequire('./lib/game/server/ip-lists-upgrade-guard');
+const { ConfigManager } = projectRequire('./lib/config/server/manager');
+const { AppServerFactory } = projectRequire('@reldens/server-utils');
 
 class TestIpListsUpgradeGuard extends BaseTest
 {

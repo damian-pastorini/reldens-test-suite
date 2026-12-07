@@ -4,11 +4,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { DeletedRoomCloser } = require('../lib/rooms/server/deleted-room-closer');
-const { RoomsManager } = require('../lib/rooms/server/manager');
-const { RoomsConst } = require('../lib/rooms/constants');
-const { ChatConst } = require('../lib/chat/constants');
+const { DeletedRoomCloser } = projectRequire('./lib/rooms/server/deleted-room-closer');
+const { RoomsManager } = projectRequire('./lib/rooms/server/manager');
+const { RoomsConst } = projectRequire('./lib/rooms/constants');
+const { ChatConst } = projectRequire('./lib/chat/constants');
 
 class TestDeletedRoomCloser extends BaseTest
 {

@@ -10,8 +10,9 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { LiveObjectsOverrides } = require('./live-objects-overrides');
-const { sc } = require('@reldens/utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class TeamSyncMethodOverrides
 {

@@ -14,8 +14,9 @@
  *
  */
 
-const { FileHandler } = require('@reldens/server-utils');
-const { Logger, sc } = require('@reldens/utils');
+const { projectRequire } = require('../../project-require');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { Logger, sc } = projectRequire('@reldens/utils');
 const { ParallelSpecGroupsList } = require('./parallel-spec-groups-list');
 
 class ParallelSpecGroups

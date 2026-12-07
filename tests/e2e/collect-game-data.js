@@ -13,9 +13,10 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { createRequire } = require('module');
-const { FileHandler } = require('@reldens/server-utils');
-const { Logger, sc } = require('@reldens/utils');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { Logger, sc } = projectRequire('@reldens/utils');
 const { GameDataSkills } = require('./helpers/game-data-skills');
 const { PlayerStateReset } = require('./helpers/player-state-reset');
 const { SecurityState } = require('./helpers/security-state');
@@ -58,7 +59,7 @@ const { E2eServerInstances } = require('./helpers/e2e-server-instances');
 const { E2eInstance } = require('./helpers/e2e-instance');
 const { DatabaseEnvVarsExporter } = require('../database-env-vars-exporter');
 const { ServerPathResolver } = require('../server-path-resolver');
-const { GameConst } = require('../../lib/game/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class CollectGameData
 {

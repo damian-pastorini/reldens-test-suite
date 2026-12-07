@@ -17,6 +17,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { Login } = require('./login');
 const { Navigation } = require('./navigation');
@@ -29,7 +30,7 @@ const { GameplayE2eStateApi } = require('./gameplay-e2e-state-api');
 const { InterpolationFramesRecorder } = require('./interpolation-frames-recorder');
 const { SecurityApi } = require('./security-api');
 const { TimeConstants } = require('./time-constants');
-const { sc } = require('@reldens/utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class ClientInterpolationShowcase
 {

@@ -21,8 +21,9 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { setTimeout: waitMs } = require('timers/promises');
-const { Logger, sc } = require('@reldens/utils');
+const { Logger, sc } = projectRequire('@reldens/utils');
 const { TestDataSetup } = require('./test-data-setup');
 const { RoomEnemiesReset } = require('./room-enemies-reset');
 const { DropsProbe } = require('./drops-probe');

@@ -24,6 +24,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { DeathReviveSteps } = require('./helpers/death-revive-steps');
 const { DeathReviveShowcase } = require('./helpers/death-revive-showcase');
@@ -37,8 +38,8 @@ const { ServerEventsApi } = require('./helpers/server-events-api');
 const { Login } = require('./helpers/login');
 const { TimeConstants } = require('./helpers/time-constants');
 const { Selectors } = require('./selectors');
-const { ActionsConst } = require('../../lib/actions/constants');
-const { InventoryConst } = require('../../lib/inventory/constants');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

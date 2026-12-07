@@ -13,6 +13,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { KillScoreRulesSteps } = require('./helpers/kill-score-rules-steps');
 const { KillScoreSteps } = require('./helpers/kill-score-steps');
@@ -22,7 +23,7 @@ const { RoomMessagesRecorder } = require('./helpers/room-messages-recorder');
 const { Login } = require('./helpers/login');
 const { TimeConstants } = require('./helpers/time-constants');
 const { Selectors } = require('./selectors');
-const { ScoresConst } = require('../../lib/scores/constants');
+const { ScoresConst } = projectRequire('./lib/scores/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

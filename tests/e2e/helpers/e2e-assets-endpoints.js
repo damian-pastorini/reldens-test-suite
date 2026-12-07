@@ -11,14 +11,15 @@
  *
  */
 
-const { FileHandler } = require('@reldens/server-utils');
-const { Logger } = require('@reldens/utils');
+const { projectRequire, suiteRoot } = require('../../project-require');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { Logger } = projectRequire('@reldens/utils');
 
 class E2eAssetsEndpoints
 {
 
     static ASSETS_PATH = '/api/e2e/assets/';
-    static ASSETS_DIR = FileHandler.joinPaths(process.cwd(), 'tests', 'e2e', 'assets');
+    static ASSETS_DIR = FileHandler.joinPaths(suiteRoot, 'tests', 'e2e', 'assets');
     static SDK_MOCK_FILE = 'crazy-games-sdk-mock.js';
     static GAME_MONETIZE_SDK_MOCK_FILE = 'game-monetize-sdk-mock.js';
     static OVERLAYS_FILE = 'e2e-overlays.css';

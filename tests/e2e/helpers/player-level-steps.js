@@ -10,13 +10,14 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { E2eSeedAndRestoreApi } = require('./e2e-seed-and-restore-api');
 const { GameplayE2eStateApi } = require('./gameplay-e2e-state-api');
 const { Login } = require('./login');
 const { TimeConstants } = require('./time-constants');
-const { ActionsConst } = require('../../../lib/actions/constants');
-const ActionsTranslations = require('../../../lib/actions/client/snippets/en_US');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const ActionsTranslations = projectRequire('./lib/actions/client/snippets/en_US');
 
 class PlayerLevelSteps
 {

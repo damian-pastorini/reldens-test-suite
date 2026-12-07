@@ -4,16 +4,17 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { GameplayPlayerBuilder } = require('./fixtures/gameplay-player-builder');
-const { ActionsPlugin } = require('../lib/actions/server/plugin');
-const ActionsClientPluginModule = require('../lib/actions/client/plugin');
-const { AdsPlugin } = require('../lib/ads/server/plugin');
-const { AdsMessageActions } = require('../lib/ads/server/message-actions');
-const { InventoryPlugin } = require('../lib/inventory/server/plugin');
-const { ActionsConst } = require('../lib/actions/constants');
-const { ItemsEvents } = require('@reldens/items-system');
-const { sc } = require('@reldens/utils');
+const { ActionsPlugin } = projectRequire('./lib/actions/server/plugin');
+const ActionsClientPluginModule = projectRequire('./lib/actions/client/plugin');
+const { AdsPlugin } = projectRequire('./lib/ads/server/plugin');
+const { AdsMessageActions } = projectRequire('./lib/ads/server/message-actions');
+const { InventoryPlugin } = projectRequire('./lib/inventory/server/plugin');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const { ItemsEvents } = projectRequire('@reldens/items-system');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestPluginsSetupValidation extends BaseTest
 {

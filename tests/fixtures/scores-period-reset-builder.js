@@ -9,11 +9,12 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { GameplayPlayerBuilder } = require('./gameplay-player-builder');
-const { ScoresPeriodReset } = require('../../lib/scores/server/scores-period-reset');
-const { ScoresConst } = require('../../lib/scores/constants');
-const { RoomsConst } = require('../../lib/rooms/constants');
-const { sc } = require('@reldens/utils');
+const { ScoresPeriodReset } = projectRequire('./lib/scores/server/scores-period-reset');
+const { ScoresConst } = projectRequire('./lib/scores/constants');
+const { RoomsConst } = projectRequire('./lib/rooms/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class ScoresPeriodResetBuilder
 {

@@ -18,13 +18,14 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { BattlesLoadedConfig } = require('./battles-loaded-config');
 const { ResurrectionAdLoadedConfig } = require('./resurrection-ad-loaded-config');
 const { RoomsServerValidationFlagRefresher } = require('./rooms-server-validation-flag-refresher');
-const { IncreaseScoreOnKill } = require('../../../lib/scores/server/subscriber/increase-score-on-kill');
-const { TeamsConst } = require('../../../lib/teams/constants');
-const { InventoryConst } = require('../../../lib/inventory/constants');
-const { sc } = require('@reldens/utils');
+const { IncreaseScoreOnKill } = projectRequire('./lib/scores/server/subscriber/increase-score-on-kill');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class LoadedConfigReloader
 {

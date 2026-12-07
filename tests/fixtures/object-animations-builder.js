@@ -13,8 +13,9 @@
  *
  */
 
-const { AnimationEngine } = require('../../lib/objects/client/animation-engine');
-const { sc } = require('@reldens/utils');
+const { projectRequire } = require('../project-require');
+const { AnimationEngine } = projectRequire('./lib/objects/client/animation-engine');
+const { sc } = projectRequire('@reldens/utils');
 
 class ObjectAnimationsBuilder
 {

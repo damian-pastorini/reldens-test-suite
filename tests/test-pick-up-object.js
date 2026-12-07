@@ -8,9 +8,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { PickUpObject } = require('../lib/rewards/server/pick-up-object');
-const { DropObject } = require('../lib/objects/server/object/type/drop-object');
+const { PickUpObject } = projectRequire('./lib/rewards/server/pick-up-object');
+const { DropObject } = projectRequire('./lib/objects/server/object/type/drop-object');
 const timersPromises = require('timers/promises');
 
 class TestPickUpObject extends BaseTest

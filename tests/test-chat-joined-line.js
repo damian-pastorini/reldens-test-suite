@@ -8,11 +8,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { GameplayPlayerBuilder } = require('./fixtures/gameplay-player-builder');
-const { ChatMessageActions } = require('../lib/chat/server/message-actions');
-const { ChatConst } = require('../lib/chat/constants');
-const { GameConst } = require('../lib/game/constants');
+const { ChatMessageActions } = projectRequire('./lib/chat/server/message-actions');
+const { ChatConst } = projectRequire('./lib/chat/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestChatJoinedLine extends BaseTest
 {

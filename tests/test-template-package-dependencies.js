@@ -4,8 +4,9 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { TemplatePackageDependencies } = require('../lib/game/server/installer/template-package-dependencies');
+const { TemplatePackageDependencies } = projectRequire('./lib/game/server/installer/template-package-dependencies');
 
 class TestTemplatePackageDependencies extends BaseTest
 {

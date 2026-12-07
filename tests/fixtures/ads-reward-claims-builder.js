@@ -10,11 +10,12 @@
  *
  */
 
-const { AdsMessageActions } = require('../../lib/ads/server/message-actions');
-const { EventVideo } = require('../../lib/ads/server/ads-type/event-video');
-const { AdsConst } = require('../../lib/ads/constants');
-const { GameConst } = require('../../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { projectRequire } = require('../project-require');
+const { AdsMessageActions } = projectRequire('./lib/ads/server/message-actions');
+const { EventVideo } = projectRequire('./lib/ads/server/ads-type/event-video');
+const { AdsConst } = projectRequire('./lib/ads/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class AdsRewardClaimsBuilder
 {

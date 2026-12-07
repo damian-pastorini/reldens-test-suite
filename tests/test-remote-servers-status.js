@@ -4,12 +4,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { RemoteServersStatus } = require('../lib/game/server/health/remote-servers-status');
-const { ServerStatusRoute } = require('../lib/game/server/health/server-status-route');
-const { ExpiringHmacToken } = require('../lib/game/server/expiring-hmac-token');
-const { GameConst } = require('../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { RemoteServersStatus } = projectRequire('./lib/game/server/health/remote-servers-status');
+const { ServerStatusRoute } = projectRequire('./lib/game/server/health/server-status-route');
+const { ExpiringHmacToken } = projectRequire('./lib/game/server/expiring-hmac-token');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestRemoteServersStatus extends BaseTest
 {

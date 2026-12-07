@@ -4,9 +4,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { ChatManager } = require('../lib/chat/server/manager');
-const { ChatConst } = require('../lib/chat/constants');
+const { ChatManager } = projectRequire('./lib/chat/server/manager');
+const { ChatConst } = projectRequire('./lib/chat/constants');
 
 class TestChatManager extends BaseTest
 {

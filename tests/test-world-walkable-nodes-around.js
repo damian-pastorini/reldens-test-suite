@@ -11,8 +11,9 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { RandomMovementBaseTest } = require('./fixtures/random-movement-base-test');
-const { WorldWalkableNodesAroundProvider } = require('../lib/world/server/world-walkable-nodes-around-provider');
+const { WorldWalkableNodesAroundProvider } = projectRequire('./lib/world/server/world-walkable-nodes-around-provider');
 
 class TestWorldWalkableNodesAround extends RandomMovementBaseTest
 {

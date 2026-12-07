@@ -15,14 +15,15 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { GameplayPlayerBuilder } = require('./fixtures/gameplay-player-builder');
 const { DeathRelocationBuilder } = require('./fixtures/death-relocation-builder');
-const { ResurrectionAdGate } = require('../lib/ads/server/resurrection-ad-gate');
-const { RoomScene } = require('../lib/rooms/server/scene');
-const { ActionsConst } = require('../lib/actions/constants');
-const { AdsConst } = require('../lib/ads/constants');
-const { GameConst } = require('../lib/game/constants');
+const { ResurrectionAdGate } = projectRequire('./lib/ads/server/resurrection-ad-gate');
+const { RoomScene } = projectRequire('./lib/rooms/server/scene');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const { AdsConst } = projectRequire('./lib/ads/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestResurrectionAdGate extends BaseTest
 {

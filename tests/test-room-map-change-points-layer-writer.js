@@ -4,8 +4,9 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { RoomMapChangePointsLayerWriter } = require('../lib/admin/server/room-map-change-points-layer-writer');
+const { RoomMapChangePointsLayerWriter } = projectRequire('./lib/admin/server/room-map-change-points-layer-writer');
 
 class TestRoomMapChangePointsLayerWriter extends BaseTest
 {

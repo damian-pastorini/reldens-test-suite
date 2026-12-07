@@ -13,12 +13,13 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { ScheduledTimeouts } = require('./scheduled-timeouts');
-const { CrazyGames } = require('../../lib/ads/client/providers/crazy-games');
-const { AdsProvider } = require('../../lib/ads/client/ads-provider');
-const { AdsPlugin } = require('../../lib/ads/client/plugin');
-const { AdsConst } = require('../../lib/ads/constants');
-const { sc } = require('@reldens/utils');
+const { CrazyGames } = projectRequire('./lib/ads/client/providers/crazy-games');
+const { AdsProvider } = projectRequire('./lib/ads/client/ads-provider');
+const { AdsPlugin } = projectRequire('./lib/ads/client/plugin');
+const { AdsConst } = projectRequire('./lib/ads/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class CrazyGamesProviderBuilder
 {

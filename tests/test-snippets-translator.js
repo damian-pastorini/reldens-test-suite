@@ -10,9 +10,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { Translator } = require('../lib/snippets/translator');
-const { SnippetsConst } = require('../lib/snippets/constants');
+const { Translator } = projectRequire('./lib/snippets/translator');
+const { SnippetsConst } = projectRequire('./lib/snippets/constants');
 
 class TestSnippetsTranslator extends BaseTest
 {

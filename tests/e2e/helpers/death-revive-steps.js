@@ -24,6 +24,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect, test } = require('@playwright/test');
 const { Login } = require('./login');
 const { Navigation } = require('./navigation');
@@ -38,8 +39,8 @@ const { LongRunShowcase } = require('./long-run-showcase');
 const { DeathReviveShowcase } = require('./death-revive-showcase');
 const { TimeConstants } = require('./time-constants');
 const { Selectors } = require('../selectors');
-const { ActionsConst } = require('../../../lib/actions/constants');
-const ActionsTranslations = require('../../../lib/actions/client/snippets/en_US');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const ActionsTranslations = projectRequire('./lib/actions/client/snippets/en_US');
 
 class DeathReviveSteps
 {

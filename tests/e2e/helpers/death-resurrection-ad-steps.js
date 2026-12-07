@@ -22,6 +22,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { AdMessagesPlayer } = require('./ad-messages-player');
 const { DeathReviveSteps } = require('./death-revive-steps');
@@ -35,8 +36,8 @@ const { MessageActionsSteps } = require('./message-actions-steps');
 const { RoomMessagesRecorder } = require('./room-messages-recorder');
 const { ServerTimersSteps } = require('./server-timers-steps');
 const { TimeConstants } = require('./time-constants');
-const { ActionsConst } = require('../../../lib/actions/constants');
-const { AdsConst } = require('../../../lib/ads/constants');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const { AdsConst } = projectRequire('./lib/ads/constants');
 
 class DeathResurrectionAdSteps
 {

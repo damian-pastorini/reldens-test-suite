@@ -4,10 +4,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { GameOverReviveMessageBuilder } = require('./fixtures/game-over-revive-message-builder');
-const { ActionsConst } = require('../lib/actions/constants');
-const { GameConst } = require('../lib/game/constants');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestGameOverReviveMessagePreparation extends BaseTest
 {

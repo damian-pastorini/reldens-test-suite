@@ -8,10 +8,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { GameplayPlayerBuilder } = require('./fixtures/gameplay-player-builder');
-const { RoomsEntitySubscriber } = require('../lib/admin/server/subscribers/rooms-entity-subscriber');
-const { EventsManager } = require('@reldens/utils');
+const { RoomsEntitySubscriber } = projectRequire('./lib/admin/server/subscribers/rooms-entity-subscriber');
+const { EventsManager } = projectRequire('@reldens/utils');
 
 class TestRoomsEntitySubscriberDelete extends BaseTest
 {

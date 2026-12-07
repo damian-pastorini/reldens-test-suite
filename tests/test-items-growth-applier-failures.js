@@ -4,11 +4,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ItemsGrowthApplierBuilder } = require('./fixtures/items-growth-applier-builder');
-const { InventoryMessageActions } = require('../lib/inventory/server/message-actions');
-const { ItemsConst, ItemsEvents } = require('@reldens/items-system');
-const { sc } = require('@reldens/utils');
+const { InventoryMessageActions } = projectRequire('./lib/inventory/server/message-actions');
+const { ItemsConst, ItemsEvents } = projectRequire('@reldens/items-system');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestItemsGrowthApplierFailures extends BaseTest
 {

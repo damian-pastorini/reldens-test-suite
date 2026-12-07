@@ -23,15 +23,16 @@
  *
  */
 
-const { Body } = require('p2');
+const { projectRequire } = require('./project-require');
+const { Body } = projectRequire('p2');
 const { WallsWorldBaseTest } = require('./fixtures/walls-world-base-test');
-const { CollisionsManager } = require('../lib/world/server/collisions-manager');
-const { Battle } = require('../lib/actions/server/battle');
-const { DropObject } = require('../lib/objects/server/object/type/drop-object');
-const { RoomScene } = require('../lib/rooms/server/scene');
-const { WorldConst } = require('../lib/world/constants');
-const { GameConst } = require('../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { CollisionsManager } = projectRequire('./lib/world/server/collisions-manager');
+const { Battle } = projectRequire('./lib/actions/server/battle');
+const { DropObject } = projectRequire('./lib/objects/server/object/type/drop-object');
+const { RoomScene } = projectRequire('./lib/rooms/server/scene');
+const { WorldConst } = projectRequire('./lib/world/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestWorldWallsGrouping extends WallsWorldBaseTest
 {

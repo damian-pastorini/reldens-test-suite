@@ -12,17 +12,18 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ClanFixturesBuilder } = require('./fixtures/clan-fixtures-builder');
 const { ClanServersBuilder } = require('./fixtures/clan-servers-builder');
-const { TeamLeave } = require('../lib/teams/server/message-actions/team-leave');
-const { TeamJoin } = require('../lib/teams/server/message-actions/team-join');
-const { ClanLeave } = require('../lib/teams/server/message-actions/clan-leave');
-const { CreatePlayerTeamHandler } = require('../lib/teams/server/event-handlers/create-player-team-handler');
+const { TeamLeave } = projectRequire('./lib/teams/server/message-actions/team-leave');
+const { TeamJoin } = projectRequire('./lib/teams/server/message-actions/team-join');
+const { ClanLeave } = projectRequire('./lib/teams/server/message-actions/clan-leave');
+const { CreatePlayerTeamHandler } = projectRequire('./lib/teams/server/event-handlers/create-player-team-handler');
 const {
     EndPlayerHitChangePointTeamHandler
-} = require('../lib/teams/server/event-handlers/end-player-hit-change-point-team-handler');
-const { TeamsConst } = require('../lib/teams/constants');
+} = projectRequire('./lib/teams/server/event-handlers/end-player-hit-change-point-team-handler');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
 
 class TestGroupRemovedMemberships extends BaseTest
 {

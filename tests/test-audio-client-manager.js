@@ -11,12 +11,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { AudioClientBuilder } = require('./fixtures/audio-client-builder');
 const { GlobalFetchStub } = require('./fixtures/global-fetch-stub');
-const { MessagesListener } = require('../lib/audio/client/messages-listener');
-const { AudioUi } = require('../lib/audio/client/audio-ui');
-const { AudioConst } = require('../lib/audio/constants');
+const { MessagesListener } = projectRequire('./lib/audio/client/messages-listener');
+const { AudioUi } = projectRequire('./lib/audio/client/audio-ui');
+const { AudioConst } = projectRequire('./lib/audio/constants');
 
 class TestAudioClientManager extends BaseTest
 {

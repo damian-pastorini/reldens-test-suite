@@ -13,7 +13,8 @@
  *
  */
 
-const { sc } = require('@reldens/utils');
+const { projectRequire } = require('../project-require');
+const { sc } = projectRequire('@reldens/utils');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { Login } = require('./helpers/login');
 const { Phaser } = require('./helpers/phaser');

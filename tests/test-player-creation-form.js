@@ -4,9 +4,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { UsersPlugin } = require('../lib/users/client/plugin');
-const { GameConst } = require('../lib/game/constants');
+const { UsersPlugin } = projectRequire('./lib/users/client/plugin');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestPlayerCreationForm extends BaseTest
 {

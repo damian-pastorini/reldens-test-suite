@@ -16,6 +16,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { KillScoreRulesSteps } = require('./helpers/kill-score-rules-steps');
 const { KillScoreSteps } = require('./helpers/kill-score-steps');
@@ -23,9 +24,9 @@ const { E2eSeedAndRestoreApi } = require('./helpers/e2e-seed-and-restore-api');
 const { RoomMessagesRecorder } = require('./helpers/room-messages-recorder');
 const { SecurityApi } = require('./helpers/security-api');
 const { TimeConstants } = require('./helpers/time-constants');
-const { GameConst } = require('../../lib/game/constants');
-const { ObjectsConst } = require('../../lib/objects/constants');
-const { ScoresConst } = require('../../lib/scores/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
+const { ScoresConst } = projectRequire('./lib/scores/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

@@ -16,6 +16,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect, test } = require('@playwright/test');
 const { AutoRecoveryShowcase } = require('./auto-recovery-showcase');
 const { DeathObserverSteps } = require('./death-observer-steps');
@@ -28,9 +29,9 @@ const { RoomObjectsApi } = require('./room-objects-api');
 const { TimeConstants } = require('./time-constants');
 const { GameplayE2eStateApi } = require('./gameplay-e2e-state-api');
 const { BaseE2eTest } = require('../base-e2e-test');
-const { ActionsConst } = require('../../../lib/actions/constants');
-const { GameConst } = require('../../../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class AutoRecoverySteps
 {

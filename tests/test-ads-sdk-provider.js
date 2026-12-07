@@ -13,15 +13,16 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { CrazyGamesProviderBuilder } = require('./fixtures/crazy-games-provider-builder');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { SdkHandler } = require('../lib/ads/client/sdk-handler');
-const { CrazyGames } = require('../lib/ads/client/providers/crazy-games');
-const { GameMonetize } = require('../lib/ads/client/providers/game-monetize');
-const { GoogleAdSense } = require('../lib/ads/client/providers/google-ad-sense');
-const { AdsConst } = require('../lib/ads/constants');
-const { Logger, sc } = require('@reldens/utils');
+const { SdkHandler } = projectRequire('./lib/ads/client/sdk-handler');
+const { CrazyGames } = projectRequire('./lib/ads/client/providers/crazy-games');
+const { GameMonetize } = projectRequire('./lib/ads/client/providers/game-monetize');
+const { GoogleAdSense } = projectRequire('./lib/ads/client/providers/google-ad-sense');
+const { AdsConst } = projectRequire('./lib/ads/constants');
+const { Logger, sc } = projectRequire('@reldens/utils');
 
 class TestAdsSdkProvider extends BaseTest
 {

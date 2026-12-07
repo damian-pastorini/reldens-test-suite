@@ -20,6 +20,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { Login } = require('./helpers/login');
 const { TeamSteps } = require('./helpers/team-steps');
@@ -32,10 +33,10 @@ const { MovementScenario } = require('./helpers/movement-scenario');
 const { Navigation } = require('./helpers/navigation');
 const { GameplayE2eStateApi } = require('./helpers/gameplay-e2e-state-api');
 const { RoomObjectsApi } = require('./helpers/room-objects-api');
-const { InventoryConst } = require('../../lib/inventory/constants');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
 const { TimeConstants } = require('./helpers/time-constants');
-const { GameConst } = require('../../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

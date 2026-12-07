@@ -9,7 +9,8 @@
  *
  */
 
-const { AudioManager } = require('../../lib/audio/client/manager');
+const { projectRequire } = require('../project-require');
+const { AudioManager } = projectRequire('./lib/audio/client/manager');
 
 class AudioClientBuilder
 {

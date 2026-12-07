@@ -17,6 +17,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { TimingObjectSession } = require('./timing-object-session');
 const { MovementScenario } = require('./movement-scenario');
@@ -30,7 +31,7 @@ const { RoomObjectsApi } = require('./room-objects-api');
 const { E2eSeedAndRestoreApi } = require('./e2e-seed-and-restore-api');
 const { TimeConstants } = require('./time-constants');
 const { BaseE2eTest } = require('../base-e2e-test');
-const { sc } = require('@reldens/utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class TimingMiningSteps
 {

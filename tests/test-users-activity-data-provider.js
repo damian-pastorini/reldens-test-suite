@@ -9,8 +9,9 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { UsersActivityDataProvider } = require('../lib/admin/server/users-activity-data-provider');
+const { UsersActivityDataProvider } = projectRequire('./lib/admin/server/users-activity-data-provider');
 
 class TestUsersActivityDataProvider extends BaseTest
 {

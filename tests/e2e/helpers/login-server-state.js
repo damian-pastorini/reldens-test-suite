@@ -13,8 +13,9 @@
  *
  */
 
-const { sc } = require('@reldens/utils');
-const { GameConst } = require('../../../lib/game/constants');
+const { projectRequire } = require('../../project-require');
+const { sc } = projectRequire('@reldens/utils');
+const { GameConst } = projectRequire('./lib/game/constants');
 const { ServersSignedRequestsState } = require('./servers-signed-requests-state');
 const { FirebaseE2eState } = require('./firebase-e2e-state');
 const { CharacterE2eState } = require('./character-e2e-state');

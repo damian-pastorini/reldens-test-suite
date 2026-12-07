@@ -12,11 +12,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ClanServersBuilder } = require('./fixtures/clan-servers-builder');
 const { ClanFixturesBuilder } = require('./fixtures/clan-fixtures-builder');
 const { FetchStubRouteDispatcher } = require('./fixtures/fetch-stub-route-dispatcher');
-const { ClanLeave } = require('../lib/teams/server/message-actions/clan-leave');
+const { ClanLeave } = projectRequire('./lib/teams/server/message-actions/clan-leave');
 
 class TestClanDroppedMemberMemberships extends BaseTest
 {

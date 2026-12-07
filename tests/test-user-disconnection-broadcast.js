@@ -13,11 +13,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { UserDisconnectionBuilder } = require('./fixtures/user-disconnection-builder');
 const { GlobalFetchStub } = require('./fixtures/global-fetch-stub');
-const { GameConst } = require('../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestUserDisconnectionBroadcast extends BaseTest
 {

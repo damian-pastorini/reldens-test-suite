@@ -4,13 +4,14 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { FirebaseConnector } = require('../lib/firebase/client/connector');
-const { FirebaseConst } = require('../lib/firebase/constants');
-const { GameConst } = require('../lib/game/constants');
-const { AppServerFactory } = require('@reldens/server-utils');
+const { FirebaseConnector } = projectRequire('./lib/firebase/client/connector');
+const { FirebaseConst } = projectRequire('./lib/firebase/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { AppServerFactory } = projectRequire('@reldens/server-utils');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { EventsManager, Logger, sc } = require('@reldens/utils');
+const { EventsManager, Logger, sc } = projectRequire('@reldens/utils');
 const { once } = require('events');
 const timersPromises = require('timers/promises');
 

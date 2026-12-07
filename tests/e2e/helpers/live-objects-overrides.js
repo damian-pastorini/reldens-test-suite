@@ -29,10 +29,11 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const timersPromises = require('timers/promises');
 const { EventEmitter, once } = require('events');
 const { RoomObjectsState } = require('./room-objects-state');
-const { ErrorManager, Logger, sc } = require('@reldens/utils');
+const { ErrorManager, Logger, sc } = projectRequire('@reldens/utils');
 
 class LiveObjectsOverrides
 {

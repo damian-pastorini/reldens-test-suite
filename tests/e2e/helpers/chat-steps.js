@@ -21,6 +21,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { Login } = require('./login');
 const { DeathObserverSteps } = require('./death-observer-steps');
@@ -29,8 +30,8 @@ const { E2eSeedAndRestoreApi } = require('./e2e-seed-and-restore-api');
 const { ServerTimersSteps } = require('./server-timers-steps');
 const { TimeConstants } = require('./time-constants');
 const { Selectors } = require('../selectors');
-const { ChatConst } = require('../../../lib/chat/constants');
-const { GameConst } = require('../../../lib/game/constants');
+const { ChatConst } = projectRequire('./lib/chat/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class ChatSteps
 {

@@ -4,10 +4,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { SkinAdTicketGateBuilder } = require('./fixtures/skin-ad-ticket-gate-builder');
-const { UsersConst } = require('../lib/users/constants');
-const { GameConst } = require('../lib/game/constants');
+const { UsersConst } = projectRequire('./lib/users/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestSkinAdTicketReservation extends BaseTest
 {

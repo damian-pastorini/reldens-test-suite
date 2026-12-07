@@ -4,12 +4,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { GameplayPlayerBuilder } = require('./fixtures/gameplay-player-builder');
-const { PlayerSubscriber } = require('../lib/inventory/server/subscribers/player-subscriber');
-const { InventoryPlugin } = require('../lib/inventory/client/plugin');
-const { ItemBase, ItemsConst, ItemsEvents } = require('@reldens/items-system');
-const { EventsManager, sc } = require('@reldens/utils');
+const { PlayerSubscriber } = projectRequire('./lib/inventory/server/subscribers/player-subscriber');
+const { InventoryPlugin } = projectRequire('./lib/inventory/client/plugin');
+const { ItemBase, ItemsConst, ItemsEvents } = projectRequire('@reldens/items-system');
+const { EventsManager, sc } = projectRequire('@reldens/utils');
 
 class TestPlayerSubscriber extends BaseTest
 {

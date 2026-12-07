@@ -11,12 +11,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { RandomMovementBaseTest } = require('./fixtures/random-movement-base-test');
 const { ScheduledTimeouts } = require('./fixtures/scheduled-timeouts');
-const { AnimationObject } = require('../lib/objects/server/object/type/animation-object');
-const { RoomRespawn } = require('../lib/respawn/server/room-respawn');
-const { WorldConst } = require('../lib/world/constants');
-const { GameConst } = require('../lib/game/constants');
+const { AnimationObject } = projectRequire('./lib/objects/server/object/type/animation-object');
+const { RoomRespawn } = projectRequire('./lib/respawn/server/room-respawn');
+const { WorldConst } = projectRequire('./lib/world/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestPhysicalBodyPathMovement extends RandomMovementBaseTest
 {

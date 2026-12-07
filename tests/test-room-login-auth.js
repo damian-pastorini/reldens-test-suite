@@ -4,13 +4,14 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { RoomLogin } = require('../lib/rooms/server/login');
-const { GameLogin } = require('../lib/game/server/game-login');
-const { RoomsConst } = require('../lib/rooms/constants');
-const { GameConst } = require('../lib/game/constants');
-const { LoginAttempts } = require('../lib/game/server/memory/login-attempts');
-const { sc } = require('@reldens/utils');
+const { RoomLogin } = projectRequire('./lib/rooms/server/login');
+const { GameLogin } = projectRequire('./lib/game/server/game-login');
+const { RoomsConst } = projectRequire('./lib/rooms/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { LoginAttempts } = projectRequire('./lib/game/server/memory/login-attempts');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestRoomLoginAuth extends BaseTest
 {

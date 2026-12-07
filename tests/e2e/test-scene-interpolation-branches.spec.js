@@ -20,6 +20,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { MovementScenario } = require('./helpers/movement-scenario');
 const { Login } = require('./helpers/login');
@@ -32,7 +33,7 @@ const { LongRunShowcase } = require('./helpers/long-run-showcase');
 const { ClientInterpolationShowcase } = require('./helpers/client-interpolation-showcase');
 const { SceneInterpolationShowcase } = require('./helpers/scene-interpolation-showcase');
 const { SceneInterpolationBranchesShowcase } = require('./helpers/scene-interpolation-branches-showcase');
-const { sc } = require('@reldens/utils');
+const { sc } = projectRequire('@reldens/utils');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

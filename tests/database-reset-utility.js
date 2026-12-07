@@ -8,8 +8,9 @@
  *
  */
 
-const { FileHandler } = require('@reldens/server-utils');
-const { Logger } = require('@reldens/utils');
+const { projectRequire, suiteRoot } = require('./project-require');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { Logger } = projectRequire('@reldens/utils');
 const { Utils } = require('./utils');
 
 class DatabaseResetUtility
@@ -21,7 +22,7 @@ class DatabaseResetUtility
         this.databaseNamePattern = /^[A-Za-z0-9_]+$/;
         this.productionPath = FileHandler.joinPaths(process.cwd(), 'migrations', 'production');
         this.developmentPath = FileHandler.joinPaths(process.cwd(), 'migrations', 'development');
-        this.fixturesPath = FileHandler.joinPaths(process.cwd(), 'tests', 'fixtures');
+        this.fixturesPath = FileHandler.joinPaths(suiteRoot, 'tests', 'fixtures');
         this.schemaFiles = [
             {path: this.fixturesPath, file: 'database-drop-tables.sql', label: 'Drop tables'},
             {path: this.productionPath, file: 'reldens-install-v4.0.0.sql', label: 'Install schema'}

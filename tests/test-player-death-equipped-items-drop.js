@@ -11,9 +11,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { PlayerDeathSubscriber } = require('../lib/inventory/server/subscribers/player-death-subscriber');
-const { sc } = require('@reldens/utils');
+const { PlayerDeathSubscriber } = projectRequire('./lib/inventory/server/subscribers/player-death-subscriber');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestPlayerDeathEquippedItemsDrop extends BaseTest
 {

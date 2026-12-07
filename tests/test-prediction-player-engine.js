@@ -17,13 +17,14 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { WallsWorldBaseTest } = require('./fixtures/walls-world-base-test');
 const { ScheduledTimeouts } = require('./fixtures/scheduled-timeouts');
 const { GameplayPlayerBuilder } = require('./fixtures/gameplay-player-builder');
-const { PlayerEnginePrediction } = require('../lib/prediction/client/player-engine-prediction');
-const { PlayerEngine } = require('../lib/users/client/player-engine');
-const { PredictionWorldCreator } = require('../lib/prediction/client/prediction-world-creator');
-const { GameConst } = require('../lib/game/constants');
+const { PlayerEnginePrediction } = projectRequire('./lib/prediction/client/player-engine-prediction');
+const { PlayerEngine } = projectRequire('./lib/users/client/player-engine');
+const { PredictionWorldCreator } = projectRequire('./lib/prediction/client/prediction-world-creator');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestPredictionPlayerEngine extends WallsWorldBaseTest
 {

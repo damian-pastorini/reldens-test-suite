@@ -8,7 +8,8 @@
  *
  */
 
-const { BaseDriver } = require('@reldens/storage');
+const { projectRequire } = require('../project-require');
+const { BaseDriver } = projectRequire('@reldens/storage');
 
 class SortedRowsRepository extends BaseDriver
 {

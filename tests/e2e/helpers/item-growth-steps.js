@@ -13,6 +13,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect, test } = require('@playwright/test');
 const { E2eSeedAndRestoreApi } = require('./e2e-seed-and-restore-api');
 const { RoomMessagesRecorder } = require('./room-messages-recorder');
@@ -21,10 +22,10 @@ const { GameplayE2eStateApi } = require('./gameplay-e2e-state-api');
 const { Navigation } = require('./navigation');
 const { Login } = require('./login');
 const { TimeConstants } = require('./time-constants');
-const { InventoryConst } = require('../../../lib/inventory/constants');
-const { ChatConst } = require('../../../lib/chat/constants');
-const { ModifierConst } = require('@reldens/modifiers');
-const { sc } = require('@reldens/utils');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
+const { ChatConst } = projectRequire('./lib/chat/constants');
+const { ModifierConst } = projectRequire('@reldens/modifiers');
+const { sc } = projectRequire('@reldens/utils');
 
 class ItemGrowthSteps
 {

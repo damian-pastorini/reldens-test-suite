@@ -10,9 +10,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ScoresPeriodResetBuilder } = require('./fixtures/scores-period-reset-builder');
-const { ScoresConst } = require('../lib/scores/constants');
+const { ScoresConst } = projectRequire('./lib/scores/constants');
 
 class TestScoresPeriodResetClaims extends BaseTest
 {

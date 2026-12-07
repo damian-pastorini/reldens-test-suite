@@ -9,7 +9,8 @@
  *
  */
 
-const { Logger } = require('@reldens/utils');
+const { projectRequire } = require('../project-require');
+const { Logger } = projectRequire('@reldens/utils');
 const { CollectGameData } = require('./collect-game-data');
 const { SecurityState } = require('./helpers/security-state');
 const { E2eSeedAndRestoreEndpoints } = require('./helpers/e2e-seed-and-restore-endpoints');

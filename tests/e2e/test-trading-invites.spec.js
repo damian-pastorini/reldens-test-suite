@@ -17,6 +17,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { TradeSteps } = require('./helpers/trade-steps');
 const { ShowcaseSteps } = require('./helpers/showcase-steps');
@@ -24,9 +25,9 @@ const { ServerTimersSteps } = require('./helpers/server-timers-steps');
 const { ServerEventsApi } = require('./helpers/server-events-api');
 const { ParallelSpecGroups } = require('./helpers/parallel-spec-groups');
 const { TimeConstants } = require('./helpers/time-constants');
-const { InventoryConst } = require('../../lib/inventory/constants');
-const { GameConst } = require('../../lib/game/constants');
-const { ItemsEvents } = require('@reldens/items-system');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { ItemsEvents } = projectRequire('@reldens/items-system');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

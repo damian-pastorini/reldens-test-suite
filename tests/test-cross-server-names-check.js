@@ -10,12 +10,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { CrossServerNamesCheck } = require('../lib/game/server/cross-server-names-check');
+const { CrossServerNamesCheck } = projectRequire('./lib/game/server/cross-server-names-check');
 const { ServerMessengerPropsBuilder } = require('./fixtures/server-messenger-props-builder');
 const { GlobalFetchStub } = require('./fixtures/global-fetch-stub');
-const { GameConst } = require('../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestCrossServerNamesCheck extends BaseTest
 {

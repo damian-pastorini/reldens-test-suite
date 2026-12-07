@@ -4,9 +4,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { CreateAdminSubscriber } = require('../lib/admin/server/subscribers/create-admin-subscriber');
-const { GameConst } = require('../lib/game/constants');
+const { CreateAdminSubscriber } = projectRequire('./lib/admin/server/subscribers/create-admin-subscriber');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestCreateAdminSubscriber extends BaseTest
 {

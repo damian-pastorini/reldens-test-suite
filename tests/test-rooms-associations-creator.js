@@ -10,10 +10,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { RoomsAssociationsCreator } = require('../lib/import/server/rooms-associations-creator');
-const { FileHandler } = require('@reldens/server-utils');
-const { sc } = require('@reldens/utils');
+const { RoomsAssociationsCreator } = projectRequire('./lib/import/server/rooms-associations-creator');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestRoomsAssociationsCreator extends BaseTest
 {

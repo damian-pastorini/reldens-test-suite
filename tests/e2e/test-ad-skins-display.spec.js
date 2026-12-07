@@ -13,6 +13,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { SkinSteps } = require('./helpers/skin-steps');
 const { TradeSteps } = require('./helpers/trade-steps');
@@ -22,7 +23,7 @@ const { ShowcaseSteps } = require('./helpers/showcase-steps');
 const { GameplayE2eStateApi } = require('./helpers/gameplay-e2e-state-api');
 const { E2eSeedAndRestoreApi } = require('./helpers/e2e-seed-and-restore-api');
 const { TimeConstants } = require('./helpers/time-constants');
-const { InventoryConst } = require('../../lib/inventory/constants');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

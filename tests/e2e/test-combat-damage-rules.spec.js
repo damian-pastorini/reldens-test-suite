@@ -10,6 +10,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { CombatSkillCasting } = require('./helpers/combat-skill-casting');
 const { GameplayE2eStateApi } = require('./helpers/gameplay-e2e-state-api');
@@ -17,8 +18,8 @@ const { E2eSeedAndRestoreApi } = require('./helpers/e2e-seed-and-restore-api');
 const { RoomObjectsApi } = require('./helpers/room-objects-api');
 const { Login } = require('./helpers/login');
 const { Selectors } = require('./selectors');
-const { SkillConst } = require('@reldens/skills');
-const { ModifierConst } = require('@reldens/modifiers');
+const { SkillConst } = projectRequire('@reldens/skills');
+const { ModifierConst } = projectRequire('@reldens/modifiers');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

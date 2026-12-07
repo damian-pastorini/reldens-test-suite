@@ -9,6 +9,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { ItemGrowthSteps } = require('./helpers/item-growth-steps');
 const { ItemGrowthChecks } = require('./helpers/item-growth-checks');
@@ -16,8 +17,8 @@ const { ItemDetailsShowcase } = require('./helpers/item-details-showcase');
 const { E2eSeedAndRestoreApi } = require('./helpers/e2e-seed-and-restore-api');
 const { TimeConstants } = require('./helpers/time-constants');
 const { Selectors } = require('./selectors');
-const { InventoryConst } = require('../../lib/inventory/constants');
-const InventoryTranslations = require('../../lib/inventory/client/snippets/en_US');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
+const InventoryTranslations = projectRequire('./lib/inventory/client/snippets/en_US');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

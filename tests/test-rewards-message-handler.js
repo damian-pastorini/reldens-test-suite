@@ -4,9 +4,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { MessageHandler } = require('../lib/rewards/client/message-handler');
-const { RewardsConst } = require('../lib/rewards/constants');
+const { MessageHandler } = projectRequire('./lib/rewards/client/message-handler');
+const { RewardsConst } = projectRequire('./lib/rewards/constants');
 
 class TestRewardsMessageHandler extends BaseTest
 {

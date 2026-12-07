@@ -4,15 +4,16 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { TraderObject } = require('../lib/objects/server/object/type/trader-object');
-const { ObjectsManager } = require('../lib/objects/server/manager');
+const { TraderObject } = projectRequire('./lib/objects/server/object/type/trader-object');
+const { ObjectsManager } = projectRequire('./lib/objects/server/manager');
 const { GameplayPlayerBuilder } = require('./fixtures/gameplay-player-builder');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { ObjectsConst } = require('../lib/objects/constants');
-const { GameConst } = require('../lib/game/constants');
-const { ItemsManager, ItemsDataGenerator, ItemsConst, ItemsEvents } = require('@reldens/items-system');
-const { EventsManager, Logger, sc } = require('@reldens/utils');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { ItemsManager, ItemsDataGenerator, ItemsConst, ItemsEvents } = projectRequire('@reldens/items-system');
+const { EventsManager, Logger, sc } = projectRequire('@reldens/utils');
 
 class TestTraderObject extends BaseTest
 {

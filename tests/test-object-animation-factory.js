@@ -4,11 +4,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { ObjectAnimationFactory } = require('../lib/objects/client/object-animation-factory');
-const { GameConst } = require('../lib/game/constants');
-const { ObjectsConst } = require('../lib/objects/constants');
-const { sc } = require('@reldens/utils');
+const { ObjectAnimationFactory } = projectRequire('./lib/objects/client/object-animation-factory');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestObjectAnimationFactory extends BaseTest
 {

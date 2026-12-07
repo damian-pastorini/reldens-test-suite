@@ -19,14 +19,15 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
 const { ScheduledTimeouts } = require('./fixtures/scheduled-timeouts');
-const { GameMonetize } = require('../lib/ads/client/providers/game-monetize');
-const { AdsProvider } = require('../lib/ads/client/ads-provider');
-const { AdsPlugin } = require('../lib/ads/client/plugin');
-const { AdsConst } = require('../lib/ads/constants');
-const { EventsManager, Logger } = require('@reldens/utils');
+const { GameMonetize } = projectRequire('./lib/ads/client/providers/game-monetize');
+const { AdsProvider } = projectRequire('./lib/ads/client/ads-provider');
+const { AdsPlugin } = projectRequire('./lib/ads/client/plugin');
+const { AdsConst } = projectRequire('./lib/ads/constants');
+const { EventsManager, Logger } = projectRequire('@reldens/utils');
 
 class TestGameMonetizeProvider extends BaseTest
 {

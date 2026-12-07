@@ -12,13 +12,14 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { Utils } = require('./utils');
-const { ClassPathsImporter } = require('../lib/import/server/class-paths-importer');
-const { AttributesPerLevelImporter } = require('../lib/import/server/attributes-per-level-importer');
-const { PlayersExperiencePerLevelImporter } = require('../lib/import/server/players-experience-per-level-importer');
-const { ClassPathKeyFactory } = require('../lib/actions/factories/class-path-key-factory');
-const { sc } = require('@reldens/utils');
+const { ClassPathsImporter } = projectRequire('./lib/import/server/class-paths-importer');
+const { AttributesPerLevelImporter } = projectRequire('./lib/import/server/attributes-per-level-importer');
+const { PlayersExperiencePerLevelImporter } = projectRequire('./lib/import/server/players-experience-per-level-importer');
+const { ClassPathKeyFactory } = projectRequire('./lib/actions/factories/class-path-key-factory');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestClassPathsImporter extends BaseTest
 {

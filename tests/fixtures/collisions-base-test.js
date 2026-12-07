@@ -9,10 +9,11 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { RandomMovementBaseTest } = require('./random-movement-base-test');
-const { CollisionsManager } = require('../../lib/world/server/collisions-manager');
-const { WorldConst } = require('../../lib/world/constants');
-const { sc } = require('@reldens/utils');
+const { CollisionsManager } = projectRequire('./lib/world/server/collisions-manager');
+const { WorldConst } = projectRequire('./lib/world/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class CollisionsBaseTest extends RandomMovementBaseTest
 {

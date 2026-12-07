@@ -11,12 +11,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { GlobalFetchStub } = require('./fixtures/global-fetch-stub');
 const { JsonResponseRecorder } = require('./fixtures/json-response-recorder');
-const { TilesetAnalyzerSubscriber } = require('../lib/admin/server/subscribers/tileset-analyzer-subscriber');
-const { FileHandler } = require('@reldens/server-utils');
-const { sc } = require('@reldens/utils');
+const { TilesetAnalyzerSubscriber } = projectRequire('./lib/admin/server/subscribers/tileset-analyzer-subscriber');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestTilesetAnalyzerRoutes extends BaseTest
 {

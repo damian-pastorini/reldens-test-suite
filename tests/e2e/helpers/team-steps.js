@@ -25,6 +25,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { Login } = require('./login');
 const { ChatSteps } = require('./chat-steps');
@@ -36,8 +37,8 @@ const { RoomObjectsApi } = require('./room-objects-api');
 const { MessageActionsSteps } = require('./message-actions-steps');
 const { TeamSyncMethodOverrides } = require('./team-sync-method-overrides');
 const { TimeConstants } = require('./time-constants');
-const { TeamsConst } = require('../../../lib/teams/constants');
-const { GameConst } = require('../../../lib/game/constants');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TeamSteps
 {

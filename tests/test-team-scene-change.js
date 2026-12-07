@@ -13,13 +13,14 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ClanFixturesBuilder } = require('./fixtures/clan-fixtures-builder');
-const { ChatMessageActions } = require('../lib/teams/server/message-actions/chat-message-actions');
-const { CreatePlayerTeamHandler } = require('../lib/teams/server/event-handlers/create-player-team-handler');
-const { TeamsConst } = require('../lib/teams/constants');
-const { ChatConst } = require('../lib/chat/constants');
-const { sc } = require('@reldens/utils');
+const { ChatMessageActions } = projectRequire('./lib/teams/server/message-actions/chat-message-actions');
+const { CreatePlayerTeamHandler } = projectRequire('./lib/teams/server/event-handlers/create-player-team-handler');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
+const { ChatConst } = projectRequire('./lib/chat/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestTeamSceneChange extends BaseTest
 {

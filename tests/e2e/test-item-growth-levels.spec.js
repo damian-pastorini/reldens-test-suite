@@ -16,6 +16,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { ItemGrowthSteps } = require('./helpers/item-growth-steps');
 const { ItemGrowthChecks } = require('./helpers/item-growth-checks');
@@ -24,7 +25,7 @@ const { GameplayE2eStateApi } = require('./helpers/gameplay-e2e-state-api');
 const { PlayerLevelSteps } = require('./helpers/player-level-steps');
 const { Login } = require('./helpers/login');
 const { TimeConstants } = require('./helpers/time-constants');
-const { ItemGrowthCalculator, ItemsConst } = require('@reldens/items-system');
+const { ItemGrowthCalculator, ItemsConst } = projectRequire('@reldens/items-system');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

@@ -8,9 +8,10 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const vm = require('node:vm');
-const { FileHandler } = require('@reldens/server-utils');
-const { sc } = require('@reldens/utils');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class AdminBrowserScriptLoader
 {

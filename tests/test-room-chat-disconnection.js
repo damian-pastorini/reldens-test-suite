@@ -4,16 +4,17 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ActiveSessionsBuilder } = require('./fixtures/active-sessions-builder');
-const { ChatManager } = require('../lib/chat/server/manager');
-const { UserDisconnection } = require('../lib/game/server/user-disconnection');
+const { ChatManager } = projectRequire('./lib/chat/server/manager');
+const { UserDisconnection } = projectRequire('./lib/game/server/user-disconnection');
 const { ServerMessengerPropsBuilder } = require('./fixtures/server-messenger-props-builder');
-const { SyncServerDriver } = require('../lib/sync/server/colyseus/sync-server-driver');
-const { MessageFactory } = require('../lib/chat/message-factory');
-const { ChatConst } = require('../lib/chat/constants');
-const { GameConst } = require('../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { SyncServerDriver } = projectRequire('./lib/sync/server/colyseus/sync-server-driver');
+const { MessageFactory } = projectRequire('./lib/chat/message-factory');
+const { ChatConst } = projectRequire('./lib/chat/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestRoomChatDisconnection extends BaseTest
 {

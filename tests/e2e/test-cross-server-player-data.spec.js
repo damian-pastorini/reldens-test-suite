@@ -14,6 +14,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { CrossServerHouseAssignment } = require('./helpers/cross-server-house-assignment');
 const { E2eSeedAndRestoreApi } = require('./helpers/e2e-seed-and-restore-api');
@@ -24,7 +25,7 @@ const { RewardsSteps } = require('./helpers/rewards-steps');
 const { RoomMessagesRecorder } = require('./helpers/room-messages-recorder');
 const { SkinSteps } = require('./helpers/skin-steps');
 const { TradeSteps } = require('./helpers/trade-steps');
-const { InventoryConst } = require('../../lib/inventory/constants');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
 const { Login } = require('./helpers/login');
 const { TimeConstants } = require('./helpers/time-constants');
 let test = BaseE2eTest.test;

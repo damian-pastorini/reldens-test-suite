@@ -17,11 +17,12 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { setTimeout: waitMs } = require('timers/promises');
 const { expect } = require('@playwright/test');
 const { SecurityApi } = require('./security-api');
 const { GameplayE2eStateApi } = require('./gameplay-e2e-state-api');
-const { Logger, sc } = require('@reldens/utils');
+const { Logger, sc } = projectRequire('@reldens/utils');
 
 class RoomMovementApi
 {

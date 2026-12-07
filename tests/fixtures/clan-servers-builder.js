@@ -14,10 +14,11 @@
  *
  */
 
-const { Clan } = require('../../lib/teams/server/clan');
-const { ClanCrossServerStateSync } = require('../../lib/teams/server/clan-cross-server-state-sync');
-const { ClanUpdatesHandler } = require('../../lib/teams/server/clan-updates-handler');
-const { TeamsConst } = require('../../lib/teams/constants');
+const { projectRequire } = require('../project-require');
+const { Clan } = projectRequire('./lib/teams/server/clan');
+const { ClanCrossServerStateSync } = projectRequire('./lib/teams/server/clan-cross-server-state-sync');
+const { ClanUpdatesHandler } = projectRequire('./lib/teams/server/clan-updates-handler');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
 const { ClanFixturesBuilder } = require('./clan-fixtures-builder');
 const { FetchStubRouteDispatcher } = require('./fetch-stub-route-dispatcher');
 const { ServerMessengerPropsBuilder } = require('./server-messenger-props-builder');

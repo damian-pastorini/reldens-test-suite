@@ -4,11 +4,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { GameplayPlayerBuilder } = require('./fixtures/gameplay-player-builder');
-const { PlayerSkinApplier } = require('../lib/users/server/player-skin-applier');
-const { GameConst } = require('../lib/game/constants');
-const { ItemsEvents } = require('@reldens/items-system');
+const { PlayerSkinApplier } = projectRequire('./lib/users/server/player-skin-applier');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { ItemsEvents } = projectRequire('@reldens/items-system');
 
 class TestPlayerSkinApplier extends BaseTest
 {

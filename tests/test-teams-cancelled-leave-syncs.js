@@ -10,12 +10,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ClanServersBuilder } = require('./fixtures/clan-servers-builder');
 const { ClanFixturesBuilder } = require('./fixtures/clan-fixtures-builder');
-const { ClanDisconnect } = require('../lib/teams/server/message-actions/clan-disconnect');
-const { TeamLeave } = require('../lib/teams/server/message-actions/team-leave');
-const { TeamsConst } = require('../lib/teams/constants');
+const { ClanDisconnect } = projectRequire('./lib/teams/server/message-actions/clan-disconnect');
+const { TeamLeave } = projectRequire('./lib/teams/server/message-actions/team-leave');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
 
 class TestTeamsCancelledLeaveSyncs extends BaseTest
 {

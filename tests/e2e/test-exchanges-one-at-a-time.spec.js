@@ -15,6 +15,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { TradeSteps } = require('./helpers/trade-steps');
 const { TraderSteps } = require('./helpers/trader-steps');
@@ -22,9 +23,9 @@ const { NpcDialogSteps } = require('./helpers/npc-dialog-steps');
 const { RoomMessagesRecorder } = require('./helpers/room-messages-recorder');
 const { Login } = require('./helpers/login');
 const { TimeConstants } = require('./helpers/time-constants');
-const { GameConst } = require('../../lib/game/constants');
-const { InventoryConst } = require('../../lib/inventory/constants');
-const ObjectsTranslations = require('../../lib/objects/client/snippets/en_US');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
+const ObjectsTranslations = projectRequire('./lib/objects/client/snippets/en_US');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

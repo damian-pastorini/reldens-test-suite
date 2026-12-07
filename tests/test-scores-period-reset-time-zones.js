@@ -14,10 +14,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ScoresPeriodResetBuilder } = require('./fixtures/scores-period-reset-builder');
-const { ScoresPeriodKeyBuilder } = require('../lib/scores/server/scores-period-key-builder');
-const { ScoresConst } = require('../lib/scores/constants');
+const { ScoresPeriodKeyBuilder } = projectRequire('./lib/scores/server/scores-period-key-builder');
+const { ScoresConst } = projectRequire('./lib/scores/constants');
 
 class TestScoresPeriodResetTimeZones extends BaseTest
 {

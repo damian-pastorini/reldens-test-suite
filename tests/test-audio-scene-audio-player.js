@@ -10,9 +10,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { AudioClientBuilder } = require('./fixtures/audio-client-builder');
-const { SceneAudioPlayer } = require('../lib/audio/client/scene-audio-player');
+const { SceneAudioPlayer } = projectRequire('./lib/audio/client/scene-audio-player');
 
 class TestAudioSceneAudioPlayer extends BaseTest
 {

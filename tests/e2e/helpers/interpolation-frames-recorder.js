@@ -19,8 +19,9 @@
  *
  */
 
-const Linear = require('../../../node_modules/phaser/src/math/Linear');
-const { Logger, sc } = require('@reldens/utils');
+const { projectRequire } = require('../../project-require');
+const Linear = projectRequire('phaser/src/math/Linear');
+const { Logger, sc } = projectRequire('@reldens/utils');
 
 class InterpolationFramesRecorder
 {

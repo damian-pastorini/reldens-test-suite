@@ -20,6 +20,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { Login } = require('./helpers/login');
 const { GameplayE2eStateApi } = require('./helpers/gameplay-e2e-state-api');
@@ -34,8 +35,8 @@ const { RoomMessagesRecorder } = require('./helpers/room-messages-recorder');
 const { SecurityApi } = require('./helpers/security-api');
 const { TimeConstants } = require('./helpers/time-constants');
 const { Selectors } = require('./selectors');
-const { ScoresPeriodKeyBuilder } = require('../../lib/scores/server/scores-period-key-builder');
-const { ScoresConst } = require('../../lib/scores/constants');
+const { ScoresPeriodKeyBuilder } = projectRequire('./lib/scores/server/scores-period-key-builder');
+const { ScoresConst } = projectRequire('./lib/scores/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

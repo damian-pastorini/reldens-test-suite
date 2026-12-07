@@ -4,14 +4,15 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { DeletedRoomsCrossServerClose } = require('../lib/rooms/server/deleted-rooms-cross-server-close');
-const { RoomsPlugin } = require('../lib/rooms/server/plugin');
-const { RoomsConst } = require('../lib/rooms/constants');
+const { DeletedRoomsCrossServerClose } = projectRequire('./lib/rooms/server/deleted-rooms-cross-server-close');
+const { RoomsPlugin } = projectRequire('./lib/rooms/server/plugin');
+const { RoomsConst } = projectRequire('./lib/rooms/constants');
 const { FetchStubRouteDispatcher } = require('./fixtures/fetch-stub-route-dispatcher');
 const { ServerMessengerPropsBuilder } = require('./fixtures/server-messenger-props-builder');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { Logger } = require('@reldens/utils');
+const { Logger } = projectRequire('@reldens/utils');
 
 class TestDeletedRoomsCrossServerClose extends BaseTest
 {

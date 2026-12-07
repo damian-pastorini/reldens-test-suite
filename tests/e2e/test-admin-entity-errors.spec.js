@@ -12,15 +12,16 @@
  *
  */
 
+const { projectRequire, suiteRoot } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { AdminPanelSession } = require('./helpers/admin-panel-session');
 const { E2eSeedAndRestoreApi } = require('./helpers/e2e-seed-and-restore-api');
 const { Selectors } = require('./selectors');
-const { RoomsConst } = require('../../lib/rooms/constants');
+const { RoomsConst } = projectRequire('./lib/rooms/constants');
 const { GameplayE2eStateApi } = require('./helpers/gameplay-e2e-state-api');
 const { TimeConstants } = require('./helpers/time-constants');
 const { ServerPathResolver } = require('../server-path-resolver');
-const { FileHandler } = require('@reldens/server-utils');
+const { FileHandler } = projectRequire('@reldens/server-utils');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 
@@ -31,7 +32,7 @@ class TestAdminEntityErrors
     static THEME_MANAGER_PATH = 'admin/package/subscribers/themeManager/themeManager';
     static STALE_DIST_CSS = '/* e2e stale dist css */';
     static XSS_FLAG = 'e2eStoredScriptRan';
-    static STORED_HTML_PATH = FileHandler.joinPaths(process.cwd(), 'tests', 'e2e', 'assets', 'stored-html-payload.html');
+    static STORED_HTML_PATH = FileHandler.joinPaths(suiteRoot, 'tests', 'e2e', 'assets', 'stored-html-payload.html');
 
     static async loginAndFetchToken(page, gameConfig, longRun)
     {

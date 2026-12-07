@@ -25,12 +25,13 @@
  *
  */
 
-const { Body } = require('p2');
+const { projectRequire } = require('./project-require');
+const { Body } = projectRequire('p2');
 const { WallsWorldBaseTest } = require('./fixtures/walls-world-base-test');
 const { EnemyObjectBuilder } = require('./fixtures/enemy-object-builder');
-const { CollisionsManager } = require('../lib/world/server/collisions-manager');
-const { GameConst } = require('../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { CollisionsManager } = projectRequire('./lib/world/server/collisions-manager');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestWorldPlayersCollisions extends WallsWorldBaseTest
 {

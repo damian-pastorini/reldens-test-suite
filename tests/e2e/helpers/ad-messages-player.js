@@ -14,11 +14,12 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { E2eSeedAndRestoreApi } = require('./e2e-seed-and-restore-api');
 const { E2eAssetsEndpoints } = require('./e2e-assets-endpoints');
 const { InitialClientConfig } = require('./initial-client-config');
-const { AdsConst } = require('../../../lib/ads/constants');
+const { AdsConst } = projectRequire('./lib/ads/constants');
 
 class AdMessagesPlayer
 {

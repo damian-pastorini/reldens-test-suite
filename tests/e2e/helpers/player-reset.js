@@ -8,9 +8,10 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { SecurityApi } = require('./security-api');
 const { E2eServerInstances } = require('./e2e-server-instances');
-const { Logger } = require('@reldens/utils');
+const { Logger } = projectRequire('@reldens/utils');
 
 class PlayerReset
 {

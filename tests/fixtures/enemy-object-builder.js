@@ -7,9 +7,10 @@
  *
  */
 
-const { EnemyObject } = require('../../lib/objects/server/object/type/enemy-object');
-const { ActionsConst } = require('../../lib/actions/constants');
-const { sc } = require('@reldens/utils');
+const { projectRequire } = require('../project-require');
+const { EnemyObject } = projectRequire('./lib/objects/server/object/type/enemy-object');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class EnemyObjectBuilder
 {

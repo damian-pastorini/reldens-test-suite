@@ -4,13 +4,14 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { RequiredSdkReachabilityCheck } = require('../lib/ads/server/required-sdk-reachability-check');
-const { AdsPlugin } = require('../lib/ads/server/plugin');
-const { AdsConst } = require('../lib/ads/constants');
-const { ServerManagersInitializer } = require('../lib/game/server/server-managers-initializer');
+const { RequiredSdkReachabilityCheck } = projectRequire('./lib/ads/server/required-sdk-reachability-check');
+const { AdsPlugin } = projectRequire('./lib/ads/server/plugin');
+const { AdsConst } = projectRequire('./lib/ads/constants');
+const { ServerManagersInitializer } = projectRequire('./lib/game/server/server-managers-initializer');
 const { GameplayPlayerBuilder } = require('./fixtures/gameplay-player-builder');
-const { EventsManager, sc } = require('@reldens/utils');
+const { EventsManager, sc } = projectRequire('@reldens/utils');
 
 class TestAdsRequiredSdkReachability extends BaseTest
 {

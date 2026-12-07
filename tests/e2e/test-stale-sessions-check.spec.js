@@ -21,6 +21,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { Login } = require('./helpers/login');
 const { LoginServerApi } = require('./helpers/login-server-api');
@@ -28,10 +29,10 @@ const { CrossServerHouseAssignment } = require('./helpers/cross-server-house-ass
 const { E2eSeedAndRestoreApi } = require('./helpers/e2e-seed-and-restore-api');
 const { DeathReviveSteps } = require('./helpers/death-revive-steps');
 const { ForestEnemyKill } = require('./helpers/forest-enemy-kill');
-const { ActionsConst } = require('../../lib/actions/constants');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
 const { TimeConstants } = require('./helpers/time-constants');
 const { Selectors } = require('./selectors');
-const GameTranslations = require('../../lib/game/client/snippets/en_US');
+const GameTranslations = projectRequire('./lib/game/client/snippets/en_US');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

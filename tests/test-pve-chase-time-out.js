@@ -4,13 +4,14 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { GameplayPlayerBuilder } = require('./fixtures/gameplay-player-builder');
 const { RelocationRoomBuilder } = require('./fixtures/relocation-room-builder');
 const { PveBattleBuilder } = require('./fixtures/pve-battle-builder');
-const { PlayerRelocator } = require('../lib/rooms/server/player-relocator');
-const { AnimationObject } = require('../lib/objects/server/object/type/animation-object');
-const { GameConst } = require('../lib/game/constants');
+const { PlayerRelocator } = projectRequire('./lib/rooms/server/player-relocator');
+const { AnimationObject } = projectRequire('./lib/objects/server/object/type/animation-object');
+const { GameConst } = projectRequire('./lib/game/constants');
 const timersPromises = require('timers/promises');
 
 class TestPveChaseTimeOut extends BaseTest

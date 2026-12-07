@@ -4,12 +4,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { LanguageSaveErrorListener } = require('../lib/snippets/client/language-save-error-listener');
-const { SnippetsUi } = require('../lib/snippets/client/snippets-ui');
-const { Translator } = require('../lib/snippets/translator');
-const { SnippetsConst } = require('../lib/snippets/constants');
-const { GameConst } = require('../lib/game/constants');
+const { LanguageSaveErrorListener } = projectRequire('./lib/snippets/client/language-save-error-listener');
+const { SnippetsUi } = projectRequire('./lib/snippets/client/snippets-ui');
+const { Translator } = projectRequire('./lib/snippets/translator');
+const { SnippetsConst } = projectRequire('./lib/snippets/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 const timersPromises = require('timers/promises');
 
 class TestLanguageSaveErrorNotice extends BaseTest

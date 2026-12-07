@@ -4,13 +4,14 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const assert = require('assert');
 const http = require('http');
 const https = require('https');
 const querystring = require('querystring');
-const { GameConst } = require('../lib/game/constants');
-const { FileHandler } = require('@reldens/server-utils');
-const { Logger } = require('@reldens/utils');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { Logger } = projectRequire('@reldens/utils');
 
 class BaseTest
 {

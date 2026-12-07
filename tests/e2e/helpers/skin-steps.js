@@ -11,6 +11,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { E2eSeedAndRestoreApi } = require('./e2e-seed-and-restore-api');
 const { AdMessagesPlayer } = require('./ad-messages-player');
@@ -18,10 +19,10 @@ const { TradeSteps } = require('./trade-steps');
 const { TeamSteps } = require('./team-steps');
 const { RoomMessagesRecorder } = require('./room-messages-recorder');
 const { TimeConstants } = require('./time-constants');
-const { UsersConst } = require('../../../lib/users/constants');
-const { AdsConst } = require('../../../lib/ads/constants');
-const { InventoryConst } = require('../../../lib/inventory/constants');
-const { sc } = require('@reldens/utils');
+const { UsersConst } = projectRequire('./lib/users/constants');
+const { AdsConst } = projectRequire('./lib/ads/constants');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class SkinSteps
 {

@@ -4,10 +4,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { UserRegistrationBuilder } = require('./fixtures/user-registration-builder');
-const { UsersConst } = require('../lib/users/constants');
-const { Encryptor } = require('@reldens/server-utils');
+const { UsersConst } = projectRequire('./lib/users/constants');
+const { Encryptor } = projectRequire('@reldens/server-utils');
 const MarkupInjectionPayloads = require('./fixtures/markup-injection-payloads.json');
 
 class TestUserRegistration extends BaseTest

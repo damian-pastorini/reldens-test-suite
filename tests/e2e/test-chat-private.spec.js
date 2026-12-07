@@ -18,6 +18,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { ChatSteps } = require('./helpers/chat-steps');
 const { E2eSeedAndRestoreApi } = require('./helpers/e2e-seed-and-restore-api');
@@ -25,10 +26,10 @@ const { Login } = require('./helpers/login');
 const { ServerTimersSteps } = require('./helpers/server-timers-steps');
 const { TimeConstants } = require('./helpers/time-constants');
 const { Selectors } = require('./selectors');
-const { ChatConst } = require('../../lib/chat/constants');
-const ChatTranslations = require('../../lib/chat/client/snippets/en_US');
+const { ChatConst } = projectRequire('./lib/chat/constants');
+const ChatTranslations = projectRequire('./lib/chat/client/snippets/en_US');
 const MarkupInjectionPayloads = require('../fixtures/markup-injection-payloads.json');
-const { sc } = require('@reldens/utils');
+const { sc } = projectRequire('@reldens/utils');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

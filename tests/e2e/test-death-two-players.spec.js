@@ -12,6 +12,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { DeathReviveSteps } = require('./helpers/death-revive-steps');
 const { DeathReviveShowcase } = require('./helpers/death-revive-showcase');
@@ -23,7 +24,7 @@ const { Login } = require('./helpers/login');
 const { Navigation } = require('./helpers/navigation');
 const { TimeConstants } = require('./helpers/time-constants');
 const { Selectors } = require('./selectors');
-const { WorldConst } = require('../../lib/world/constants');
+const { WorldConst } = projectRequire('./lib/world/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

@@ -4,8 +4,9 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { RoomRespawn } = require('../lib/respawn/server/room-respawn');
+const { RoomRespawn } = projectRequire('./lib/respawn/server/room-respawn');
 
 class TestRoomRespawn extends BaseTest
 {

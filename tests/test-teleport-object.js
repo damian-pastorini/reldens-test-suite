@@ -4,15 +4,16 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { RelocationRoomBuilder } = require('./fixtures/relocation-room-builder');
 const { RandomMovementBodyBuilder } = require('./fixtures/random-movement-body-builder');
-const { TeleportObject } = require('../lib/objects/server/object/type/teleport-object');
-const { ObjectRandomMovement } = require('../lib/objects/server/object/object-random-movement');
-const { ObjectsManager } = require('../lib/objects/server/manager');
-const { ObjectsConst } = require('../lib/objects/constants');
-const { GameConst } = require('../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { TeleportObject } = projectRequire('./lib/objects/server/object/type/teleport-object');
+const { ObjectRandomMovement } = projectRequire('./lib/objects/server/object/object-random-movement');
+const { ObjectsManager } = projectRequire('./lib/objects/server/manager');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestTeleportObject extends BaseTest
 {

@@ -13,8 +13,9 @@
  *
  */
 
-const { FileHandler } = require('@reldens/server-utils');
-const { sc } = require('@reldens/utils');
+const { projectRequire, suiteRoot } = require('../../project-require');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class E2eInstance
 {
@@ -41,7 +42,7 @@ class E2eInstance
     static generatedFilePath(fileName)
     {
         return '' === E2eInstance.instanceName
-            ? FileHandler.joinPaths(process.cwd(), 'tests', 'e2e', fileName)
+            ? FileHandler.joinPaths(suiteRoot, 'tests', 'e2e', fileName)
             : E2eInstance.resultsPath(fileName);
     }
 

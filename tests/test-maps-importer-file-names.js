@@ -4,11 +4,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { MapsImporter } = require('../lib/import/server/maps-importer');
-const { MapTilesetsImagesValidator } = require('../lib/import/server/map-tilesets-images-validator');
-const { FileHandler } = require('@reldens/server-utils');
-const { sc } = require('@reldens/utils');
+const { MapsImporter } = projectRequire('./lib/import/server/maps-importer');
+const { MapTilesetsImagesValidator } = projectRequire('./lib/import/server/map-tilesets-images-validator');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestMapsImporterFileNames extends BaseTest
 {

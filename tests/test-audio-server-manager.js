@@ -9,11 +9,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const timersPromises = require('timers/promises');
 const { BaseTest } = require('./base-test');
-const { AudioManager } = require('../lib/audio/server/manager');
-const { AudioHotPlugCallbacks } = require('../lib/audio/server/audio-hot-plug-callbacks');
-const { AudioConst } = require('../lib/audio/constants');
+const { AudioManager } = projectRequire('./lib/audio/server/manager');
+const { AudioHotPlugCallbacks } = projectRequire('./lib/audio/server/audio-hot-plug-callbacks');
+const { AudioConst } = projectRequire('./lib/audio/constants');
 
 class TestAudioServerManager extends BaseTest
 {

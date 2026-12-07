@@ -9,9 +9,10 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { EventEmitter, once } = require('events');
 const { LiveObjectsOverrides } = require('./live-objects-overrides');
-const { sc } = require('@reldens/utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class LoginCountUpdateHold
 {

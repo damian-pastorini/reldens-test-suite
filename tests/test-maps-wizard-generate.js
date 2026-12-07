@@ -10,8 +10,9 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { MapsWizardBaseTest } = require('./fixtures/maps-wizard-base-test');
-const { FileHandler } = require('@reldens/server-utils');
+const { FileHandler } = projectRequire('@reldens/server-utils');
 
 class TestMapsWizardGenerate extends MapsWizardBaseTest
 {

@@ -4,10 +4,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { SceneDataFilter } = require('../lib/rooms/server/scene-data-filter');
-const { AnimationsDefaultsMerger } = require('../lib/game/client/animations-defaults-merger');
-const { sc } = require('@reldens/utils');
+const { SceneDataFilter } = projectRequire('./lib/rooms/server/scene-data-filter');
+const { AnimationsDefaultsMerger } = projectRequire('./lib/game/client/animations-defaults-merger');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestAnimationsDefaultsMerger extends BaseTest
 {

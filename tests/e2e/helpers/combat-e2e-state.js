@@ -13,10 +13,11 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { RoomObjectsState } = require('./room-objects-state');
 const { LiveObjectsOverrides } = require('./live-objects-overrides');
-const { SkillsEvents } = require('@reldens/skills');
-const { Logger, sc } = require('@reldens/utils');
+const { SkillsEvents } = projectRequire('@reldens/skills');
+const { Logger, sc } = projectRequire('@reldens/utils');
 
 class CombatE2eState
 {

@@ -4,8 +4,9 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { GameRoomsConnections } = require('../lib/game/client/game-rooms-connections');
+const { GameRoomsConnections } = projectRequire('./lib/game/client/game-rooms-connections');
 
 class TestGameRoomsConnections extends BaseTest
 {

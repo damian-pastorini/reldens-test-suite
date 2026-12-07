@@ -4,13 +4,14 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { InstallationBaseTest } = require('./fixtures/installation-base-test');
-const { DataServerConfig } = require('../lib/game/server/data-server-config');
-const { EntitiesLoader } = require('../lib/game/server/entities-loader');
-const { StorageDriversResolver } = require('@reldens/cms/lib/storage-drivers-resolver');
+const { DataServerConfig } = projectRequire('./lib/game/server/data-server-config');
+const { EntitiesLoader } = projectRequire('./lib/game/server/entities-loader');
+const { StorageDriversResolver } = projectRequire('@reldens/cms/lib/storage-drivers-resolver');
 const { EnvironmentValuesRestorer } = require('./fixtures/environment-values-restorer');
-const { FileHandler } = require('@reldens/server-utils');
-const { sc } = require('@reldens/utils');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestInstallationProcess extends InstallationBaseTest
 {

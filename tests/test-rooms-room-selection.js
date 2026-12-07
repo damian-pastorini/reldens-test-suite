@@ -4,13 +4,14 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { RoomsPlugin } = require('../lib/rooms/server/plugin');
-const { SceneSelectorBuilder } = require('../lib/rooms/client/scene-selector-builder');
-const { SelectedSceneAppender } = require('../lib/rooms/client/selected-scene-appender');
-const { ActionsConst } = require('../lib/actions/constants');
-const { RoomsConst } = require('../lib/rooms/constants');
-const { sc } = require('@reldens/utils');
+const { RoomsPlugin } = projectRequire('./lib/rooms/server/plugin');
+const { SceneSelectorBuilder } = projectRequire('./lib/rooms/client/scene-selector-builder');
+const { SelectedSceneAppender } = projectRequire('./lib/rooms/client/selected-scene-appender');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const { RoomsConst } = projectRequire('./lib/rooms/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestRoomsRoomSelection extends BaseTest
 {

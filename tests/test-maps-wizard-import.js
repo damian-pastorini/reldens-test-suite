@@ -12,12 +12,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { MapsWizardBaseTest } = require('./fixtures/maps-wizard-base-test');
 const { Utils } = require('./utils');
-const { MapsImporter } = require('../lib/import/server/maps-importer');
-const { SelectedMapsImportRunner } = require('../lib/admin/server/selected-maps-import-runner');
-const { FileHandler } = require('@reldens/server-utils');
-const { sc } = require('@reldens/utils');
+const { MapsImporter } = projectRequire('./lib/import/server/maps-importer');
+const { SelectedMapsImportRunner } = projectRequire('./lib/admin/server/selected-maps-import-runner');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestMapsWizardImport extends MapsWizardBaseTest
 {

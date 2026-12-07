@@ -16,6 +16,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { RoomMessagesRecorder } = require('./room-messages-recorder');
 const { E2eSeedAndRestoreApi } = require('./e2e-seed-and-restore-api');
@@ -24,8 +25,8 @@ const { TradeSteps } = require('./trade-steps');
 const { MessageActionsSteps } = require('./message-actions-steps');
 const { TimeConstants } = require('./time-constants');
 const { Selectors } = require('../selectors');
-const { RewardsConst } = require('../../../lib/rewards/constants');
-const { sc } = require('@reldens/utils');
+const { RewardsConst } = projectRequire('./lib/rewards/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class RewardsSteps
 {

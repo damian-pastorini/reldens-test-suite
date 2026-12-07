@@ -8,12 +8,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { GuestInvalidChangePoint } = require('../lib/chat/server/event-listener/guest-invalid-change-point');
-const { MessageFactory } = require('../lib/chat/message-factory');
-const { ChatConst } = require('../lib/chat/constants');
+const { GuestInvalidChangePoint } = projectRequire('./lib/chat/server/event-listener/guest-invalid-change-point');
+const { MessageFactory } = projectRequire('./lib/chat/message-factory');
+const { ChatConst } = projectRequire('./lib/chat/constants');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { Logger } = require('@reldens/utils');
+const { Logger } = projectRequire('@reldens/utils');
 
 class TestGuestInvalidChangePoint extends BaseTest
 {

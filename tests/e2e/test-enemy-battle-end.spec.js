@@ -19,6 +19,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { CombatSkillCasting } = require('./helpers/combat-skill-casting');
 const { EnemyAggressionSteps } = require('./helpers/enemy-aggression-steps');
@@ -30,9 +31,9 @@ const { ForestEnemyKill } = require('./helpers/forest-enemy-kill');
 const { TestCombatDeath } = require('./helpers/test-combat-death');
 const { DeathReviveSteps } = require('./helpers/death-revive-steps');
 const { Selectors } = require('./selectors');
-const { ActionsConst } = require('../../lib/actions/constants');
-const { GameConst } = require('../../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

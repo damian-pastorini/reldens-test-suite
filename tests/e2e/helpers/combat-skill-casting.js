@@ -17,6 +17,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { Login } = require('./login');
 const { RoomObjectsApi } = require('./room-objects-api');
@@ -28,10 +29,10 @@ const { MessageActionsSteps } = require('./message-actions-steps');
 const { DeathObserverSteps } = require('./death-observer-steps');
 const { TimeConstants } = require('./time-constants');
 const { Selectors } = require('../selectors');
-const { GameConst } = require('../../../lib/game/constants');
-const { ActionsConst } = require('../../../lib/actions/constants');
-const { sc } = require('@reldens/utils');
-const { ObjectsConst } = require('../../../lib/objects/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const { sc } = projectRequire('@reldens/utils');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
 
 class CombatSkillCasting
 {

@@ -23,6 +23,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { CrossServerHouseAssignment } = require('./helpers/cross-server-house-assignment');
 const { E2eServerInstances } = require('./helpers/e2e-server-instances');
@@ -37,8 +38,8 @@ const { SecurityApi } = require('./helpers/security-api');
 const { Login } = require('./helpers/login');
 const { TimeConstants } = require('./helpers/time-constants');
 const { Selectors } = require('./selectors');
-const { TeamsConst } = require('../../lib/teams/constants');
-const GameTranslations = require('../../lib/game/client/snippets/en_US');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
+const GameTranslations = projectRequire('./lib/game/client/snippets/en_US');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

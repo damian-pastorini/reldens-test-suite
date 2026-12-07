@@ -12,13 +12,14 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { DeathReviveSteps } = require('./helpers/death-revive-steps');
 const { DeathExchangesSteps } = require('./helpers/death-exchanges-steps');
 const { TradeSteps } = require('./helpers/trade-steps');
 const { RoomMessagesRecorder } = require('./helpers/room-messages-recorder');
 const { Login } = require('./helpers/login');
-const { ActionsConst } = require('../../lib/actions/constants');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

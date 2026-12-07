@@ -9,10 +9,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { AdminBrowserScriptLoader } = require('./fixtures/admin-browser-script-loader');
-const { SkillDataFactory } = require('../lib/actions/factories/skill-data-factory');
-const { sc } = require('@reldens/utils');
+const { SkillDataFactory } = projectRequire('./lib/actions/factories/skill-data-factory');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestSkillDataFactory extends BaseTest
 {

@@ -19,6 +19,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { BaseE2eTest } = require('../base-e2e-test');
 const { Login } = require('./login');
@@ -29,9 +30,9 @@ const { RoomObjectsApi } = require('./room-objects-api');
 const { GameplayE2eStateApi } = require('./gameplay-e2e-state-api');
 const { WalkableTileLocator } = require('./walkable-tile-locator');
 const { TimeConstants } = require('./time-constants');
-const { ObjectsConst } = require('../../../lib/objects/constants');
-const { GameConst } = require('../../../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class MovementScenario
 {

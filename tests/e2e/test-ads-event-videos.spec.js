@@ -13,14 +13,15 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { Login } = require('./helpers/login');
 const { AdMessagesPlayer } = require('./helpers/ad-messages-player');
 const { E2eSeedAndRestoreApi } = require('./helpers/e2e-seed-and-restore-api');
 const { RoomMessagesRecorder } = require('./helpers/room-messages-recorder');
 const { TimeConstants } = require('./helpers/time-constants');
-const { AdsConst } = require('../../lib/ads/constants');
-const { sc } = require('@reldens/utils');
+const { AdsConst } = projectRequire('./lib/ads/constants');
+const { sc } = projectRequire('@reldens/utils');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

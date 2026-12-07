@@ -14,6 +14,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect, test } = require('@playwright/test');
 const { TimingObjectSession } = require('./timing-object-session');
 const { MovementScenario } = require('./movement-scenario');
@@ -25,8 +26,8 @@ const { MessageActionsSteps } = require('./message-actions-steps');
 const { DeathObserverSteps } = require('./death-observer-steps');
 const { Phaser } = require('./phaser');
 const { TimeConstants } = require('./time-constants');
-const { GameConst } = require('../../../lib/game/constants');
-const { ObjectsConst } = require('../../../lib/objects/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
 
 class TreasureChestSteps
 {

@@ -11,11 +11,12 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { LiveObjectsOverrides } = require('./live-objects-overrides');
 const { RoomObjectsState } = require('./room-objects-state');
-const { ObjectsConst } = require('../../../lib/objects/constants');
-const { GameConst } = require('../../../lib/game/constants');
-const { Logger, sc } = require('@reldens/utils');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { Logger, sc } = projectRequire('@reldens/utils');
 
 class KillScoreSubscriberOverrides
 {

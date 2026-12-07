@@ -9,11 +9,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { QuestsPlugin } = require('../lib/quests/server/plugin');
-const { QuestsClientPlugin } = require('../lib/quests/client/plugin');
-const { QuestsConst } = require('../lib/quests/constants');
-const { EventsManager } = require('@reldens/utils');
+const { QuestsPlugin } = projectRequire('./lib/quests/server/plugin');
+const { QuestsClientPlugin } = projectRequire('./lib/quests/client/plugin');
+const { QuestsConst } = projectRequire('./lib/quests/constants');
+const { EventsManager } = projectRequire('@reldens/utils');
 
 class TestQuestsTracking extends BaseTest
 {

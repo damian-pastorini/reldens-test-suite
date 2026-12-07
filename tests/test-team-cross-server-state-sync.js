@@ -13,16 +13,17 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { Team } = require('../lib/teams/server/team');
-const { TeamCrossServerStateSync } = require('../lib/teams/server/team-cross-server-state-sync');
-const { CreatePlayerTeamHandler } = require('../lib/teams/server/event-handlers/create-player-team-handler');
-const { TeamLeave } = require('../lib/teams/server/message-actions/team-leave');
-const { TeamsConst } = require('../lib/teams/constants');
+const { Team } = projectRequire('./lib/teams/server/team');
+const { TeamCrossServerStateSync } = projectRequire('./lib/teams/server/team-cross-server-state-sync');
+const { CreatePlayerTeamHandler } = projectRequire('./lib/teams/server/event-handlers/create-player-team-handler');
+const { TeamLeave } = projectRequire('./lib/teams/server/message-actions/team-leave');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
 const { FetchStubRouteDispatcher } = require('./fixtures/fetch-stub-route-dispatcher');
 const { ServerMessengerPropsBuilder } = require('./fixtures/server-messenger-props-builder');
 const { ScheduledTimeouts } = require('./fixtures/scheduled-timeouts');
-const { Logger, sc } = require('@reldens/utils');
+const { Logger, sc } = projectRequire('@reldens/utils');
 
 class TestTeamCrossServerStateSync extends BaseTest
 {

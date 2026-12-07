@@ -32,14 +32,15 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { LiveObjectsOverrides } = require('./live-objects-overrides');
 const { TeamArrivalTimerProbe } = require('./team-arrival-timer-probe');
 const { TeamSyncRequestsRecorder } = require('./team-sync-requests-recorder');
 const { TeamSyncMethodOverrides } = require('./team-sync-method-overrides');
-const { TeamMemberSession } = require('../../../lib/teams/server/team-member-session');
-const { TeamsConst } = require('../../../lib/teams/constants');
-const { GameConst } = require('../../../lib/game/constants');
-const { Logger, sc } = require('@reldens/utils');
+const { TeamMemberSession } = projectRequire('./lib/teams/server/team-member-session');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { Logger, sc } = projectRequire('@reldens/utils');
 
 class TeamsProbe
 {

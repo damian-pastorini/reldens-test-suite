@@ -16,12 +16,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { SignedServerToServerMessenger } = require('../lib/game/server/signed-server-to-server-messenger');
+const { SignedServerToServerMessenger } = projectRequire('./lib/game/server/signed-server-to-server-messenger');
 const { ServerMessengerPropsBuilder } = require('./fixtures/server-messenger-props-builder');
 const { GlobalFetchStub } = require('./fixtures/global-fetch-stub');
 const { JsonResponseRecorder } = require('./fixtures/json-response-recorder');
-const { sc } = require('@reldens/utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestSignedServerToServerMessenger extends BaseTest
 {

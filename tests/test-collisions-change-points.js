@@ -4,10 +4,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { CollisionsManager } = require('../lib/world/server/collisions-manager');
+const { CollisionsManager } = projectRequire('./lib/world/server/collisions-manager');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { Logger } = require('@reldens/utils');
+const { Logger } = projectRequire('@reldens/utils');
 
 class TestCollisionsChangePoints extends BaseTest
 {

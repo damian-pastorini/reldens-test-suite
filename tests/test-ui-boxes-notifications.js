@@ -11,15 +11,16 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { UiBoxesBuilder } = require('./fixtures/ui-boxes-builder');
-const { InstructionsUi } = require('../lib/game/client/instructions-ui');
-const { SettingsUi } = require('../lib/game/client/settings-ui');
-const { UiFactory } = require('../lib/game/client/ui-factory');
-const { UserInterface } = require('../lib/game/client/user-interface');
-const { MinimapUi } = require('../lib/game/client/minimap-ui');
-const { PlayerStatsUi } = require('../lib/users/client/player-stats-ui');
-const { GameConst } = require('../lib/game/constants');
+const { InstructionsUi } = projectRequire('./lib/game/client/instructions-ui');
+const { SettingsUi } = projectRequire('./lib/game/client/settings-ui');
+const { UiFactory } = projectRequire('./lib/game/client/ui-factory');
+const { UserInterface } = projectRequire('./lib/game/client/user-interface');
+const { MinimapUi } = projectRequire('./lib/game/client/minimap-ui');
+const { PlayerStatsUi } = projectRequire('./lib/users/client/player-stats-ui');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestUiBoxesNotifications extends BaseTest
 {

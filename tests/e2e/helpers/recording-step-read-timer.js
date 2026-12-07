@@ -7,8 +7,9 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { TimeConstants } = require('./time-constants');
-const { Logger } = require('@reldens/utils');
+const { Logger } = projectRequire('@reldens/utils');
 
 class RecordingStepReadTimer
 {

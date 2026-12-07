@@ -9,11 +9,12 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { AdminPanelSession } = require('./helpers/admin-panel-session');
 const { TimeConstants } = require('./helpers/time-constants');
 const { Selectors } = require('./selectors');
-const { EntitiesConfigOverrides } = require('../../lib/admin/server/entities-config-override');
+const { EntitiesConfigOverrides } = projectRequire('./lib/admin/server/entities-config-override');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

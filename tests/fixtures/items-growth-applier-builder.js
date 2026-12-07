@@ -12,12 +12,13 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { GameplayPlayerBuilder } = require('./gameplay-player-builder');
-const { ItemsGrowthApplier } = require('../../lib/inventory/server/items-growth-applier');
-const { ItemsServer, ItemEquipment, ItemsConst } = require('@reldens/items-system');
-const { SkillsEvents } = require('@reldens/skills');
-const { Modifier, ModifierConst } = require('@reldens/modifiers');
-const { EventsManager, sc } = require('@reldens/utils');
+const { ItemsGrowthApplier } = projectRequire('./lib/inventory/server/items-growth-applier');
+const { ItemsServer, ItemEquipment, ItemsConst } = projectRequire('@reldens/items-system');
+const { SkillsEvents } = projectRequire('@reldens/skills');
+const { Modifier, ModifierConst } = projectRequire('@reldens/modifiers');
+const { EventsManager, sc } = projectRequire('@reldens/utils');
 
 class ItemsGrowthApplierBuilder
 {

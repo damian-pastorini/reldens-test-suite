@@ -4,14 +4,15 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { GameplayPlayerBuilder } = require('./fixtures/gameplay-player-builder');
-const { RoomAutoRecovery } = require('../lib/actions/server/room-auto-recovery');
-const { ActionsConst } = require('../lib/actions/constants');
-const { ObjectsConst } = require('../lib/objects/constants');
-const { GameConst } = require('../lib/game/constants');
+const { RoomAutoRecovery } = projectRequire('./lib/actions/server/room-auto-recovery');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { Logger } = require('@reldens/utils');
+const { Logger } = projectRequire('@reldens/utils');
 
 class TestRoomAutoRecovery extends BaseTest
 {

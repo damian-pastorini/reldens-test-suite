@@ -4,10 +4,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { FirebaseIdTokenVerifier } = require('../lib/firebase/server/firebase-id-token-verifier');
-const { FirebaseConst } = require('../lib/firebase/constants');
-const { sc } = require('@reldens/utils');
+const { FirebaseIdTokenVerifier } = projectRequire('./lib/firebase/server/firebase-id-token-verifier');
+const { FirebaseConst } = projectRequire('./lib/firebase/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestFirebaseIdTokenVerifier extends BaseTest
 {

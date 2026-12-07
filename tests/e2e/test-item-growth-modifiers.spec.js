@@ -11,9 +11,10 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { ItemGrowthSteps } = require('./helpers/item-growth-steps');
-const { ModifierConst } = require('@reldens/modifiers');
+const { ModifierConst } = projectRequire('@reldens/modifiers');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

@@ -4,9 +4,10 @@
  *
  */
 
+const { projectRequire, suiteRoot } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { E2eInstance } = require('./e2e/helpers/e2e-instance');
-const { FileHandler } = require('@reldens/server-utils');
+const { FileHandler } = projectRequire('@reldens/server-utils');
 
 class TestE2eInstance extends BaseTest
 {
@@ -39,7 +40,7 @@ class TestE2eInstance extends BaseTest
                 );
                 this.assert.strictEqual(
                     E2eInstance.generatedFilePath('game-data.json'),
-                    FileHandler.joinPaths(process.cwd(), 'tests', 'e2e', 'game-data.json')
+                    FileHandler.joinPaths(suiteRoot, 'tests', 'e2e', 'game-data.json')
                 );
                 this.assert.strictEqual(E2eInstance.applyInstance(config), config);
                 this.assert.deepStrictEqual(config, {dbName: 'reldens_tests', port: 5018});
@@ -102,7 +103,7 @@ class TestE2eInstance extends BaseTest
     async testTheConfigIsLoadedWithTheInstanceApplied()
     {
         await this.test('the config file is loaded with the instance applied and a missing file gives null', async () => {
-            let configTemplatePath = FileHandler.joinPaths(process.cwd(), 'tests', 'config.json.dist');
+            let configTemplatePath = FileHandler.joinPaths(suiteRoot, 'tests', 'config.json.dist');
             let configTemplate = FileHandler.fetchFileJson(configTemplatePath);
             await this.withInstance('server-3', configTemplatePath, async () => {
                 let instanceConfig = E2eInstance.loadConfig();

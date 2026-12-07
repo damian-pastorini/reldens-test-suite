@@ -11,10 +11,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { GameplayPlayerBuilder } = require('./fixtures/gameplay-player-builder');
 const { ServerMessengerPropsBuilder } = require('./fixtures/server-messenger-props-builder');
-const { RoomLogin } = require('../lib/rooms/server/login');
+const { RoomLogin } = projectRequire('./lib/rooms/server/login');
 
 class TestRoomLoginServerValidation extends BaseTest
 {

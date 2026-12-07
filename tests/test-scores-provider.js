@@ -4,8 +4,9 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { ScoresProvider } = require('../lib/scores/server/scores-provider');
+const { ScoresProvider } = projectRequire('./lib/scores/server/scores-provider');
 const { SortedRowsRepository } = require('./fixtures/sorted-rows-repository');
 
 class TestScoresProvider extends BaseTest

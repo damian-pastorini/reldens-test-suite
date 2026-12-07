@@ -10,8 +10,9 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { GameplayPlayerBuilder } = require('./gameplay-player-builder');
-const { ServerManagersInitializer } = require('../../lib/game/server/server-managers-initializer');
+const { ServerManagersInitializer } = projectRequire('./lib/game/server/server-managers-initializer');
 
 class ServerMessengerPropsBuilder
 {

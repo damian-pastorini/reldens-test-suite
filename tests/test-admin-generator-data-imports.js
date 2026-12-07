@@ -9,11 +9,12 @@
  *
  */
 
+const { projectRequire, suiteRoot } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { ObjectsImporterSubscriber } = require('../lib/admin/server/subscribers/objects-importer-subscriber');
-const { SkillsImporterSubscriber } = require('../lib/admin/server/subscribers/skills-importer-subscriber');
-const { FileHandler } = require('@reldens/server-utils');
-const { sc } = require('@reldens/utils');
+const { ObjectsImporterSubscriber } = projectRequire('./lib/admin/server/subscribers/objects-importer-subscriber');
+const { SkillsImporterSubscriber } = projectRequire('./lib/admin/server/subscribers/skills-importer-subscriber');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestAdminGeneratorDataImports extends BaseTest
 {
@@ -21,7 +22,7 @@ class TestAdminGeneratorDataImports extends BaseTest
     constructor(config)
     {
         super(config);
-        this.fixturesPath = FileHandler.joinPaths(process.cwd(), 'tests', 'fixtures');
+        this.fixturesPath = FileHandler.joinPaths(suiteRoot, 'tests', 'fixtures');
         this.rootPath = '/reldens-admin';
         this.generatorDataRequest = {body: {generatorData: '{"key":"generated"}'}};
         this.importers = [

@@ -4,11 +4,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { UsersLocaleUpdater } = require('../lib/snippets/server/users-locale-updater');
-const { SnippetsPlugin } = require('../lib/snippets/server/plugin');
-const { SnippetsConst } = require('../lib/snippets/constants');
-const { EventsManager, sc } = require('@reldens/utils');
+const { UsersLocaleUpdater } = projectRequire('./lib/snippets/server/users-locale-updater');
+const { SnippetsPlugin } = projectRequire('./lib/snippets/server/plugin');
+const { SnippetsConst } = projectRequire('./lib/snippets/constants');
+const { EventsManager, sc } = projectRequire('@reldens/utils');
 const timersPromises = require('timers/promises');
 
 class TestUsersLocaleUpdater extends BaseTest

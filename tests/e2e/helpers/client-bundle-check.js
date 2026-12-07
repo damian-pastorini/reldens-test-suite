@@ -16,7 +16,8 @@
  *
  */
 
-const { FileHandler } = require('@reldens/server-utils');
+const { projectRequire } = require('../../project-require');
+const { FileHandler } = projectRequire('@reldens/server-utils');
 
 class ClientBundleCheck
 {

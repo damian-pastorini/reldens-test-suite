@@ -4,10 +4,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { RoomImportData } = require('../lib/import/server/room-import-data');
-const { RoomCustomData } = require('../lib/rooms/server/room-custom-data');
-const { sc } = require('@reldens/utils');
+const { RoomImportData } = projectRequire('./lib/import/server/room-import-data');
+const { RoomCustomData } = projectRequire('./lib/rooms/server/room-custom-data');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestRoomImportData extends BaseTest
 {

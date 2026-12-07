@@ -13,6 +13,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { LocaleSteps } = require('./helpers/locale-steps');
 const { Login } = require('./helpers/login');
@@ -22,8 +23,8 @@ const { GameplayE2eStateApi } = require('./helpers/gameplay-e2e-state-api');
 const { E2eSeedAndRestoreApi } = require('./helpers/e2e-seed-and-restore-api');
 const { TimeConstants } = require('./helpers/time-constants');
 const { Selectors } = require('./selectors');
-const { SnippetsConst } = require('../../lib/snippets/constants');
-const SnippetsTranslations = require('../../lib/snippets/client/snippets/en_US');
+const { SnippetsConst } = projectRequire('./lib/snippets/constants');
+const SnippetsTranslations = projectRequire('./lib/snippets/client/snippets/en_US');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

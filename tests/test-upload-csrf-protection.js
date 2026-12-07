@@ -4,8 +4,9 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { ObjectsImporterSubscriber } = require('../lib/admin/server/subscribers/objects-importer-subscriber');
+const { ObjectsImporterSubscriber } = projectRequire('./lib/admin/server/subscribers/objects-importer-subscriber');
 
 class TestUploadCsrfProtection extends BaseTest
 {

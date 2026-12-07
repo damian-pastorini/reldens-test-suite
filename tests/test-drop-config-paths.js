@@ -4,9 +4,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { DropObject } = require('../lib/objects/server/object/type/drop-object');
-const { RoomScene } = require('../lib/rooms/server/scene');
+const { DropObject } = projectRequire('./lib/objects/server/object/type/drop-object');
+const { RoomScene } = projectRequire('./lib/rooms/server/scene');
 
 class TestDropConfigPaths extends BaseTest
 {

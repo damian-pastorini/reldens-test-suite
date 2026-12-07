@@ -12,6 +12,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { KillScoreRulesSteps } = require('./helpers/kill-score-rules-steps');
 const { KillScoreSteps } = require('./helpers/kill-score-steps');
@@ -28,8 +29,8 @@ const { TimingObjectSession } = require('./helpers/timing-object-session');
 const { Login } = require('./helpers/login');
 const { TimeConstants } = require('./helpers/time-constants');
 const { Selectors } = require('./selectors');
-const { GameConst } = require('../../lib/game/constants');
-const { ScoresConst } = require('../../lib/scores/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { ScoresConst } = projectRequire('./lib/scores/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

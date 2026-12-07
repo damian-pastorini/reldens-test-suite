@@ -13,6 +13,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { ItemGrowthSteps } = require('./helpers/item-growth-steps');
 const { ItemGrowthChecks } = require('./helpers/item-growth-checks');
@@ -24,9 +25,9 @@ const { E2eSeedAndRestoreApi } = require('./helpers/e2e-seed-and-restore-api');
 const { SecurityApi } = require('./helpers/security-api');
 const { Login } = require('./helpers/login');
 const { TimeConstants } = require('./helpers/time-constants');
-const { RewardsConst } = require('../../lib/rewards/constants');
-const { ItemGrowthCalculator, ItemsConst } = require('@reldens/items-system');
-const { sc } = require('@reldens/utils');
+const { RewardsConst } = projectRequire('./lib/rewards/constants');
+const { ItemGrowthCalculator, ItemsConst } = projectRequire('@reldens/items-system');
+const { sc } = projectRequire('@reldens/utils');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

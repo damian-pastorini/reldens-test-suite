@@ -17,14 +17,15 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { DeathRelocationBuilder } = require('./fixtures/death-relocation-builder');
 const { PlayerTradeBuilder } = require('./fixtures/player-trade-builder');
-const { DeathReviveRequests } = require('../lib/actions/server/death-revive-requests');
-const { ActionsConst } = require('../lib/actions/constants');
-const { InventoryConst } = require('../lib/inventory/constants');
-const { GameConst } = require('../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { DeathReviveRequests } = projectRequire('./lib/actions/server/death-revive-requests');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestDeathLockedInventoryRevive extends BaseTest
 {

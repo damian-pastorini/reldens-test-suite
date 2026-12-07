@@ -21,12 +21,13 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { RoomObjectsState } = require('./room-objects-state');
 const { RoomPlayerPlacement } = require('./room-player-placement');
 const { RoomMovementState } = require('./room-movement-state');
 const { RoomAggressionPlacement } = require('./room-aggression-placement');
 const { RoomTileKindsClassifier } = require('./room-tile-kinds-classifier');
-const { Logger, sc } = require('@reldens/utils');
+const { Logger, sc } = projectRequire('@reldens/utils');
 
 class RoomLinePlacement
 {

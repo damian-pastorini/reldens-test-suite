@@ -12,13 +12,14 @@
  *
  */
 
-const { IncreaseScoreOnKill } = require('../../lib/scores/server/subscriber/increase-score-on-kill');
-const { IncreaseScoreOnKillMapper } = require('../../lib/scores/server/mapper/increase-score-on-kill-mapper');
+const { projectRequire } = require('../project-require');
+const { IncreaseScoreOnKill } = projectRequire('./lib/scores/server/subscriber/increase-score-on-kill');
+const { IncreaseScoreOnKillMapper } = projectRequire('./lib/scores/server/mapper/increase-score-on-kill-mapper');
 const { GameplayPlayerBuilder } = require('./gameplay-player-builder');
-const { ScoresConst } = require('../../lib/scores/constants');
-const { ObjectsConst } = require('../../lib/objects/constants');
-const { GameConst } = require('../../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { ScoresConst } = projectRequire('./lib/scores/constants');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class IncreaseScoreOnKillBuilder
 {

@@ -4,10 +4,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { EnvironmentVariablesReader } = require('../lib/game/server/environment-variables-reader');
-const { AppServerFactory } = require('@reldens/server-utils');
-const { sc } = require('@reldens/utils');
+const { EnvironmentVariablesReader } = projectRequire('./lib/game/server/environment-variables-reader');
+const { AppServerFactory } = projectRequire('@reldens/server-utils');
+const { sc } = projectRequire('@reldens/utils');
 const { once } = require('events');
 
 class TestGlobalRateLimit extends BaseTest

@@ -4,13 +4,14 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { IncreaseScoreOnKillMapper } = require('../lib/scores/server/mapper/increase-score-on-kill-mapper');
+const { IncreaseScoreOnKillMapper } = projectRequire('./lib/scores/server/mapper/increase-score-on-kill-mapper');
 const { IncreaseScoreOnKillBuilder } = require('./fixtures/increase-score-on-kill-builder');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { IncreaseScoreOnKill } = require('../lib/scores/server/subscriber/increase-score-on-kill');
-const { ScoresConst } = require('../lib/scores/constants');
-const { Logger } = require('@reldens/utils');
+const { IncreaseScoreOnKill } = projectRequire('./lib/scores/server/subscriber/increase-score-on-kill');
+const { ScoresConst } = projectRequire('./lib/scores/constants');
+const { Logger } = projectRequire('@reldens/utils');
 
 class TestIncreaseScoreOnKill extends BaseTest
 {

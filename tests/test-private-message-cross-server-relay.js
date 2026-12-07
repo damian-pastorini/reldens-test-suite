@@ -13,18 +13,19 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { RoomChat } = require('../lib/chat/server/room-chat');
-const { ChatConst } = require('../lib/chat/constants');
-const { UsersConst } = require('../lib/users/constants');
-const { MessageFactory } = require('../lib/chat/message-factory');
-const { PrivateMessageCrossServerRelay } = require('../lib/chat/server/private-message-cross-server-relay');
-const { ChatPlugin } = require('../lib/chat/server/plugin');
+const { RoomChat } = projectRequire('./lib/chat/server/room-chat');
+const { ChatConst } = projectRequire('./lib/chat/constants');
+const { UsersConst } = projectRequire('./lib/users/constants');
+const { MessageFactory } = projectRequire('./lib/chat/message-factory');
+const { PrivateMessageCrossServerRelay } = projectRequire('./lib/chat/server/private-message-cross-server-relay');
+const { ChatPlugin } = projectRequire('./lib/chat/server/plugin');
 const { FetchStubRouteDispatcher } = require('./fixtures/fetch-stub-route-dispatcher');
 const { GlobalFetchStub } = require('./fixtures/global-fetch-stub');
 const { ServerMessengerPropsBuilder } = require('./fixtures/server-messenger-props-builder');
 const { GameplayPlayerBuilder } = require('./fixtures/gameplay-player-builder');
-const { sc } = require('@reldens/utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestPrivateMessageCrossServerRelay extends BaseTest
 {

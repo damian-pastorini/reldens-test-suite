@@ -9,8 +9,9 @@
  *
  */
 
-const { sc } = require('@reldens/utils');
-const { RoomsConst } = require('../../../lib/rooms/constants');
+const { projectRequire } = require('../../project-require');
+const { sc } = projectRequire('@reldens/utils');
+const { RoomsConst } = projectRequire('./lib/rooms/constants');
 const { RoomObjectsState } = require('./room-objects-state');
 
 class GameSessionState

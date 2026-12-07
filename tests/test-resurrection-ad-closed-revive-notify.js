@@ -11,10 +11,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { DeathRelocationBuilder } = require('./fixtures/death-relocation-builder');
-const { ActionsConst } = require('../lib/actions/constants');
-const { AdsConst } = require('../lib/ads/constants');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const { AdsConst } = projectRequire('./lib/ads/constants');
 
 class TestResurrectionAdClosedReviveNotify extends BaseTest
 {

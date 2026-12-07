@@ -11,8 +11,9 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { PhysicalBody } = require('../lib/world/server/physical-body');
+const { PhysicalBody } = projectRequire('./lib/world/server/physical-body');
 
 class TestPhysicalBodyBulletBounds extends BaseTest
 {

@@ -14,15 +14,16 @@
  *
  */
 
-const { Grid } = require('pathfinding');
-const { Body } = require('p2');
+const { projectRequire } = require('./project-require');
+const { Grid } = projectRequire('pathfinding');
+const { Body } = projectRequire('p2');
 const { BaseTest } = require('./base-test');
-const { WorldWalkableNodesAroundProvider } = require('../lib/world/server/world-walkable-nodes-around-provider');
-const { RoomScene } = require('../lib/rooms/server/scene');
-const { CollisionsManager } = require('../lib/world/server/collisions-manager');
-const { Battle } = require('../lib/actions/server/battle');
-const { WorldConst } = require('../lib/world/constants');
-const { GameConst } = require('../lib/game/constants');
+const { WorldWalkableNodesAroundProvider } = projectRequire('./lib/world/server/world-walkable-nodes-around-provider');
+const { RoomScene } = projectRequire('./lib/rooms/server/scene');
+const { CollisionsManager } = projectRequire('./lib/world/server/collisions-manager');
+const { Battle } = projectRequire('./lib/actions/server/battle');
+const { WorldConst } = projectRequire('./lib/world/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestWorldArrivalFreePosition extends BaseTest
 {

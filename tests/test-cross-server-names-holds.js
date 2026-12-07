@@ -8,10 +8,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { CrossServerNamesCheck } = require('../lib/game/server/cross-server-names-check');
+const { CrossServerNamesCheck } = projectRequire('./lib/game/server/cross-server-names-check');
 const { ServerMessengerPropsBuilder } = require('./fixtures/server-messenger-props-builder');
-const { GameConst } = require('../lib/game/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestCrossServerNamesHolds extends BaseTest
 {

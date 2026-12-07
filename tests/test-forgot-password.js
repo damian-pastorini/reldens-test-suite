@@ -8,11 +8,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { ForgotPassword } = require('../lib/game/server/forgot-password');
-const { LoginAttempts } = require('../lib/game/server/memory/login-attempts');
-const { UsersManager } = require('../lib/users/server/manager');
-const { sc } = require('@reldens/utils');
+const { ForgotPassword } = projectRequire('./lib/game/server/forgot-password');
+const { LoginAttempts } = projectRequire('./lib/game/server/memory/login-attempts');
+const { UsersManager } = projectRequire('./lib/users/server/manager');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestForgotPassword extends BaseTest
 {

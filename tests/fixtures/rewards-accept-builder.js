@@ -11,10 +11,11 @@
  *
  */
 
-const { RewardsEventsMessageActions } = require('../../lib/rewards/server/rewards-events-message-actions');
-const { RewardsConst } = require('../../lib/rewards/constants');
-const { GameConst } = require('../../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { projectRequire } = require('../project-require');
+const { RewardsEventsMessageActions } = projectRequire('./lib/rewards/server/rewards-events-message-actions');
+const { RewardsConst } = projectRequire('./lib/rewards/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 const timersPromises = require('timers/promises');
 
 class RewardsAcceptBuilder

@@ -16,6 +16,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { DeathReviveSteps } = require('./helpers/death-revive-steps');
 const { DeathDropSteps } = require('./helpers/death-drop-steps');
@@ -26,7 +27,7 @@ const { RoomMessagesRecorder } = require('./helpers/room-messages-recorder');
 const { RoomObjectsApi } = require('./helpers/room-objects-api');
 const { TimeConstants } = require('./helpers/time-constants');
 const { Login } = require('./helpers/login');
-const { ObjectsConst } = require('../../lib/objects/constants');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

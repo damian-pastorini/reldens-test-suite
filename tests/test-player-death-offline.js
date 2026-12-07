@@ -14,12 +14,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { DeathRelocationBuilder } = require('./fixtures/death-relocation-builder');
 const { GameplayPlayerBuilder } = require('./fixtures/gameplay-player-builder');
-const { ActionsConst } = require('../lib/actions/constants');
-const { GameConst } = require('../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 const { setTimeout: waitMs } = require('timers/promises');
 
 class TestPlayerDeathOffline extends BaseTest

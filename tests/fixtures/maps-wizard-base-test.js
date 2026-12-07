@@ -9,10 +9,11 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseTest } = require('../base-test');
-const { SampleFileCopier } = require('../../lib/admin/server/sample-file-copier');
-const { MapsWizardSubscriber } = require('../../lib/admin/server/subscribers/maps-wizard-subscriber');
-const { FileHandler } = require('@reldens/server-utils');
+const { SampleFileCopier } = projectRequire('./lib/admin/server/sample-file-copier');
+const { MapsWizardSubscriber } = projectRequire('./lib/admin/server/subscribers/maps-wizard-subscriber');
+const { FileHandler } = projectRequire('@reldens/server-utils');
 
 class MapsWizardBaseTest extends BaseTest
 {

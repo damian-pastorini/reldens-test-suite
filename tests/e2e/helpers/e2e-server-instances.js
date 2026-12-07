@@ -20,11 +20,12 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { fork } = require('node:child_process');
 const { once } = require('node:events');
 const { expect } = require('@playwright/test');
-const { FileHandler } = require('@reldens/server-utils');
-const { sc } = require('@reldens/utils');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { sc } = projectRequire('@reldens/utils');
 const { StartupGuard } = require('./startup-guard');
 
 class E2eServerInstances

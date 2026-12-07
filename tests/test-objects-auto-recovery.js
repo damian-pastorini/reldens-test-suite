@@ -4,12 +4,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { ObjectsAutoRecovery } = require('../lib/actions/server/objects-auto-recovery');
-const { ObjectsConst } = require('../lib/objects/constants');
-const { UsersConst } = require('../lib/users/constants');
-const { ActionsConst } = require('../lib/actions/constants');
-const { GameConst } = require('../lib/game/constants');
+const { ObjectsAutoRecovery } = projectRequire('./lib/actions/server/objects-auto-recovery');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
+const { UsersConst } = projectRequire('./lib/users/constants');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestObjectsAutoRecovery extends BaseTest
 {

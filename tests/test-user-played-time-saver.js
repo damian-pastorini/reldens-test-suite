@@ -12,10 +12,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { UsersManager } = require('../lib/users/server/manager');
-const { Logger } = require('@reldens/utils');
+const { UsersManager } = projectRequire('./lib/users/server/manager');
+const { Logger } = projectRequire('@reldens/utils');
 
 class TestUserPlayedTimeSaver extends BaseTest
 {

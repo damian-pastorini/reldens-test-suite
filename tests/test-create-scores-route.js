@@ -4,13 +4,14 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { CreateScoresRoute } = require('../lib/scores/server/subscriber/create-scores-route');
-const { ScoresPlugin } = require('../lib/scores/server/plugin');
+const { CreateScoresRoute } = projectRequire('./lib/scores/server/subscriber/create-scores-route');
+const { ScoresPlugin } = projectRequire('./lib/scores/server/plugin');
 const { SortedRowsRepository } = require('./fixtures/sorted-rows-repository');
-const { ScoresConst } = require('../lib/scores/constants');
-const { FileHandler } = require('@reldens/server-utils');
-const { sc } = require('@reldens/utils');
+const { ScoresConst } = projectRequire('./lib/scores/constants');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestCreateScoresRoute extends BaseTest
 {

@@ -11,10 +11,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { RandomMovementBaseTest } = require('./fixtures/random-movement-base-test');
-const { RoomScene } = require('../lib/rooms/server/scene');
-const { WorldPointsValidator } = require('../lib/world/world-points-validator');
-const { GameConst } = require('../lib/game/constants');
+const { RoomScene } = projectRequire('./lib/rooms/server/scene');
+const { WorldPointsValidator } = projectRequire('./lib/world/world-points-validator');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestPlayerPointerPaths extends RandomMovementBaseTest
 {

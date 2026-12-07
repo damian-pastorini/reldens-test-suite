@@ -4,16 +4,17 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ClanFixturesBuilder } = require('./fixtures/clan-fixtures-builder');
-const { ClanFactory } = require('../lib/teams/server/clan-factory');
-const { ClanLeave } = require('../lib/teams/server/message-actions/clan-leave');
-const { ClanJoin } = require('../lib/teams/server/message-actions/clan-join');
-const { ChatMessageActions } = require('../lib/teams/server/message-actions/chat-message-actions');
-const { TeamsConst } = require('../lib/teams/constants');
-const { Modifier } = require('@reldens/modifiers');
+const { ClanFactory } = projectRequire('./lib/teams/server/clan-factory');
+const { ClanLeave } = projectRequire('./lib/teams/server/message-actions/clan-leave');
+const { ClanJoin } = projectRequire('./lib/teams/server/message-actions/clan-join');
+const { ChatMessageActions } = projectRequire('./lib/teams/server/message-actions/chat-message-actions');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
+const { Modifier } = projectRequire('@reldens/modifiers');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { EventsManager, Logger } = require('@reldens/utils');
+const { EventsManager, Logger } = projectRequire('@reldens/utils');
 
 class TestClanLevelModifiers extends BaseTest
 {

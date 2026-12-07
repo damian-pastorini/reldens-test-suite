@@ -4,8 +4,9 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { PlayersSkinSwitcher } = require('../lib/users/client/players-skin-switcher');
+const { PlayersSkinSwitcher } = projectRequire('./lib/users/client/players-skin-switcher');
 
 class TestPlayersSkinSwitcher extends BaseTest
 {

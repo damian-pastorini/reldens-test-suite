@@ -14,6 +14,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { LongRunShowcase } = require('./long-run-showcase');
 const { MovementScenario } = require('./movement-scenario');
@@ -23,7 +24,7 @@ const { WalkableTileLocator } = require('./walkable-tile-locator');
 const { Phaser } = require('./phaser');
 const { TimeConstants } = require('./time-constants');
 const { Selectors } = require('../selectors');
-const { sc } = require('@reldens/utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class ShowcaseSteps
 {

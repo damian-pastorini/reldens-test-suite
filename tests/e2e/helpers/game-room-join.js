@@ -11,13 +11,14 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
-const { Client } = require('@colyseus/sdk');
+const { Client } = projectRequire('@colyseus/sdk');
 const { SecurityApi } = require('./security-api');
 const { ServerEventsApi } = require('./server-events-api');
 const { TimeConstants } = require('./time-constants');
 const { DirectFormSubmit } = require('./direct-form-submit');
-const { GameConst } = require('../../../lib/game/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class GameRoomJoin
 {

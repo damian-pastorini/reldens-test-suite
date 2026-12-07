@@ -14,9 +14,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { GiveRewardAction } = require('../lib/rewards/server/actions/give-reward-action');
-const { Logger, sc } = require('@reldens/utils');
+const { GiveRewardAction } = projectRequire('./lib/rewards/server/actions/give-reward-action');
+const { Logger, sc } = projectRequire('@reldens/utils');
 
 class TestGiveRewardAction extends BaseTest
 {

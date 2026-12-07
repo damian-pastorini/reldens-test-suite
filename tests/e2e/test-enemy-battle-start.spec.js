@@ -14,6 +14,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { CombatSkillCasting } = require('./helpers/combat-skill-casting');
 const { GameplayE2eStateApi } = require('./helpers/gameplay-e2e-state-api');
@@ -22,7 +23,7 @@ const { EnemyAggressionSteps } = require('./helpers/enemy-aggression-steps');
 const { Navigation } = require('./helpers/navigation');
 const { Phaser } = require('./helpers/phaser');
 const { RoomMovementApi } = require('./helpers/room-movement-api');
-const { sc } = require('@reldens/utils');
+const { sc } = projectRequire('@reldens/utils');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

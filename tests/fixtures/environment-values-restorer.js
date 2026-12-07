@@ -7,7 +7,8 @@
  *
  */
 
-const { sc } = require('@reldens/utils');
+const { projectRequire } = require('../project-require');
+const { sc } = projectRequire('@reldens/utils');
 
 class EnvironmentValuesRestorer
 {

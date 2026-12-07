@@ -14,10 +14,11 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { RoomObjectsState } = require('./room-objects-state');
 const { RoomPlayerPlacement } = require('./room-player-placement');
 const { CombatE2eState } = require('./combat-e2e-state');
-const { Logger, sc } = require('@reldens/utils');
+const { Logger, sc } = projectRequire('@reldens/utils');
 
 class RoomAggressionPlacement
 {

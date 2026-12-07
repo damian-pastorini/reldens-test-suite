@@ -11,12 +11,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { AdsPlugin } = require('../lib/ads/client/plugin');
-const { GameMonetize } = require('../lib/ads/client/providers/game-monetize');
-const { AdsConst } = require('../lib/ads/constants');
-const { GameConst } = require('../lib/game/constants');
-const { EventsManager, sc } = require('@reldens/utils');
+const { AdsPlugin } = projectRequire('./lib/ads/client/plugin');
+const { GameMonetize } = projectRequire('./lib/ads/client/providers/game-monetize');
+const { AdsConst } = projectRequire('./lib/ads/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { EventsManager, sc } = projectRequire('@reldens/utils');
 
 class TestAdsSdkPreload extends BaseTest
 {

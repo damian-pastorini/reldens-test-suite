@@ -17,6 +17,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { DeathReviveSteps } = require('./death-revive-steps');
 const { DeathObserverSteps } = require('./death-observer-steps');
 const { MessageActionsSteps } = require('./message-actions-steps');
@@ -29,9 +30,9 @@ const { SecurityApi } = require('./security-api');
 const { Navigation } = require('./navigation');
 const { Phaser } = require('./phaser');
 const { Login } = require('./login');
-const { ObjectsConst } = require('../../../lib/objects/constants');
-const { ActionsConst } = require('../../../lib/actions/constants');
-const { GameConst } = require('../../../lib/game/constants');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class DeathDropSteps
 {

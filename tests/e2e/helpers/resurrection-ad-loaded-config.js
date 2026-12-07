@@ -10,7 +10,8 @@
  *
  */
 
-const { AdsConst } = require('../../../lib/ads/constants');
+const { projectRequire } = require('../../project-require');
+const { AdsConst } = projectRequire('./lib/ads/constants');
 
 class ResurrectionAdLoadedConfig
 {

@@ -15,10 +15,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { BannersHandler } = require('../lib/ads/client/providers/crazy-games/banners-handler');
+const { BannersHandler } = projectRequire('./lib/ads/client/providers/crazy-games/banners-handler');
 const { LoginFormStubsBuilder } = require('./fixtures/login-form-stubs-builder');
-const { sc } = require('@reldens/utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestCrazyGamesBannersHandler extends BaseTest
 {

@@ -14,11 +14,12 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { TradeSteps } = require('./helpers/trade-steps');
 const { TimeConstants } = require('./helpers/time-constants');
-const { InventoryConst } = require('../../lib/inventory/constants');
-const { ObjectsConst } = require('../../lib/objects/constants');
+const { InventoryConst } = projectRequire('./lib/inventory/constants');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

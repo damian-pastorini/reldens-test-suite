@@ -9,9 +9,10 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { RoomObjectsState } = require('./room-objects-state');
 const { LiveObjectsOverrides } = require('./live-objects-overrides');
-const { Logger, sc } = require('@reldens/utils');
+const { Logger, sc } = projectRequire('@reldens/utils');
 
 class LiveObjectProperties
 {

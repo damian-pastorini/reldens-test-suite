@@ -12,6 +12,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { RewardsSteps } = require('./helpers/rewards-steps');
 const { TradeSteps } = require('./helpers/trade-steps');
@@ -23,8 +24,8 @@ const { ServerEventsApi } = require('./helpers/server-events-api');
 const { Login } = require('./helpers/login');
 const { TimeConstants } = require('./helpers/time-constants');
 const { Selectors } = require('./selectors');
-const { RewardsConst } = require('../../lib/rewards/constants');
-const { sc } = require('@reldens/utils');
+const { RewardsConst } = projectRequire('./lib/rewards/constants');
+const { sc } = projectRequire('@reldens/utils');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

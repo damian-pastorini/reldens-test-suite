@@ -23,13 +23,14 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { EventEmitter, once } = require('events');
-const { ipKeyGenerator } = require('express-rate-limit');
-const { ServerUrlMatcher } = require('../../../lib/game/server-url-matcher');
-const { GameConst } = require('../../../lib/game/constants');
+const { ipKeyGenerator } = projectRequire('express-rate-limit');
+const { ServerUrlMatcher } = projectRequire('./lib/game/server-url-matcher');
+const { GameConst } = projectRequire('./lib/game/constants');
 const { LiveObjectsOverrides } = require('./live-objects-overrides');
 const { LoginCountUpdateHold } = require('./login-count-update-hold');
-const { ErrorManager, Logger, sc } = require('@reldens/utils');
+const { ErrorManager, Logger, sc } = projectRequire('@reldens/utils');
 
 class ServersSignedRequestsState
 {

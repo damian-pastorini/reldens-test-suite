@@ -4,10 +4,11 @@
  *
  */
 
-const { Body } = require('p2');
+const { projectRequire } = require('./project-require');
+const { Body } = projectRequire('p2');
 const { RandomMovementBaseTest } = require('./fixtures/random-movement-base-test');
-const { ObjectRandomMovement } = require('../lib/objects/server/object/object-random-movement');
-const { ObjectsManager } = require('../lib/objects/server/manager');
+const { ObjectRandomMovement } = projectRequire('./lib/objects/server/object/object-random-movement');
+const { ObjectsManager } = projectRequire('./lib/objects/server/manager');
 
 class TestObjectsManagerRandomMovement extends RandomMovementBaseTest
 {

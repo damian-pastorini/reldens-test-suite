@@ -14,10 +14,11 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { CollisionsBaseTest } = require('./fixtures/collisions-base-test');
-const { WorldConfig } = require('../lib/rooms/server/world-config');
-const { ConfigProcessor } = require('../lib/config/processor');
-const { WorldConst } = require('../lib/world/constants');
+const { WorldConfig } = projectRequire('./lib/rooms/server/world-config');
+const { ConfigProcessor } = projectRequire('./lib/config/processor');
+const { WorldConst } = projectRequire('./lib/world/constants');
 
 class TestCollisionsObjectsAndBullets extends CollisionsBaseTest
 {

@@ -4,13 +4,14 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { ItemsFactory } = require('../lib/inventory/server/items-factory');
-const { StorageObserver } = require('../lib/inventory/server/storage-observer');
-const { TraderObject } = require('../lib/objects/server/object/type/trader-object');
-const { ItemsManager, ItemsDataGenerator, ItemsEvents, ItemsConst } = require('@reldens/items-system');
-const { ModifierConst } = require('@reldens/modifiers');
-const { EventsManager } = require('@reldens/utils');
+const { ItemsFactory } = projectRequire('./lib/inventory/server/items-factory');
+const { StorageObserver } = projectRequire('./lib/inventory/server/storage-observer');
+const { TraderObject } = projectRequire('./lib/objects/server/object/type/trader-object');
+const { ItemsManager, ItemsDataGenerator, ItemsEvents, ItemsConst } = projectRequire('@reldens/items-system');
+const { ModifierConst } = projectRequire('@reldens/modifiers');
+const { EventsManager } = projectRequire('@reldens/utils');
 
 class TestItemsFactory extends BaseTest
 {

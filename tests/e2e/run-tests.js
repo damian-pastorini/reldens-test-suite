@@ -17,11 +17,12 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { spawnSync } = require('node:child_process');
 const { once } = require('node:events');
 const net = require('node:net');
-const { FileHandler } = require('@reldens/server-utils');
-const { Logger, sc } = require('@reldens/utils');
+const { FileHandler } = projectRequire('@reldens/server-utils');
+const { Logger, sc } = projectRequire('@reldens/utils');
 const { DatabaseResetUtility } = require('../database-reset-utility');
 const { E2eServerInstances } = require('./helpers/e2e-server-instances');
 const { E2eInstance } = require('./helpers/e2e-instance');

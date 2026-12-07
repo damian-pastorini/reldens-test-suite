@@ -15,9 +15,10 @@
  *
  */
 
-const { PlayerCreation } = require('../../lib/game/server/player-creation');
-const { PlayerRoomState } = require('../../lib/game/server/player-room-state');
-const { PlayerClassPathHandler } = require('../../lib/actions/server/player-class-path-handler');
+const { projectRequire } = require('../project-require');
+const { PlayerCreation } = projectRequire('./lib/game/server/player-creation');
+const { PlayerRoomState } = projectRequire('./lib/game/server/player-room-state');
+const { PlayerClassPathHandler } = projectRequire('./lib/actions/server/player-class-path-handler');
 const timersPromises = require('timers/promises');
 
 class PlayerCreationBuilder

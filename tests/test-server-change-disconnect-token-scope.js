@@ -15,19 +15,20 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { LoginManager } = require('../lib/game/server/login-manager');
-const { ExpiringHmacToken } = require('../lib/game/server/expiring-hmac-token');
+const { LoginManager } = projectRequire('./lib/game/server/login-manager');
+const { ExpiringHmacToken } = projectRequire('./lib/game/server/expiring-hmac-token');
 const { GlobalFetchStub } = require('./fixtures/global-fetch-stub');
 const { ServerMessengerPropsBuilder } = require('./fixtures/server-messenger-props-builder');
 const { UserDisconnectionBuilder } = require('./fixtures/user-disconnection-builder');
-const { RoomLogin } = require('../lib/rooms/server/login');
-const { RoomGame } = require('../lib/rooms/server/game');
-const { ActivePlayers } = require('../lib/game/server/memory/active-players');
-const { UserDisconnection } = require('../lib/game/server/user-disconnection');
-const { SyncServerDriver } = require('../lib/sync/server/colyseus/sync-server-driver');
-const { GameConst } = require('../lib/game/constants');
-const { sc } = require('@reldens/utils');
+const { RoomLogin } = projectRequire('./lib/rooms/server/login');
+const { RoomGame } = projectRequire('./lib/rooms/server/game');
+const { ActivePlayers } = projectRequire('./lib/game/server/memory/active-players');
+const { UserDisconnection } = projectRequire('./lib/game/server/user-disconnection');
+const { SyncServerDriver } = projectRequire('./lib/sync/server/colyseus/sync-server-driver');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestServerChangeDisconnectTokenScope extends BaseTest
 {

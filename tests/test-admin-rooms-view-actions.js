@@ -11,9 +11,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { RoomsEntitySubscriber } = require('../lib/admin/server/subscribers/rooms-entity-subscriber');
-const { RoomsConst } = require('../lib/rooms/constants');
+const { RoomsEntitySubscriber } = projectRequire('./lib/admin/server/subscribers/rooms-entity-subscriber');
+const { RoomsConst } = projectRequire('./lib/rooms/constants');
 
 class TestAdminRoomsViewActions extends BaseTest
 {

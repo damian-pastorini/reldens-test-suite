@@ -12,6 +12,7 @@
  *
  */
 
+const { projectRequire } = require('../../project-require');
 const { expect } = require('@playwright/test');
 const { CrossServerHouseAssignment } = require('./cross-server-house-assignment');
 const { E2eServerInstances } = require('./e2e-server-instances');
@@ -19,7 +20,7 @@ const { TeamSteps } = require('./team-steps');
 const { TeamSceneJoinGate } = require('./team-scene-join-gate');
 const { SecurityApi } = require('./security-api');
 const { TimeConstants } = require('./time-constants');
-const { TeamsConst } = require('../../../lib/teams/constants');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
 
 class TeamOwnerRemovalSteps
 {

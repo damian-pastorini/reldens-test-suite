@@ -12,9 +12,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const TypePhysicalAttack = require('../lib/actions/server/skills/type-physical-attack');
-const TypePhysicalEffect = require('../lib/actions/server/skills/type-physical-effect');
+const TypePhysicalAttack = projectRequire('./lib/actions/server/skills/type-physical-attack');
+const TypePhysicalEffect = projectRequire('./lib/actions/server/skills/type-physical-effect');
 
 class TestPhysicalSkillsHits extends BaseTest
 {

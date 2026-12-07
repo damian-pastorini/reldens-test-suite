@@ -21,6 +21,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { CombatSkillCasting } = require('./helpers/combat-skill-casting');
 const { EnemyAggressionSteps } = require('./helpers/enemy-aggression-steps');
@@ -30,7 +31,7 @@ const { RoomMessagesRecorder } = require('./helpers/room-messages-recorder');
 const { Login } = require('./helpers/login');
 const { Navigation } = require('./helpers/navigation');
 const { InterpolationFramesRecorder } = require('./helpers/interpolation-frames-recorder');
-const { ActionsConst } = require('../../lib/actions/constants');
+const { ActionsConst } = projectRequire('./lib/actions/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

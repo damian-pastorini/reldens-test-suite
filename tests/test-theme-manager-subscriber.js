@@ -4,9 +4,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { ThemeManagerSubscriber } = require('../lib/admin/server/subscribers/theme-manager-subscriber');
-const { FileHandler } = require('@reldens/server-utils');
+const { ThemeManagerSubscriber } = projectRequire('./lib/admin/server/subscribers/theme-manager-subscriber');
+const { FileHandler } = projectRequire('@reldens/server-utils');
 
 class TestThemeManagerSubscriber extends BaseTest
 {

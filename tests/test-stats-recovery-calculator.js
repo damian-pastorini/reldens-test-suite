@@ -4,8 +4,9 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { StatsRecoveryCalculator } = require('../lib/actions/server/stats-recovery-calculator');
+const { StatsRecoveryCalculator } = projectRequire('./lib/actions/server/stats-recovery-calculator');
 
 class TestStatsRecoveryCalculator extends BaseTest
 {

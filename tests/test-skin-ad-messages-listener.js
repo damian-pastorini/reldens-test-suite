@@ -4,9 +4,10 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
-const { SkinAdMessagesListener } = require('../lib/users/client/skin-ad-messages-listener');
-const { UsersConst } = require('../lib/users/constants');
+const { SkinAdMessagesListener } = projectRequire('./lib/users/client/skin-ad-messages-listener');
+const { UsersConst } = projectRequire('./lib/users/constants');
 
 class TestSkinAdMessagesListener extends BaseTest
 {

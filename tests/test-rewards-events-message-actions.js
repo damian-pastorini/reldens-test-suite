@@ -4,11 +4,12 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { RewardsAcceptBuilder } = require('./fixtures/rewards-accept-builder');
-const { RewardsConst } = require('../lib/rewards/constants');
+const { RewardsConst } = projectRequire('./lib/rewards/constants');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
-const { Logger } = require('@reldens/utils');
+const { Logger } = projectRequire('@reldens/utils');
 
 class TestRewardsEventsMessageActions extends BaseTest
 {

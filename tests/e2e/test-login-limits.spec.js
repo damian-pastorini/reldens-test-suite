@@ -9,6 +9,7 @@
  *
  */
 
+const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { GameRoomJoin } = require('./helpers/game-room-join');
 const { DirectFormSubmit } = require('./helpers/direct-form-submit');
@@ -17,9 +18,9 @@ const { PlayerReset } = require('./helpers/player-reset');
 const { SecurityApi } = require('./helpers/security-api');
 const { TimeConstants } = require('./helpers/time-constants');
 const { Selectors } = require('./selectors');
-const { GameConst } = require('../../lib/game/constants');
-const { ChatConst } = require('../../lib/chat/constants');
-const GameTranslations = require('../../lib/game/client/snippets/en_US');
+const { GameConst } = projectRequire('./lib/game/constants');
+const { ChatConst } = projectRequire('./lib/chat/constants');
+const GameTranslations = projectRequire('./lib/game/client/snippets/en_US');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 

@@ -4,12 +4,13 @@
  *
  */
 
+const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ClanFixturesBuilder } = require('./fixtures/clan-fixtures-builder');
-const { TeamMessageActions } = require('../lib/teams/server/team-message-actions');
-const { ClanMessageActions } = require('../lib/teams/server/clan-message-actions');
-const { ClanJoin } = require('../lib/teams/server/message-actions/clan-join');
-const { TeamsConst } = require('../lib/teams/constants');
+const { TeamMessageActions } = projectRequire('./lib/teams/server/team-message-actions');
+const { ClanMessageActions } = projectRequire('./lib/teams/server/clan-message-actions');
+const { ClanJoin } = projectRequire('./lib/teams/server/message-actions/clan-join');
+const { TeamsConst } = projectRequire('./lib/teams/constants');
 const timersPromises = require('timers/promises');
 
 class TestTeamAndClanInvites extends BaseTest
