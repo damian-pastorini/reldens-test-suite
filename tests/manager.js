@@ -4,7 +4,7 @@
  *
  */
 
-const { projectRequire } = require('./project-require');
+const { projectRequire, suiteRoot } = require('./project-require');
 const { FileHandler } = projectRequire('@reldens/server-utils');
 const { Logger } = projectRequire('@reldens/utils');
 const { spawn } = require('child_process');
@@ -16,8 +16,8 @@ class Manager
     constructor()
     {
         this.projectRoot = process.cwd();
-        this.testsDir = FileHandler.joinPaths(this.projectRoot, 'tests');
-        this.configFile = FileHandler.joinPaths(this.testsDir, 'config.json');
+        this.testsDir = FileHandler.joinPaths(suiteRoot, 'tests');
+        this.configFile = FileHandler.joinPaths(this.projectRoot, 'tests', 'config.json');
         this.config = {};
         this.parseArguments();
     }

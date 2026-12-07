@@ -21,7 +21,7 @@ class RunDefault
     constructor()
     {
         this.testsDir = FileHandler.joinPaths(suiteRoot, 'tests');
-        this.configFile = FileHandler.joinPaths(this.testsDir, 'config.json');
+        this.configFile = FileHandler.joinPaths(process.cwd(), 'tests', 'config.json');
         this.launcher = new ServerLauncher();
         this.config = {};
         this.filter = null;
