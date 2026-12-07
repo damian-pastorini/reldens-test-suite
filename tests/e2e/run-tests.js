@@ -17,7 +17,7 @@
  *
  */
 
-const { projectRequire } = require('../project-require');
+const { projectRequire, suiteRoot } = require('../project-require');
 const { spawnSync } = require('node:child_process');
 const { once } = require('node:events');
 const net = require('node:net');
@@ -73,15 +73,15 @@ class RunTests
         }
         let filterArg = process.argv.find(a => a.startsWith('--filter='));
         let filterValue = filterArg ? filterArg.slice('--filter='.length) : (process.env.npm_config_filter || null);
-        let playwrightArgs = ['playwright', 'test', '--config=tests/e2e/playwright.config.js'];
+        let playwrightArgs = [
+            require.resolve('@playwright/test/cli'),
+            'test',
+            '--config='+FileHandler.joinPaths(suiteRoot, 'tests', 'e2e', 'playwright.config.js')
+        ];
         if(filterValue){
-            playwrightArgs.push('--grep', '"'+filterValue+'"', '--no-deps', '--workers=1');
+            playwrightArgs.push('--grep', filterValue, '--no-deps', '--workers=1');
         }
-        let result = spawnSync(
-            'npx',
-            playwrightArgs,
-            {stdio: ['ignore', 'inherit', 'inherit'], env: process.env, shell: true}
-        );
+        let result = spawnSync(process.execPath, playwrightArgs, {stdio: ['ignore', 'inherit', 'inherit'], env: process.env});
         if(result.error){
             Logger.critical('Playwright could not be launched: '+result.error.message);
             process.exit(1);
