@@ -20,7 +20,7 @@
  *
  */
 
-const { projectRequire } = require('../../project-require');
+const { projectRequire, suiteRoot } = require('../../project-require');
 const { fork } = require('node:child_process');
 const { once } = require('node:events');
 const { expect } = require('@playwright/test');
@@ -39,7 +39,7 @@ class E2eServerInstances
     static SERVER_KEY_ENV = 'RELDENS_E2E_SERVER_KEY';
     static READY_MESSAGE = 'ready';
     static SHUTDOWN_MESSAGE = 'shutdown';
-    static INSTANCE_SCRIPT = ['tests', 'e2e', 'forked-server-instance.js'];
+    static INSTANCE_SCRIPT = [suiteRoot, 'tests', 'e2e', 'forked-server-instance.js'];
     static children = [];
 
     static fetchServersUrls()
@@ -82,7 +82,7 @@ class E2eServerInstances
         let serversUrls = E2eServerInstances.fetchServersUrls();
         for(let serverKey of Object.keys(serversUrls)){
             let child = fork(
-                FileHandler.joinPaths(process.cwd(), ...E2eServerInstances.INSTANCE_SCRIPT),
+                FileHandler.joinPaths(...E2eServerInstances.INSTANCE_SCRIPT),
                 [],
                 {
                     env: Object.assign({}, process.env, {[E2eServerInstances.SERVER_KEY_ENV]: serverKey}),
