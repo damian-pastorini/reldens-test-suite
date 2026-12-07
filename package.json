@@ -1,0 +1,46 @@
+{
+    "name": "@reldens/test-suite",
+    "scope": "@reldens",
+    "version": "0.1.0",
+    "description": "Reldens - Test Suite",
+    "author": "Damian A. Pastorini",
+    "license": "MIT",
+    "homepage": "https://github.com/damian-pastorini/reldens-test-suite",
+    "source": true,
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/damian-pastorini/reldens-test-suite.git"
+    },
+    "keywords": [
+        "reldens",
+        "tests",
+        "test-suite",
+        "e2e",
+        "playwright",
+        "loadtest",
+        "game",
+        "mmorpg",
+        "rpg",
+        "dwd",
+        "colyseus",
+        "phaser",
+        "nodejs",
+        "mmo",
+        "multiplayer",
+        "platform",
+        "framework"
+    ],
+    "bugs": {
+        "url": "https://github.com/damian-pastorini/reldens-test-suite/issues"
+    },
+    "engines": {
+        "node": ">=24.12.0"
+    },
+    "bin": {
+        "reldens-test-suite": "bin/reldens-test-suite.js"
+    },
+    "dependencies": {
+        "@colyseus/loadtest": "0.18.4",
+        "@playwright/test": "1.65.2"
+    }
+}
