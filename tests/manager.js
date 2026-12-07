@@ -29,7 +29,7 @@ class Manager
                 this.filter = arg.split('=')[1];
                 Logger.log(100, '', 'Filter applied: '+this.filter);
             }
-            if(arg === '--break-on-error'){
+            if('--break-on-error' === arg){
                 this.breakOnError = true;
                 Logger.log(100, '', 'Break on error enabled');
             }
@@ -102,14 +102,9 @@ class Manager
         if(this.breakOnError){
             args.push('--break-on-error');
         }
-        let testRunner = spawn('node', args, {
-            stdio: 'inherit'
-        });
-        return new Promise((resolve) => {
-            testRunner.on('close', (code) => {
-                Logger.log(100, '', 'Test execution completed with exit code: '+code);
-                process.exit(code);
-            });
+        spawn('node', args, {stdio: 'inherit'}).on('close', (code) => {
+            Logger.log(100, '', 'Test execution completed with exit code: '+code);
+            process.exit(code);
         });
     }
 
