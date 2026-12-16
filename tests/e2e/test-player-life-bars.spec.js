@@ -5,10 +5,12 @@
  * Tests the player life bars of the clients (LifeBarState) with the group players in the forest (the second one placed
  * next to the first one) and the player life lowered on the server (its stats saved and sent like a hit does): with the
  * stored config (bar on click) the second client draws the first player bar only after targeting it (the same client
- * method the sprite click calls) and follows its updates; with every player bar on and the bar on click off (server and
+ * method the sprite click calls) with the stored players color (not the enemies one) and follows its updates, and
+ * without the players color (removed from the page config) the redrawn bar uses the enemies color; with every player bar on and the bar on click off (server and
  * clients, changed for the group before the login) the second client draws it without a target and follows its
  * updates; with the life bars off no client draws a bar; the own bar with a fixed position (page config of the client)
- * is drawn on the UI scene at the configured responsive position and moves with the game size; the second client
+ * is drawn on the UI scene at the configured responsive position with the players color and moves with the game size;
+ * the second client
  * removes the first player bar when that player leaves the room; clearing the target (escape key) destroys the targeted
  * player bar and keeps the own bar when the own player was the target; and a disabled or dead player hides its own bar.
  *
@@ -102,7 +104,28 @@ class TestPlayerLifeBars
             value: first.life,
             total: first.totalLife
         }, 'The targeted player bar is drawn with its life');
+        let fillStyles = await TestPlayerLifeBars.fetchFillStyles(context.gameConfig);
+        expect(fillStyles.players, 'The players bars color differs from the enemies one').not.toBe(fillStyles.enemies);
+        expect(await LifeBarState.fetchBarFillColor(context.secondPage, firstSessionId), 'The players bars color')
+            .toBe(fillStyles.players);
         await TestPlayerLifeBars.lowerAndExpectFirstBar(context, firstSessionId, 'The targeted player bar follows its life');
+        await context.secondPage.evaluate(() => delete window.reldens.config.get('client/ui/lifeBar').playersFillStyle);
+        await TestPlayerLifeBars.lowerAndExpectFirstBar(context, firstSessionId, 'The bar is drawn again');
+        expect(
+            await LifeBarState.fetchBarFillColor(context.secondPage, firstSessionId),
+            'Without the players color the players bars use the enemies color'
+        ).toBe(fillStyles.enemies);
+    }
+
+    static async fetchFillStyles(gameConfig)
+    {
+        return {
+            players: Number(await E2eSeedAndRestoreApi.fetchConfigValue(
+                gameConfig,
+                TestPlayerLifeBars.LIFE_BAR_PATH+'/playersFillStyle'
+            )),
+            enemies: Number(await E2eSeedAndRestoreApi.fetchConfigValue(gameConfig, TestPlayerLifeBars.LIFE_BAR_PATH+'/fillStyle'))
+        };
     }
 
     static async runAllPlayersBarTest(context)
@@ -160,6 +183,9 @@ class TestPlayerLifeBars
         let ownBar = await LifeBarState.fetchOwnBar(context.page);
         expect({x: ownBar.x, y: ownBar.y}, 'The own bar is on the configured position')
             .toEqual(TestPlayerLifeBars.fixedPosition(ownBar, responsive));
+        let ownPlayerId = await context.page.evaluate(() => window.reldens.getCurrentPlayer().playerId);
+        expect(await LifeBarState.fetchBarFillColor(context.page, ownPlayerId), 'The own bar uses the players color')
+            .toBe((await TestPlayerLifeBars.fetchFillStyles(context.gameConfig)).players);
     }
 
     static async runResizedFixedPositionTest(context)
