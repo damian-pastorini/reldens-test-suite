@@ -654,8 +654,10 @@ placements wait for the client sprite on the placed position, not only for the s
   other client in the origin room gets the scene change broadcast, keeps its scene visible and removes the sprite and
   the target of the player that left; the client already in the destination room shows the arriving player with its
   name, avatar and direction; the room and position stored by a change point are loaded on the next login; a second
-  visit to a room reuses its preloader scene (`reldens.createdPreloaderRecurring`); and a logout with a direction held
-  leaves no movement interval in the room (`GameplayE2eStateApi.fetchMovementIntervals()`).
+  visit to a room reuses its preloader scene (`reldens.createdPreloaderRecurring`); a game size update held in the town
+  (the delayed part of `GameEngine.updateGameSize()` taken from the page timer) changes nothing once the player is in
+  the forest, whose stopped town scene has no main camera, while one held in the forest runs once; and a logout with a
+  direction held leaves no movement interval in the room (`GameplayE2eStateApi.fetchMovementIntervals()`).
 - `test-movement-change-points.spec.js` (exclusive) - a player placed below the forest change point
   (`RoomMovementApi.placePlayer()`) that walks into it with the up key held arrives standing still on the forest return
   point and walks again once the scene fade ends (the test repeats the key down like a real held key: the keys of the
