@@ -9,7 +9,9 @@
  * visible, removes the sprite of the player that left and clears its target on it; the client already in the forest
  * shows the arriving player with its name, avatar and direction, drawn on its body (the sprite on the state minus the
  * players size offsets, ISSUE #463: the changed scene path subtracted the top offset twice); the room and position stored by the change point
- * are loaded on the next login; and a player logging out with a direction held leaves no movement interval in the room
+ * are loaded on the next login; a game size update held in the town (its delayed part taken from the page timer)
+ * changes nothing once the player is in the forest, the stopped town scene has no main camera, while one held in the
+ * forest runs once; and a player logging out with a direction held leaves no movement interval in the room
  * (a closed page keeps it running, ISSUE #333).
  *
  */
@@ -48,6 +50,15 @@ class TestMovementSceneChanges
         visible: sprite.visible,
         nameVisible: Boolean(sprite.nameSprite?.visible)
     })).pop();
+    static HOLD_GAME_SIZE_UPDATE = () => {
+        let nativeSetTimeout = window.setTimeout;
+        window.setTimeout = (heldUpdate) => {
+            window.e2eHeldGameSizeUpdate = heldUpdate;
+        };
+        window.reldens.gameEngine.updateGameSize(window.reldens);
+        window.setTimeout = nativeSetTimeout;
+        return window.reldens.getActiveScene().key;
+    };
 
     static async runBusyRoomRetryTest(context)
     {
@@ -208,6 +219,49 @@ class TestMovementSceneChanges
         ], preloaderName), 'The second visit reuses the only preloader scene of the room').toEqual([[preloaderName], 1]);
     }
 
+    static async runHeldGameSizeUpdateTest(context)
+    {
+        let player = (await TeamSteps.enterPlayers(context, 1)).shift();
+        await player.page.evaluate(() => {
+            window.e2eGameSizeUpdates = [];
+            window.reldens.events.on('reldens.updateGameSizeAfter', () => {
+                window.e2eGameSizeUpdates.push(window.reldens.getActiveScene().key);
+            });
+        });
+        let heldTownUpdate = await player.page.evaluate(TestMovementSceneChanges.HOLD_GAME_SIZE_UPDATE);
+        await TeamSteps.changeScene(context, player, Login.TOWN_ROOM_NAME, Login.FOREST_ROOM_NAME);
+        await expect.poll(
+            async () => await player.page.evaluate(() => window.e2eGameSizeUpdates),
+            {message: 'The forest runs its own game size update', timeout: TimeConstants.SCENE_LOAD}
+        ).toContain(Login.FOREST_ROOM_NAME);
+        expect(
+            await player.page.evaluate(
+                (roomNames) => [
+                    roomNames.held,
+                    Boolean(window.reldens.gameEngine.scene.getScene(roomNames.town).cameras.main)
+                ],
+                {held: heldTownUpdate, town: Login.TOWN_ROOM_NAME}
+            ),
+            'The update was held in the town, left with its stopped scene without a main camera'
+        ).toEqual([Login.TOWN_ROOM_NAME, false]);
+        await player.page.evaluate(() => {
+            window.e2eGameSizeUpdates = [];
+            window.e2eHeldGameSizeUpdate();
+        });
+        expect(
+            await player.page.evaluate(TestMovementSceneChanges.HOLD_GAME_SIZE_UPDATE),
+            'The next update is held in the forest'
+        ).toBe(Login.FOREST_ROOM_NAME);
+        await player.page.evaluate(() => window.e2eHeldGameSizeUpdate());
+        await expect.poll(
+            async () => await player.page.evaluate(() => window.e2eGameSizeUpdates),
+            {
+                message: 'The update held in the left town changes nothing and the one held in the forest runs once',
+                timeout: TimeConstants.SERVER_RESPONSE
+            }
+        ).toEqual([Login.FOREST_ROOM_NAME]);
+    }
+
     static async runLeaveWhileWalkingTest(context)
     {
         let gameConfig = context.gameConfig;
@@ -248,6 +302,9 @@ class TestMovementSceneChanges
             });
             test('a second visit to a room reuses its preloader scene', async ({ page, secondPage, gameConfig, e2eGroup, longRun }) => {
                 await TestMovementSceneChanges.runSecondVisitTest({page, secondPage, gameConfig, e2eGroup, longRun});
+            });
+            test('a game size update held while the player changes the room never runs on the left scene', async ({ page, secondPage, gameConfig, e2eGroup, longRun }) => {
+                await TestMovementSceneChanges.runHeldGameSizeUpdateTest({page, secondPage, gameConfig, e2eGroup, longRun});
             });
             test('a player logging out with a direction held leaves no movement interval in the room', async ({ page, secondPage, gameConfig, e2eGroup, longRun }) => {
                 await TestMovementSceneChanges.runLeaveWhileWalkingTest({page, secondPage, gameConfig, e2eGroup, longRun});
