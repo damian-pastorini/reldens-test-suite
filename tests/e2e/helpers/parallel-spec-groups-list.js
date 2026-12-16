@@ -36,6 +36,7 @@ module.exports.ParallelSpecGroupsList = {
             'test-combat-skill-rules.spec.js',
             'test-combat-damage-rules.spec.js',
             'test-combat-targeting.spec.js',
+            'test-target-life.spec.js',
             'test-combat-action-guards.spec.js',
             'test-combat-target-guards.spec.js',
             'test-combat-broadcasts.spec.js',
@@ -311,6 +312,7 @@ module.exports.ParallelSpecGroupsList = {
             'test-movement-return-points.spec.js',
             'test-movement-scene-changes.spec.js',
             'test-minimap.spec.js',
+            'test-loading-screen.spec.js',
             'test-movement-gravity.spec.js',
             'test-movement-other-clients.spec.js',
             'test-movement-change-points.spec.js'
