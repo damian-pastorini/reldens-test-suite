@@ -5,7 +5,8 @@
  * Invokes the Playwright CLI with the project config. Before launching it: looks for a free e2e port from the
  * configured one through the next 4 (warns on each busy port, exits when all 5 are busy) and, when
  * --db-reset=<dbName> names the tests/config.json database, drops every table and rebuilds the database with the
- * production scripts (migrations/production) so the e2e runs against a clean production DB. Every numbered game
+ * production scripts (migrations/production) so the e2e runs against a clean production DB, with only the stats auto
+ * recovery turned off (tests/fixtures/e2e-auto-recovery-off.sql, the auto recovery specs enable it). Every numbered game
  * server (E2eServerInstances: server-1 on the found port, server-2 on the next free port) shares that database, the
  * --skip-servers=server-2 flag avoids creating an instance and --skip-db-reset=server-1,server-2 avoids the database
  * reset of an instance (a database shared by several instances is reset once; a server with its own database in a
@@ -224,7 +225,12 @@ class RunTests
         Logger.info('Resetting database with production data before e2e run...');
         if(!await new DatabaseResetUtility(config, [
             {path: productionPath, file: 'reldens-basic-config-v4.0.0.sql', label: 'Basic config'},
-            {path: productionPath, file: 'reldens-sample-data-v4.0.0.sql', label: 'Sample data'}
+            {path: productionPath, file: 'reldens-sample-data-v4.0.0.sql', label: 'Sample data'},
+            {
+                path: FileHandler.joinPaths(suiteRoot, 'tests', 'fixtures'),
+                file: 'e2e-auto-recovery-off.sql',
+                label: 'Auto recovery off'
+            }
         ]).resetDatabase()){
             Logger.error('Database reset failed - aborting e2e run.');
             return false;
