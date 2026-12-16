@@ -378,6 +378,10 @@ class CollectGameData
         if(0 < syncedThemeFiles.length){
             Logger.info('[collect-game-data] Tested theme "'+themeName+'" synced from the checkout default theme.', syncedThemeFiles);
         }
+        let syncedDistAssets = ClientBundleCheck.syncDistAssets(serverPath, themeName);
+        if(0 < syncedDistAssets.length){
+            Logger.info('[collect-game-data] Dist assets synced from the tested theme "'+themeName+'".', syncedDistAssets);
+        }
         let bundleRequired = 0 < syncedThemeFiles.length
             || ClientBundleCheck.isMissing(serverPath)
             || ClientBundleCheck.isOutdated(serverPath, process.cwd(), themeName);
