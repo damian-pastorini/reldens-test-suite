@@ -12,7 +12,8 @@
  * check the setup syncs the tested theme from the checkout default theme (every file whose contents differ is copied,
  * except the config.js the server generates for the theme, the files only the tested theme has are kept), so every run
  * tests the theme of the reldens source; a synced file makes the setup bundle the client again (the copy keeps the
- * source modification time, so it can be older than the bundle).
+ * source modification time, so it can be older than the bundle). The served dist assets get every tested theme asset
+ * whose contents differ (a new template or sprite of the source theme), since the bundler never copies them again.
  *
  */
 
@@ -29,31 +30,42 @@ class ClientBundleCheck
     static PLUGINS_FOLDER = 'plugins';
     static SERVER_FOLDER = 'server';
     static ASSETS_FOLDER = 'assets';
+    static DIST_FOLDER = 'dist';
     static SOURCES_EXTENSION = '.js';
     static THEME_SOURCES_EXTENSIONS = ['.html', '.scss'];
     static INSTALLED_PACKAGES_LOCK = ['node_modules', '.package-lock.json'];
 
     static syncTestedTheme(checkoutPath, serverPath, themeName)
     {
-        let sourcePath = FileHandler.joinPaths(
-            checkoutPath,
-            ClientBundleCheck.THEME_FOLDER,
-            ClientBundleCheck.SOURCE_THEME_FOLDER
+        return ClientBundleCheck.syncChangedFiles(
+            FileHandler.joinPaths(checkoutPath, ClientBundleCheck.THEME_FOLDER, ClientBundleCheck.SOURCE_THEME_FOLDER),
+            FileHandler.joinPaths(serverPath, ClientBundleCheck.THEME_FOLDER, themeName)
         );
-        let themePath = FileHandler.joinPaths(serverPath, ClientBundleCheck.THEME_FOLDER, themeName);
+    }
+
+    static syncDistAssets(serverPath, themeName)
+    {
+        return ClientBundleCheck.syncChangedFiles(
+            FileHandler.joinPaths(serverPath, ClientBundleCheck.THEME_FOLDER, themeName, ClientBundleCheck.ASSETS_FOLDER),
+            FileHandler.joinPaths(serverPath, ClientBundleCheck.DIST_FOLDER, ClientBundleCheck.ASSETS_FOLDER)
+        );
+    }
+
+    static syncChangedFiles(sourcePath, targetPath)
+    {
         let syncedFiles = [];
         for(let relativePath of FileHandler.readFolder(sourcePath, {recursive: true})){
             let sourceFile = FileHandler.joinPaths(sourcePath, relativePath);
-            let themeFile = FileHandler.joinPaths(themePath, relativePath);
+            let targetFile = FileHandler.joinPaths(targetPath, relativePath);
             if(
                 ClientBundleCheck.GENERATED_THEME_FILES.includes(relativePath)
                 || !FileHandler.isFile(sourceFile)
-                || FileHandler.compareFiles(sourceFile, themeFile)
+                || FileHandler.compareFiles(sourceFile, targetFile)
             ){
                 continue;
             }
-            FileHandler.createFolder(FileHandler.getFolderName(themeFile));
-            if(FileHandler.copyFile(sourceFile, themeFile)){
+            FileHandler.createFolder(FileHandler.getFolderName(targetFile));
+            if(FileHandler.copyFile(sourceFile, targetFile)){
                 syncedFiles.push(relativePath);
             }
         }

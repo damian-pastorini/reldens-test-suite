@@ -4,8 +4,9 @@
  *
  * Tests the client target selection with the keyboard: ESC clears the target and closes the target box, TAB selects
  * the closest object (the placed enemy, its random movement stopped) and shows its stored title in the target box, the
- * next TAB moves to another object, TAB in a room with nothing to target leaves no target and throws nothing, and the
- * target box close button clears the target, empties the box and closes it. The closest candidates are read from the
+ * next TAB moves to another object (the names are checked without the enemy life line, test-target-life covers it),
+ * TAB in a room with nothing to target leaves no target and throws nothing, and the target box close button clears the
+ * target, empties the box and closes it. The closest candidates are read from the
  * same client sprites the TAB reads, right before the key press, and the target is read once the game ran two steps
  * after the press (Phaser queues the key and handles it in the next game step).
  *
@@ -21,6 +22,7 @@ const { TimeConstants } = require('./helpers/time-constants');
 const { Selectors } = require('./selectors');
 const { GameConst } = projectRequire('./lib/game/constants');
 const { ObjectsConst } = projectRequire('./lib/objects/constants');
+const { UsersConst } = projectRequire('./lib/users/constants');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 
@@ -80,7 +82,14 @@ class TestCombatTargeting
     static async expectBoxName(page, targetName)
     {
         await expect(page.locator(Selectors.combat.targetBox)).toBeVisible();
-        await expect(page.locator(TestCombatTargeting.TARGET_CONTAINER)).toHaveText(targetName);
+        await expect.poll(
+            async () => await page.evaluate((selectors) => {
+                let boxName = document.querySelector(selectors.container).cloneNode(true);
+                boxName.querySelector(selectors.life)?.remove();
+                return boxName.textContent.trim();
+            }, {container: TestCombatTargeting.TARGET_CONTAINER, life: UsersConst.TARGET_LIFE.SELECTOR}),
+            {message: 'The target box shows the target name, the enemy life is its own line'}
+        ).toBe(targetName);
     }
 
     static async runObjectsTabTest(page, screenshots, gameConfig, longRun)
@@ -126,7 +135,7 @@ class TestCombatTargeting
         await page.click(TestCombatTargeting.CLOSE_TARGET_BUTTON);
         await expect.poll(
             async () => await page.evaluate(() => window.reldens.getCurrentPlayer().currentTarget),
-            {message: 'The close button clears the target', timeout: TestCombatTargeting.NOTHING_CHANGED_WAIT_MS * 4}
+            {message: 'The close button clears the target', timeout: TimeConstants.SERVER_RESPONSE}
         ).toBe(false);
         await expect(page.locator(Selectors.combat.targetBox), 'The close button closes the target box').toBeHidden();
         await expect(page.locator(TestCombatTargeting.TARGET_CONTAINER), 'The target box is emptied').toHaveText('');

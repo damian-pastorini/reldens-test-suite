@@ -134,7 +134,9 @@ Do NOT point `tests/config.json` at the app database.
 `--db-reset` rebuilds the e2e database from scratch on every run, so each run starts from the same content:
 `DatabaseResetUtility` (`tests/database-reset-utility.js`) drops every table of the configured database with
 `tests/fixtures/database-drop-tables.sql`, then runs the production scripts from the project `migrations/production`:
-`reldens-install-v4.0.0.sql`, `reldens-basic-config-v4.0.0.sql` and `reldens-sample-data-v4.0.0.sql`. The
+`reldens-install-v4.0.0.sql`, `reldens-basic-config-v4.0.0.sql` and `reldens-sample-data-v4.0.0.sql`, then
+`tests/fixtures/e2e-auto-recovery-off.sql` turns the stats auto recovery off (it is on in the production config, so a
+recovery tick would change the lives the specs set; the auto recovery specs enable it for their group). The
 self-hosted integration tests (`npm run test:default`) run the same drop and install before the basic config and the
 suite test data `migrations/reldens-test-sample-data-v4.0.0.sql`. Tables or columns left by an older schema never
 survive a reset.
@@ -202,7 +204,9 @@ this, and `ClientBundleCheck.isOutdated()` detects a bundle older than any clien
 checkout or a `theme/plugins` js file of the app, outside a `server` folder, or an `html` or `scss` file of the tested
 theme, `tests/config.json` `themeName`, outside its `assets` folder, changed after `dist/index.html` was built) or a
 missing tested theme folder, so a client or theme styles fix is always tested; in both
-cases the setup enables the bundler for that run, which adds about a minute before the first test.
+cases the setup enables the bundler for that run, which adds about a minute before the first test. The served
+`dist/assets` get every tested theme asset whose contents differ (`ClientBundleCheck.syncDistAssets()`), since the
+bundler never copies them again, so a new template or sprite of the source theme reaches the client.
 
 ## Security state between tests
 
@@ -629,6 +633,14 @@ placements wait for the client sprite on the placed position, not only for the s
   circle and the close button hides them; the player marker follows the player walk on the minimap image (polled
   until the marker offset is zero, the marker updates one frame before the sprite interpolation); a closed minimap
   stays hidden in the next room (one left open is closed by the room change, ISSUE #336)
+- `test-loading-screen.spec.js` (exclusive) - the rooms loading screen with its `client/ui/loading` options overridden on
+  the server and the maps files held (`LoadingScreenRecorder.holdMaps()`), so it can not end while it is checked: the
+  canvas has its final size in every visible frame and the bar and texts are centered, also after a window resize; the
+  options without a config row use their defaults; the configured bar and a background image covering the game, requested
+  once and shown from the first frame of the next room; a background image that does not exist, the loading screen off
+  and the assets names off still start the game; and the texts come from the stored snippets. `LoadingScreenRecorder`
+  (`tests/e2e/helpers/loading-screen-recorder.js`) records the canvas sizes and the first loading frame of each room and
+  reads the elements and listeners left once the room started
 - `test-movement-gravity.spec.js` (exclusive) - the sample gravity room, entered by its return point stored as the
   player state before the login (`ChangePointsSteps.storeRoomArrival()`), with the player placed on a wall by
   `RoomMovementApi.placePlayer()` (`POST /api/e2e/movement/player-place`, half the 25px body above the wall top): the
