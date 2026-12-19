@@ -13,7 +13,8 @@
  * scene roomMap param (or its roomName); and the creator clearSceneWorld (run by the prediction plugin on
  * reldens.changeSceneDestroyPrevious, the plugin loads Phaser and can not run here) clears the prediction world date
  * time and world timer intervals of the scene the player leaves once (only the date time one when the world has no
- * current player, nothing on a scene without the prediction world).
+ * current player, nothing on a scene without the prediction world), and the step already scheduled when the world uses
+ * the step time correction (the other cases run the steps on an interval, with the correction off).
  *
  */
 
@@ -166,9 +167,13 @@ class TestPredictionPlayerEngine extends WallsWorldBaseTest
         });
     }
 
-    createPredictionScene(emittedEvents, currentPlayer, mapKeyParam = 'roomMap')
+    createPredictionScene(emittedEvents, currentPlayer, mapKeyParam = 'roomMap', stepTimeCorrection = false)
     {
-        let worldOptions = this.createWorldOptions({groupWallsVertically: false, groupWallsHorizontally: true});
+        let worldOptions = this.createWorldOptions({
+            groupWallsVertically: false,
+            groupWallsHorizontally: true,
+            stepTimeCorrection
+        });
         worldOptions.config.client.players.physicalBody = {width: this.walkerSize, height: this.walkerSize};
         return {
             experimentalClientPrediction: 1,
@@ -277,6 +282,31 @@ class TestPredictionPlayerEngine extends WallsWorldBaseTest
                     false
                 ]
             );
+        });
+    }
+
+    async testTheSceneChangeClearsTheCorrectedPredictionStep()
+    {
+        await this.test('with the step time correction the scene change clears the prediction step already scheduled', async () => {
+            let creator = new PredictionWorldCreator();
+            let scene = this.createPredictionScene([], this.createPredictedPlayer(), 'roomMap', true);
+            let scheduledTimeouts = new ScheduledTimeouts();
+            await scheduledTimeouts.capture(() => creator.createSceneWorld(scene));
+            let predictionTimer = scene.worldPredictionTimer;
+            let firstStep = scheduledTimeouts.scheduledTimeouts.shift();
+            let firstStepHandle = predictionTimer.worldTimer;
+            await scheduledTimeouts.capture(() => firstStep.timeoutCallback());
+            this.assert.strictEqual(predictionTimer.stepsCount, 1);
+            this.assert.notStrictEqual(predictionTimer.worldTimer, firstStepHandle);
+            await scheduledTimeouts.capture(() => creator.clearSceneWorld(scene));
+            this.assert.deepStrictEqual(
+                [scheduledTimeouts.scheduledIntervals.length, scheduledTimeouts.scheduledTimeouts.length],
+                [1, 1]
+            );
+            this.assert.strictEqual(scheduledTimeouts.clearedIntervals.length, 2);
+            this.assert.strictEqual(scheduledTimeouts.clearedIntervals[0], 1);
+            this.assert.strictEqual(scheduledTimeouts.clearedIntervals[1], predictionTimer.worldTimer);
+            this.assert.strictEqual(scene.worldPrediction, false);
         });
     }
 
