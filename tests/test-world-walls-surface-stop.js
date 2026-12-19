@@ -8,7 +8,10 @@
  * step enters the wall. The wall contact begins once while the key is held and ends when it is released, with the body
  * resting on its state position, out of the wall for both sizes (two bodies that only touch each other are still in
  * contact for the physics engine). A diagonal walk slides along the wall, a body inside a wall walks out of it, and the
- * walls the body does not collide with, the rooms with gravity and the bodies on a path are not limited.
+ * walls the body does not collide with, the rooms with gravity and the bodies on a path are not limited. A player pushed
+ * against a wall by another one is moved only by the physics engine, the same as with stopOnWallSurface off, and both
+ * end beside each other and out of the wall on any step the push ends; a pushed player that also walks to the wall stays
+ * on its surface.
  *
  */
 
@@ -129,6 +132,67 @@ class TestWorldWallsSurfaceStop extends WallsWorldBaseTest
                     'The body rests out of the wall: '+heldWalk.body.position[0]
                 );
             }
+        });
+    }
+
+    async testAPlayerPushedAgainstAWallEndsBesideTheOtherPlayer()
+    {
+        await this.test('a player pushed against a wall ends beside the wall and beside the player pushing it', async () => {
+            let surfacePosition = this.columnWallEdges[0] - this.halfPixelSize / 2;
+            for(let heldSteps = 1; heldSteps <= this.heldSteps; heldSteps++){
+                let pushedWalk = await this.createPushedWalk([], heldSteps);
+                pushedWalk.body.stopMove();
+                this.stepWorld(pushedWalk.world, false, this.heldSteps);
+                let restPositions = [pushedWalk.body.position[0], pushedWalk.pushedBody.position[0]];
+                this.assert.deepStrictEqual(
+                    [this.halfPixelSize <= restPositions[1] - restPositions[0], restPositions[1] <= surfacePosition],
+                    [true, true],
+                    'Rest positions after '+heldSteps+' held steps: '+sc.toJsonString(restPositions)
+                );
+            }
+        });
+    }
+
+    async createPushedWalk(pushedDirections, heldSteps, worldConfig = {})
+    {
+        let pushedWalk = await this.createHeldWalk(this.halfPixelSize, [16, 80], [], worldConfig);
+        new CollisionsManager({roomWorld: pushedWalk.world, events: {emit: () => true}});
+        pushedWalk.pushedBody = this.createWalker(pushedWalk.world, {start: [48, 80], directions: pushedDirections}, 1);
+        pushedWalk.steps = [];
+        this.stepWorld(pushedWalk.world, () => {
+            pushedWalk.steps.push([pushedWalk.body.position[0], pushedWalk.pushedBody.position[0]]);
+            this.moveDirections(pushedWalk.body, [GameConst.RIGHT]);
+            this.moveDirections(pushedWalk.pushedBody, pushedDirections);
+        }, heldSteps);
+        return pushedWalk;
+    }
+
+    async testAPushedPlayerIsNotStoppedOnTheWallSurface()
+    {
+        await this.test('a player pushed against a wall is moved only by the physics engine', async () => {
+            let pushedWalk = await this.createPushedWalk([], this.heldSteps);
+            this.assert.deepStrictEqual(
+                pushedWalk.steps,
+                (await this.createPushedWalk([], this.heldSteps, {stopOnWallSurface: false})).steps
+            );
+            this.assert.deepStrictEqual(pushedWalk.pushedBody.wallsContact, [0, 0]);
+        });
+    }
+
+    async testAPushedPlayerWalkingToTheWallStaysOnItsSurface()
+    {
+        await this.test('a player walking to a wall stays on its surface while another one pushes it', async () => {
+            let pushedWalk = await this.createPushedWalk([GameConst.RIGHT], this.heldSteps);
+            let surfacePosition = this.columnWallEdges[0] - this.halfPixelSize / 2;
+            this.assert.deepStrictEqual(
+                [
+                    pushedWalk.steps.filter((step) => step[1] > surfacePosition + this.minimumWallDepth),
+                    pushedWalk.steps.filter((step) => step[0] >= step[1]),
+                    pushedWalk.pushedBody.bodyState.x
+                ],
+                [[], [], Math.floor(surfacePosition)],
+                'Positions of both players: '+sc.toJsonString(pushedWalk.steps)
+            );
         });
     }
 
