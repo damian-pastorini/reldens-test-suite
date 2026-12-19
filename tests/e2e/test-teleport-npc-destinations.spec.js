@@ -6,8 +6,9 @@
  * dialog open, TeleportNpcSteps, an e2e destination option added to the live NPC for the group): the stored "Nowhere"
  * option has no destination, so it closes the dialog and relocates nothing; a destination with a position and a
  * direction arrives on them; a destination with an invalid position and direction arrives on the destination room
- * default return point; a destination in the same room places the body with no scene change, shown on the own client
- * and on another client of the town; a destination room that is not a room name shows the invalid destination message,
+ * default return point (for both the forest enemies are disabled and its moving NPC is held on its tile first, so none
+ * stands on the destination and pushes the arriving player); a destination in the same room places the body with no
+ * scene change, shown on the own client and on another client of the town; a destination room that is not a room name shows the invalid destination message,
  * like a room without allowGuest chosen by a guest (the guest rooms computed with allowOnRooms off, the sample allows
  * the guests on every room);
  * an option value that is not in the dialog options relocates nothing and shows the translated invalid option message
@@ -84,6 +85,7 @@ class TestTeleportNpcDestinations
             npc,
             Object.assign({room: Login.FOREST_ROOM_NAME}, destinationPosition)
         );
+        await MovementScenario.stopMovingBodies(context.gameConfig, Login.FOREST_ROOM_NAME);
         await TeleportNpcSteps.chooseOption(npc, optionValue);
         await Navigation.waitForRoom(context.page, Login.FOREST_ROOM_NAME, TimeConstants.ROOM_TRANSITION);
         return (({x, y, dir}) => [x, y, dir])(await GameplayE2eStateApi.fetchPlayer(
