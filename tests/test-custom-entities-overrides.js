@@ -6,7 +6,8 @@
  * entitiesConfig classes go over the built-in ones, the entitiesConfigOverride values change only their own entity (the
  * built-in menus are objects shared by every entity of the group) and never the next load, and the modelsOverrides
  * replace the generated models; without custom classes only the built-in overrides are loaded. The generated users
- * entity (without the changes of the built-in users override) and the players model are the custom classes.
+ * entity (without the changes of the built-in users override) and the players model are the custom classes. Every load
+ * creates its own hot plug callbacks, so two loads are compared with the name of each function in place of it.
  *
  */
 
@@ -107,10 +108,21 @@ class TestCustomEntitiesOverrides extends BaseTest
             let builtIn = this.initialize({});
             for(let customClasses of this.customClassesWithoutEffect){
                 let initialized = this.initialize({customClasses});
-                this.assert.deepStrictEqual(initialized.loadedEntities, builtIn.loadedEntities);
+                this.assert.strictEqual(
+                    this.describeEntities(initialized.loadedEntities),
+                    this.describeEntities(builtIn.loadedEntities)
+                );
                 this.assert.deepStrictEqual(initialized.rawEntities, builtIn.rawEntities);
             }
         });
+    }
+
+    describeEntities(loadedEntities)
+    {
+        return sc.toJsonString(
+            loadedEntities,
+            (key, value) => sc.isFunction(value) ? 'function '+value.name : value
+        );
     }
 
 }
