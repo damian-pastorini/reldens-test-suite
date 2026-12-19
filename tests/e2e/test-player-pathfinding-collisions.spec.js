@@ -9,7 +9,8 @@
  * its path to the target (the held key is not sent again), the pointer path that runs into an object body and two players that
  * walk into each other. Every case asserts the server player body: the tile it ends on, the path it follows, its
  * velocity and every tile it crossed; the players collision also asserts that the acting, the pushed and an unrelated
- * observer client show both player sprites on their server positions once the bodies stand still.
+ * observer client show both player sprites on their server positions once the bodies stand still (the physics engine
+ * separates the bodies during the steps after the key release, so they are read when two reads in a row are equal).
  *
  */
 
@@ -274,9 +275,15 @@ class TestPlayerPathfindingCollisions
         let isHorizontal = Math.abs(deltaX) >= Math.abs(deltaY);
         let arrowKey = isHorizontal ? (0 < deltaX ? 'ArrowRight' : 'ArrowLeft') : (0 < deltaY ? 'ArrowDown' : 'ArrowUp');
         await Navigation.walkInDirection(page, arrowKey, PlayerMovementCases.WALK_MS);
+        let previousPositions = [];
         let settled = await RoomMovementApi.collectTrail(
             fetchPlayers,
-            (players) => context.isStill(players.first) && context.isStill(players.second),
+            (players) => {
+                let positions = [players.first.x, players.first.y, players.second.x, players.second.y];
+                let arePositionsKept = sc.toJsonString(previousPositions) === sc.toJsonString(positions);
+                previousPositions = positions;
+                return arePositionsKept && context.isStill(players.first) && context.isStill(players.second);
+            },
             context.navTimeout
         );
         await screenshots.capture(page, 'players-collision-done');

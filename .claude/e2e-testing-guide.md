@@ -282,8 +282,10 @@ positions, and the case starts from known values. Never chase a moving object ac
 a body the path finder grid does not know (a tree, another object) blocks the player and the case fails by chance.
 
 - `POST /api/e2e/room-objects/place-enemy` (`{roomName, sessionId, enemyKey, enemyLife}`,
-  `tests/e2e/helpers/room-enemy-placement.js`) - restores the first enemy of that key or asset key, stops its random
-  movement, places it on the first walkable position around the player (40px right, left, down and up, then the 40px
+  `tests/e2e/helpers/room-enemy-placement.js`) - holds every moving object of the room that is not an enemy on its
+  original tile until the next reset (`RoomEnemyPlacement.holdMovingObjects`: the forest quest NPC walks over the tiles
+  next to the forest entrance and pushed the placed enemies away by chance), restores the first enemy of that key or
+  asset key, stops its random movement, places it on the first walkable position around the player (40px right, left, down and up, then the 40px
   diagonals, then 32px right, left, down and up: all inside the 50px `attackShort` range) where its body does not
   overlap any colliding body of the room, the player body included
   (`RoomObjectsState.findAttackPosition`: the enemies restored on random respawn tiles, the trees, the walls), since an

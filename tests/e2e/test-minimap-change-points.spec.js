@@ -6,8 +6,8 @@
  * customData overridden on the server): every stored change point of the room has its marker on the center of its tile,
  * below the player marker and only drawn by the minimap camera, and the next room shows only its own ones. Each option
  * (showChangePoints, changePointsColor and changePointsRadius) comes from the room customData minimap options, then from
- * the system configuration, and with none of them the markers are hidden and their look is the default one. Every case
- * ends with no page error.
+ * the system configuration, and with none of them the markers are hidden and their look is the default one (a missing
+ * option is removed from the running server and from the initial client config). Every case ends with no page error.
  *
  */
 
@@ -15,6 +15,7 @@ const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { ChangePointsSteps } = require('./helpers/change-points-steps');
 const { E2eSeedAndRestoreApi } = require('./helpers/e2e-seed-and-restore-api');
+const { InitialClientConfig } = require('./helpers/initial-client-config');
 const { Login } = require('./helpers/login');
 const { SecurityApi } = require('./helpers/security-api');
 const { TimeConstants } = require('./helpers/time-constants');
@@ -25,7 +26,7 @@ let expect = BaseE2eTest.expect;
 class TestMinimapChangePoints
 {
 
-    static OPTIONS_PATH = 'client/ui/minimap/';
+    static OPTIONS_PATH = 'client/ui/minimap';
     static REMOVED = null;
     static HIDDEN = false;
     static DEFAULT_LOOK = {color: 0xffcc00, radius: 3};
@@ -115,8 +116,14 @@ class TestMinimapChangePoints
 
     static async storeSystemOptions(context, options)
     {
+        await InitialClientConfig.merge(
+            context.page,
+            TestMinimapChangePoints.OPTIONS_PATH,
+            {},
+            Object.keys(options).filter((optionKey) => TestMinimapChangePoints.REMOVED === options[optionKey])
+        );
         for(let optionKey of Object.keys(options)){
-            let optionPath = TestMinimapChangePoints.OPTIONS_PATH+optionKey;
+            let optionPath = TestMinimapChangePoints.OPTIONS_PATH+'/'+optionKey;
             if(TestMinimapChangePoints.REMOVED === options[optionKey]){
                 await E2eSeedAndRestoreApi.removeConfig(context.gameConfig, context.e2eGroup, optionPath);
                 continue;
@@ -157,13 +164,6 @@ class TestMinimapChangePoints
         return markers.sort((markerA, markerB) => markerA.y - markerB.y || markerA.x - markerB.x);
     }
 
-    static async fetchStoredTiles(gameConfig, roomName)
-    {
-        let topology = await ChangePointsSteps.loadTopology(gameConfig);
-        return topology.changePoints.filter(row => topology.roomsIds[roomName] === Number(row.room_id))
-            .map(row => Number(row.tile_index));
-    }
-
     static mapExpectedMarkers(storedTiles, minimap, look)
     {
         return storedTiles.map(tileIndex => ({
@@ -186,7 +186,10 @@ class TestMinimapChangePoints
             {timeout: TimeConstants.SCENE_LOAD}
         );
         let minimap = await context.page.evaluate(TestMinimapChangePoints.READ_MINIMAP);
-        let storedTiles = await TestMinimapChangePoints.fetchStoredTiles(context.gameConfig, roomName);
+        let topology = await ChangePointsSteps.loadTopology(context.gameConfig);
+        let storedTiles = topology.changePoints.filter(
+            row => topology.roomsIds[roomName] === Number(row.room_id)
+        ).map(row => Number(row.tile_index));
         expect(storedTiles.length, roomName+' has stored change points').toBeGreaterThan(0);
         expect(minimap.hasPlayerMarker, roomName+' shows the player marker').toBe(true);
         expect(
