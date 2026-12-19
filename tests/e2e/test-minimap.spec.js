@@ -5,8 +5,8 @@
  * Tests the minimap box of the game page (exclusive group, the sample minimap is a round map with its circle): the open
  * button shows the minimap camera and its circle and the close button hides them again; the player marker follows the
  * player walk on the map image; a closed minimap stays hidden in the next room and an open one is shown open in the next
- * room; and with the minimap disabled by config the next room finishes its fade in and ends the scene
- * change.
+ * room, in the same place next to its close button; and with the minimap disabled by config the next room finishes its
+ * fade in and ends the scene change.
  *
  */
 
@@ -33,6 +33,12 @@ class TestMinimap
         cameraVisible: Boolean(minimap?.minimapCamera?.visible),
         circleVisible: Boolean(minimap?.circle?.visible)
     })).pop();
+    static READ_PLACE = () => [window.reldens.getActiveScene().minimap].map((minimap) => [
+        minimap.minimapCamera.x,
+        minimap.minimapCamera.y,
+        minimap.circle.x,
+        minimap.circle.y
+    ].map((position) => Math.round(position))).pop();
     static READ_MARKER_OFFSET = () => [window.reldens.getActiveScene().minimap].map((minimap) => [
         minimap.playerMarker.x - minimap.mapOrigin.x - window.reldens.getCurrentPlayerAnimation().x * minimap.mapScale,
         minimap.playerMarker.y - minimap.mapOrigin.y - window.reldens.getCurrentPlayerAnimation().y * minimap.mapScale
@@ -133,9 +139,14 @@ class TestMinimap
         let player = await TestMinimap.enter(context);
         await player.page.click(Selectors.hud.minimapOpen);
         await TestMinimap.expectMinimapState(player.page, TestMinimap.OPEN_STATE, 'The minimap is open in the town');
+        let townPlace = await player.page.evaluate(TestMinimap.READ_PLACE);
         await TeamSteps.changeScene(context, player, Login.TOWN_ROOM_NAME, Login.FOREST_ROOM_NAME);
         await TestMinimap.waitForMinimap(player.page);
         await TestMinimap.expectMinimapState(player.page, TestMinimap.OPEN_STATE, 'The open minimap is shown in the next room');
+        expect(
+            await player.page.evaluate(TestMinimap.READ_PLACE),
+            'The open minimap keeps its place next to the close button in the next room'
+        ).toEqual(townPlace);
         await player.page.click(Selectors.hud.minimapClose);
         await TestMinimap.expectMinimapState(player.page, TestMinimap.CLOSED_STATE, 'The close button hides it in the next room');
     }
