@@ -4,9 +4,10 @@
  *
  * Tests how a placed forest enemy battle goes on and ends (CombatSkillCasting places it next to the player with its
  * aggression held and disables every other enemy, the server starts the enemy battle in place): a hit on a player that
- * keeps life lowers the HUD, live and stored life and the enemy keeps hitting; a hit that kills the player ends the
- * enemy battle (the enemy actions limited for the group to its own skill, so the counted hits are never those of the
- * default skill it picks at random), the enemy walks back to its origin after the chase and hits no more; the player revived next to the
+ * keeps life lowers the HUD, live and stored life and the enemy keeps hitting (the enemy actions limited for the group to
+ * its own skill: with the default short attack, picked at random, it leaves the battle when that attack can not reach
+ * the player and there is no path to it); a hit that kills the player ends the
+ * enemy battle (the same actions limit, so the counted hits are never those of the default skill), the enemy walks back to its origin after the chase and hits no more; the player revived next to the
  * enemy that killed it (with its aggression off by a 1 pixel "interactionRadio") sees the default config game over box
  * (the title, the auto revive wait text and the revive in place message, no buttons, the forest group keeps the stored
  * death config), revives where it died with exactly its base life and the enemy waits until the player hits it; a
@@ -87,6 +88,10 @@ class TestEnemyBattleEnd
     static async runHitKeepsLifeTest(page, screenshots, gameConfig, e2eGroup, longRun)
     {
         let context = await CombatSkillCasting.prepareEnemyTarget(page, gameConfig, longRun);
+        let enemySkill = await EnemyAggressionSteps.loadEnemySkill(gameConfig, gameConfig.e2eEnemyKey);
+        await GameplayE2eStateApi.changeEnemyBattle(gameConfig, e2eGroup, context.roomName, context.bodyKey, {
+            actionsKeys: [enemySkill.key]
+        }, false);
         let lifeBefore = (await TestEnemyBattleEnd.fetchPlayer(context)).life;
         await EnemyAggressionSteps.startEnemyBattle(context);
         await expect.poll(

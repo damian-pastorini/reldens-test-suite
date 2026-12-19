@@ -13,6 +13,8 @@
 class InitialClientConfig
 {
 
+    static ENGINE_PATH = 'client/general/engine';
+
     static async override(page, configPath, value)
     {
         let pathKeys = configPath.split('/');

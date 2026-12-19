@@ -6,9 +6,9 @@
  * stopping, the own player placed by the server without movement, another player walking and placed as the first
  * client sees it, a town object placed and walking back to its original tile, a bullet flying to its target (rendering
  * its texture) and the player walking in the room it entered through a change point. Every recorded frame must follow
- * the interpolation of its entry (the real Phaser Linear step with the configured speed while moving, the exact state
- * position once stopped), the walks must show intermediate positions, the placements must land in one frame and the
- * client must never throw. The long run only steps that show each movement on screen are in
+ * the interpolation of its entry (InterpolatedFrameExpectation), the walks must show intermediate positions, a
+ * placement closer than the interpolation maximum distance moves the sprite there and a farther one (the distance set
+ * under one tile on the client) lands it in one frame, and the client must never throw. The long run only steps that show each movement on screen are in
  * ClientInterpolationShowcase and ClientInterpolationBulletShowcase.
  *
  */
@@ -22,6 +22,8 @@ const { MovementScenario } = require('./helpers/movement-scenario');
 const { ClientInterpolationShowcase } = require('./helpers/client-interpolation-showcase');
 const { ClientInterpolationBulletShowcase } = require('./helpers/client-interpolation-bullet-showcase');
 const { ObjectInterpolationSteps } = require('./helpers/object-interpolation-steps');
+const { RoomMovementApi } = require('./helpers/room-movement-api');
+const { InitialClientConfig } = require('./helpers/initial-client-config');
 const { InterpolationFramesRecorder } = require('./helpers/interpolation-frames-recorder');
 const { TimeConstants } = require('./helpers/time-constants');
 const { Selectors } = require('./selectors');
@@ -38,6 +40,7 @@ class TestClientInterpolation
     static BULLET_TILES_DISTANCES = [4, 3];
     static OTHER_PLAYER_TILES_DISTANCE = 2;
     static WALK_TILES_DISTANCES = [3, 2];
+    static ONE_FRAME_PLACEMENTS = {interpolationMaxDistance: Navigation.TILE_SIZE - 1};
 
     static expectFrames(summary, pageErrors, label)
     {
@@ -66,9 +69,52 @@ class TestClientInterpolation
             .toBeGreaterThan(0);
     }
 
+    static async runClosePlacementTest(page, gameConfig)
+    {
+        let pageErrors = InterpolationFramesRecorder.trackPageErrors(page);
+        let context = await MovementScenario.start(page, gameConfig, false);
+        let sessionId = await page.evaluate(() => window.reldens.activeRoomEvents.room.sessionId);
+        let maxDistance = await page.evaluate(() => window.reldens.getActiveScene().interpolationMaxDistance);
+        let start = await context.fetchPlayer();
+        let targetTile = await RoomMovementApi.fetchClearLineTile(
+            gameConfig,
+            context.roomName,
+            context.playerName,
+            TestClientInterpolation.WALK_TILES_DISTANCES
+        );
+        expect(targetTile, 'A clear line of tiles starts on the player').toBeTruthy();
+        let distances = {
+            x: (targetTile[0] - start.currentCol) * Navigation.TILE_SIZE,
+            y: (targetTile[1] - start.currentRow) * Navigation.TILE_SIZE
+        };
+        expect(Math.hypot(distances.x, distances.y), 'The placement is closer than the maximum distance')
+            .toBeLessThan(maxDistance);
+        await InterpolationFramesRecorder.start(page, {players: [sessionId]});
+        let placement = await RoomMovementApi.placePlayer(
+            gameConfig,
+            context.roomName,
+            context.playerName,
+            {x: start.x + distances.x, y: start.y + distances.y}
+        );
+        let result = await InterpolationFramesRecorder.stopOnPlayerState(
+            page,
+            sessionId,
+            placement.position,
+            context.navTimeout
+        );
+        expect(result.isOnState, 'The placed player sprite ends on its server position').toBe(true);
+        TestClientInterpolation.expectFrames(result.summary, pageErrors, 'close placed player');
+        expect(result.summary.partialMoving, 'A close placement moves the sprite to its position').toBeGreaterThan(0);
+    }
+
     static async runOwnPlayerPlacementTest(page, screenshots, gameConfig, longRun)
     {
         let pageErrors = InterpolationFramesRecorder.trackPageErrors(page);
+        await InitialClientConfig.overrideBeforeEngine(
+            page,
+            InitialClientConfig.ENGINE_PATH,
+            TestClientInterpolation.ONE_FRAME_PLACEMENTS
+        );
         let context = await ClientInterpolationShowcase.startWithPlacementAnchor(page, gameConfig, longRun);
         let sessionId = await page.evaluate(() => window.reldens.activeRoomEvents.room.sessionId);
         await ClientInterpolationShowcase.prepareOwnPlacement(page, context, longRun);
@@ -94,6 +140,11 @@ class TestClientInterpolation
         test.setTimeout(TimeConstants.forLongRun(MovementScenario.TEST_TIMEOUT_MS, longRun));
         let pageErrors = InterpolationFramesRecorder.trackPageErrors(page);
         let otherPageErrors = InterpolationFramesRecorder.trackPageErrors(secondPage);
+        await InitialClientConfig.overrideBeforeEngine(
+            page,
+            InitialClientConfig.ENGINE_PATH,
+            TestClientInterpolation.ONE_FRAME_PLACEMENTS
+        );
         let context = await ClientInterpolationShowcase.startWithPlacementAnchor(page, gameConfig, longRun);
         await Login.loginRootPlayer(secondPage, gameConfig, longRun);
         await Phaser.waitForPlayerInRoomState(secondPage, TimeConstants.forLongRun(TimeConstants.SCENE_LOAD, longRun));
@@ -169,6 +220,11 @@ class TestClientInterpolation
     static async runObjectTest(page, screenshots, gameConfig, longRun)
     {
         let pageErrors = InterpolationFramesRecorder.trackPageErrors(page);
+        await InitialClientConfig.overrideBeforeEngine(
+            page,
+            InitialClientConfig.ENGINE_PATH,
+            TestClientInterpolation.ONE_FRAME_PLACEMENTS
+        );
         let context = await MovementScenario.start(page, gameConfig, longRun);
         let npc = await context.fetchNpc();
         expect(npc, 'The e2eNpcKey object must be in the town room').toBeTruthy();
@@ -279,6 +335,9 @@ class TestClientInterpolation
             });
             test('own player sprite follows the walking state frame by frame and stops on the server position', async ({ page, screenshots, gameConfig, longRun }) => {
                 await TestClientInterpolation.runOwnPlayerWalkTest(page, screenshots, gameConfig, longRun);
+            });
+            test('own player sprite moves to a server placement closer than the maximum distance', async ({ page, gameConfig }) => {
+                await TestClientInterpolation.runClosePlacementTest(page, gameConfig);
             });
             test('own player sprite lands on a server placement in one frame without stepping', async ({ page, screenshots, gameConfig, longRun }) => {
                 await TestClientInterpolation.runOwnPlayerPlacementTest(page, screenshots, gameConfig, longRun);

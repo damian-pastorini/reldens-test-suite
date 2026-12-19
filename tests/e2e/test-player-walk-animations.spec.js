@@ -11,7 +11,7 @@
  * sprite on the stopped state and stops it in the same frame), the stopped sprite ends with its animation stopped, the
  * name sprite keeps
  * the same position relative to the player sprite on every frame and the sprite depth is its Y plus its body height,
- * and the walker own camera moves in the walk direction. With the interpolation speed 1 on both clients every moving
+ * and the walker own camera moves in the walk direction. With the interpolation time 0 and the speed 1 on both clients every moving
  * frame lands the sprite on its state target, so the stopped state arrives on a sprite already on its target and still
  * stops its walk animation on every client (ISSUE #465).
  * A heal potion used while the own player walks a clear line (its life lowered first) plays its item animation
@@ -45,7 +45,6 @@ class TestPlayerWalkAnimations
 
     static WALK_DISTANCES = [4, 3, 2];
     static ANIMATIONS_PATH = 'client/players/animations';
-    static ENGINE_PATH = 'client/general/engine';
     static ONE_FRAME_SPEED = 1;
     static DIAGONAL_WALK_MS = 400;
     static CAMERA_POLL_MS = 200;
@@ -257,8 +256,8 @@ class TestPlayerWalkAnimations
             test('a walk whose sprite reaches its target before the stop ends with its animation stopped on every client', async ({ page, secondPage, gameConfig, longRun }) => {
                 await TestPlayerWalkAnimations.runWalkAnimationTest(
                     {page, secondPage, gameConfig, longRun},
-                    TestPlayerWalkAnimations.ENGINE_PATH,
-                    {interpolationSpeed: TestPlayerWalkAnimations.ONE_FRAME_SPEED}
+                    InitialClientConfig.ENGINE_PATH,
+                    {interpolationTime: 0, interpolationSpeed: TestPlayerWalkAnimations.ONE_FRAME_SPEED}
                 );
             });
             test('the own diagonal walk steps the sprite on both axes in the same frame', async ({ page, gameConfig, longRun }) => {

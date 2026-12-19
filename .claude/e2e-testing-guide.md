@@ -454,14 +454,27 @@ The client scene interpolation (`SceneDynamic.processPlayersPositionInterpolatio
 
 - `InterpolationFramesRecorder` (`tests/e2e/helpers/interpolation-frames-recorder.js`) listens to the `preupdate` and
   `postupdate` events of the active scene and records, for the tracked players, objects animations and bullets, the
-  sprite position before and after the scene update and the interpolation entry the update read (the state `x`, `y`
-  and `mov`); `summarize()` checks every frame against the real Phaser `Linear` (`node_modules/phaser/src/math/Linear.js`)
-  and the configured `client/general/engine/interpolationSpeed`: a moving entry steps the sprite and is kept, a stopped
-  entry places the sprite on the state position and ends, an entry already on the sprite position (rounded) ends
-  without moving it and a sprite without entry never moves; the players use 2 decimals and the players size offsets,
-  the objects and bullets integers; it also collects the page errors, so a client update that throws fails the spec
+  sprite position before and after the scene update, the interpolation entry the update read (the state `x`, `y` and
+  `mov`) and the times used by the update; `summarize()` checks every frame with `InterpolatedFrameExpectation`; it also
+  collects the page errors, so a client update that throws fails the spec. A player or an object is on its stopped
+  state (`waitForPlayerSpriteOnState()`, `waitForObjectOnBody()`) once its sprite is there and its entry ended
+- `InterpolatedFrameExpectation` (`tests/e2e/helpers/interpolated-frame-expectation.js`) calculates the position and the
+  entry state every frame must end with, using the real Phaser `Linear` (`node_modules/phaser/src/math/Linear.js`):
+  1. The players and the objects with `client/general/engine/interpolationTime` (100 by default): every frame moves the
+     sprite by the frame time share of the time left to reach the received position, stopped entries included, and
+     keeps the entry; once the time passes, or farther than `client/general/engine/interpolationMaxDistance` (128 by
+     default), the sprite is placed on the position and the entry ends
+  2. The bullets, and everything with the interpolation time 0, use `client/general/engine/interpolationSpeed`: a moving
+     entry steps the sprite and is kept, a stopped entry places the sprite on the state position and ends, and an entry
+     already on the sprite position (rounded) ends without moving it
+  3. A sprite without entry never moves; the players use 2 decimals and the players size offsets, the objects 2 decimals
+     with the interpolation time, the objects without it and the bullets use integers
+- A placement lands in one frame only when it is farther than the maximum distance, so the specs that check it set that
+  distance under one tile on the recording client (`InitialClientConfig.overrideBeforeEngine()` with
+  `InitialClientConfig.ENGINE_PATH`)
 - `test-client-interpolation.spec.js` (exclusive) - the own player walk (intermediate steps and the stop placed on the
-  server position), the own player placement next to the `e2eNpcKey` NPC (one frame jump, no step), another player
+  server position), the own player placed 3 (or 2) tiles away with the default maximum distance (its sprite moves
+  there), the own player placement next to the `e2eNpcKey` NPC (one frame jump, no step), another player
   walking and placed as the first client sees it, the `e2eNpcKey` NPC placed on a tile and walking back to its original
   tile, an `attackBullet` bullet flying to a passive forest enemy over a clear line of 4 (or 3) tiles
   (`RoomObjectsApi.placePlayerInLineOfObject`, the other enemies disabled before), and the walk in the forest after
@@ -481,7 +494,8 @@ The client scene interpolation (`SceneDynamic.processPlayersPositionInterpolatio
   methods inside one page evaluation with the crafted entries the real movements never create (no state, no sprite,
   no animation, already in place, the interpolation disabled, no player engine), ending with the real state so the
   sprites end where they started, and reads the depth of every map layer
-- `test-scene-interpolation-branches.spec.js` (exclusive) - asserts those branches, that every town map layer gets
+- `test-scene-interpolation-branches.spec.js` (exclusive) - asserts those branches (with the interpolation time 0, so
+  the entries use the interpolation speed), that every town map layer gets
   the `client/map/layersDepth` depth of its name, or its index plus one times the map height in pixels for the over
   player layers (a crafted map checks an over player layer at index 0), and that with `client/general/engine/clientInterpolation` overridden to `false` for the group the walking
   player sprite is placed on its state position on every state change (`PlayerEngine.updatePlayer`), with no frame
@@ -596,8 +610,9 @@ placements wait for the client sprite on the placed position, not only for the s
   grid has an extra column and row outside it) and pushed against that border with its direction, then stopped: the
   stopped server body stays inside the map and, once the client settled, the sample collideWorldBounds keeps the sprite
   body inside the world bounds and the camera is clamped on that border; with collideWorldBounds off (set before the
-  engine starts) the sprite follows the server body. A body held against a wall bounces a few pixels on every step, so
-  the server position is read after the client settled
+  engine starts) the sprite follows the server body. The server position is read after the client settled: a player
+  held against a wall stops on its surface, but with `server/rooms/world/stopOnWallSurface` off, or on a room with
+  gravity, its body bounces a few pixels on every step
 - `test-client-interpolation-observers.spec.js` (exclusive) - the bullets seen by another client of the forest: a bullet
   shot by the first player at a passive enemy and one shot by the aggressive Tree (the sample enemy with the
   attackBullet skill, its battle started by `RoomObjectsApi.startEnemyBattle()`) are recorded on the observer client
@@ -612,14 +627,17 @@ placements wait for the client sprite on the placed position, not only for the s
   sprite moves on both clients, its page closes (the other client removes its sprite without errors) or the server sets
   it disabled or dead (`GameplayE2eStateApi.setPlayerState()`): on both clients its interpolation entry ends and its
   sprite stays still for the next frames
-- `test-client-interpolation-speed.spec.js` (exclusive) - the interpolationSpeed set before the engine starts: the
-  speed 1 lands every moving frame on its state target, another value steps the sprite with that value
+- `test-client-interpolation-speed.spec.js` (exclusive) - the interpolation options set before the engine starts: with
+  the interpolationTime 0 the interpolationSpeed 1 lands every moving frame on its state target and another value steps
+  the sprite with that value, and with another interpolationTime the sprite reaches every position in that time
 - `test-client-interpolation-disabled.spec.js` (exclusive) - with the clientInterpolation config overridden off for
   the group, every frame that moves another player sprite (observer client), the town NPC sprite and a bullet sprite
   (observer client, `BulletObserverSetup`) leaves it exactly on its state with no interpolation entry
 - `test-scene-interpolation-entries.spec.js` (exclusive) - the live objects interpolation with crafted entries: a
   sprite 0.49 pixels away ends its entry in place, 0.5 pixels away keeps it and steps, and an object animation with
-  "bullet" in its key is moved by the object path
+  "bullet" in its key is moved by the object path; with the default interpolation time an object advances the same
+  distance on every crafted frame until it arrives, its stop animation waits for that frame, a position received on the
+  way restarts the time, and one farther than the maximum distance places it in one frame
 - `test-scene-tileset-animations.spec.js` (exclusive) - the town tileset animations are registered, every one is
   destroyed on the change to the forest and the forest registers its own
 - `test-player-name-sprites.spec.js` (exclusive) - the client/ui/players name options set on the first client before
@@ -632,7 +650,14 @@ placements wait for the client sprite on the placed position, not only for the s
 - `test-minimap.spec.js` (exclusive) - the sample round minimap: the open button shows the minimap camera and its
   circle and the close button hides them; the player marker follows the player walk on the minimap image (polled
   until the marker offset is zero, the marker updates one frame before the sprite interpolation); a closed minimap
-  stays hidden in the next room (one left open is closed by the room change, ISSUE #336)
+  stays hidden in the next room, and one left open is shown there in the same place, next to its close button
+- `test-minimap-change-points.spec.js` (exclusive) - the change points markers of the minimap, with the
+  `client/ui/minimap` options overridden on the server and the rooms `customData` `minimap` options stored and the rooms
+  reloaded before the login: every stored change point of the room has its marker on the center of its tile, below the
+  player marker and only drawn by the minimap camera, and the next room shows its own ones; the system color and radius,
+  and the default ones without their config rows; hidden with the system option off and with no option at all; and the
+  room options over the system ones (a room hidden, another one with its own color, a room shown with the system option
+  off or missing), without changing the other rooms
 - `test-loading-screen.spec.js` (exclusive) - the rooms loading screen with its `client/ui/loading` options overridden on
   the server and the maps files held (`LoadingScreenRecorder.holdMaps()`), so it can not end while it is checked: the
   canvas has its final size in every visible frame and the bar and texts are centered, also after a window resize; the

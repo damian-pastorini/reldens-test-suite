@@ -3,8 +3,8 @@
  * Reldens - Object Interpolation Steps
  *
  * The town NPC placement and walk back recorded frame by frame on a client (the client that walks or another client
- * of the room): the NPC is placed on a walkable tile next to its original tile, its sprite must land there in one
- * frame, and it walks back to its original tile with its sprite stepping toward the moving body and ending on the
+ * of the room, with its interpolation maximum distance set under one tile): the NPC is placed on a walkable tile next to
+ * its original tile, its sprite must land there in one frame, and it walks back to its original tile with its sprite stepping toward the moving body and ending on the
  * stopped body. The long run steps that show the movement are in ClientInterpolationShowcase.
  *
  */

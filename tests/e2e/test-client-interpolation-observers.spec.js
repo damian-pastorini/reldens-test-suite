@@ -14,7 +14,8 @@
  * directions, so its sprite renders and plays the texture and animation of the direction it flies to (the shooter is
  * placed in line with the enemy). The town NPC placed
  * next to its original tile and walking back (ObjectInterpolationSteps, driven while the second player is in the town)
- * is recorded on the first player client. The same NPC, its random movement paused, walked with its area grid to a
+ * is recorded on the second player client, its interpolation maximum distance set under one tile, so the placement lands
+ * in one frame. The same NPC, its random movement paused, walked with its area grid to a
  * walkable tile of its area before the second player logs in, is created on the joining client on its current body
  * position, and after its next walk both clients show it on its body.
  *
@@ -27,7 +28,9 @@ const { BulletObserverSetup } = require('./helpers/bullet-observer-setup');
 const { MovementScenario } = require('./helpers/movement-scenario');
 const { RoomObjectsApi } = require('./helpers/room-objects-api');
 const { GameplayE2eStateApi } = require('./helpers/gameplay-e2e-state-api');
+const { InitialClientConfig } = require('./helpers/initial-client-config');
 const { InterpolationFramesRecorder } = require('./helpers/interpolation-frames-recorder');
+const { Navigation } = require('./helpers/navigation');
 const { ObjectInterpolationSteps } = require('./helpers/object-interpolation-steps');
 const { RoomMovementApi } = require('./helpers/room-movement-api');
 const { WalkableTileLocator } = require('./helpers/walkable-tile-locator');
@@ -146,6 +149,11 @@ class TestClientInterpolationObservers
     {
         let walkContext = await MovementScenario.start(context.page, context.gameConfig, context.longRun);
         let pageErrors = InterpolationFramesRecorder.trackPageErrors(context.secondPage);
+        await InitialClientConfig.overrideBeforeEngine(
+            context.secondPage,
+            InitialClientConfig.ENGINE_PATH,
+            {interpolationMaxDistance: Navigation.TILE_SIZE - 1}
+        );
         await Login.loginRootPlayer(context.secondPage, context.gameConfig, context.longRun);
         let npc = await walkContext.fetchNpc();
         expect(npc, 'The e2eNpcKey object must be in the town room').toBeTruthy();
