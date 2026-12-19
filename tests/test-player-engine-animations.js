@@ -8,7 +8,9 @@
  * state skips the animation, with it off a walk right plays the right animation and a sprite on its state plays
  * nothing), and a dead or disabled player never plays one. The
  * position animation update without sprite, state or player id and the interpolation on with no entries return
- * without moving the sprite, and the update with the interpolation on only stores the entry of a shown player.
+ * without moving the sprite, and the update with the interpolation on only stores the entry of a shown player and the
+ * time it was received. A stopped state stops the walk animation, unless the sprite is still on its way to the received
+ * position.
  *
  */
 
@@ -132,17 +134,42 @@ class TestPlayerEngineAnimations extends BaseTest
     {
         await this.test('the update stores the interpolation entry of a shown player only and never moves its sprite', async () => {
             let engine = this.createEngine({});
-            engine.scene = {clientInterpolation: true, interpolatePlayersPosition: {}};
+            engine.scene = {clientInterpolation: true, interpolatePlayersPosition: {}, lastPositionsTime: 0};
             let sprite = {x: 90, y: 100};
             let player = {state: {x: 100, y: 100, dir: GameConst.RIGHT, mov: true}};
             engine.players = {'session-a': sprite};
             engine.updatePlayer('session-b', player);
-            this.assert.deepStrictEqual(engine.scene.interpolatePlayersPosition, {});
+            this.assert.deepStrictEqual(
+                [engine.scene.interpolatePlayersPosition, engine.scene.lastPositionsTime],
+                [{}, 0]
+            );
+            let updateTime = performance.now();
             engine.updatePlayer('session-a', player);
             this.assert.deepStrictEqual(
                 [engine.scene.interpolatePlayersPosition['session-a'], sprite.x, sprite.y],
                 [player.state, 90, 100]
             );
+            this.assert.ok(updateTime <= engine.scene.lastPositionsTime, 'The received position time is stored');
+        });
+    }
+
+    async testTheStopWaitsUntilTheSpriteArrives()
+    {
+        await this.test('a stopped state stops the walk animation only when the sprite arrived to its position', async () => {
+            let engine = this.createEngine({});
+            let stopCases = [
+                {state: {mov: true}, target: undefined, expected: [0, undefined]},
+                {state: {mov: true}, target: {isReached: true}, expected: [0, undefined]},
+                {state: {mov: false}, target: {isReached: false}, expected: [0, undefined]},
+                {state: {mov: false}, target: {isReached: true}, expected: [1, false]},
+                {state: {mov: false}, target: undefined, expected: [1, false]}
+            ];
+            for(let stopCase of stopCases){
+                let stopCalls = [];
+                let sprite = {anims: {stop: () => stopCalls.push(sprite)}, interpolationTarget: stopCase.target};
+                engine.stopPlayerAnimation(sprite, stopCase.state);
+                this.assert.deepStrictEqual([stopCalls.length, sprite.mov], stopCase.expected);
+            }
         });
     }
 
