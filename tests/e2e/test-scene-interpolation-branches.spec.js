@@ -5,7 +5,8 @@
  * Tests the client scene interpolation (SceneDynamic) branches the real movements never reach, calling the live scene
  * methods with crafted entries (SceneInterpolationProbe): the entries without state, sprite or animation are kept
  * without moving anything, the entries already on the sprite position end without moving it, a moving entry steps the
- * sprite with the real Phaser Linear function and the configured speed (2 decimals and the players size offsets for
+ * sprite with the real Phaser Linear function and the configured speed (the interpolation time set to 0, so the speed
+ * is used; 2 decimals and the players size offsets for
  * the players, integers for the objects and bullets), a stopped entry places the sprite on the state position, the
  * disabled client interpolation and the missing player engine move nothing. It also checks the depth the scene gives
  * to every town map layer: the below player and change points depths from the config and the over player depth from
@@ -27,7 +28,9 @@ const { Login } = require('./helpers/login');
 const { Navigation } = require('./helpers/navigation');
 const { Phaser } = require('./helpers/phaser');
 const { E2eSeedAndRestoreApi } = require('./helpers/e2e-seed-and-restore-api');
+const { InitialClientConfig } = require('./helpers/initial-client-config');
 const { InterpolationFramesRecorder } = require('./helpers/interpolation-frames-recorder');
+const { InterpolatedFrameExpectation } = require('./helpers/interpolated-frame-expectation');
 const { SceneInterpolationProbe } = require('./helpers/scene-interpolation-probe');
 const { LongRunShowcase } = require('./helpers/long-run-showcase');
 const { ClientInterpolationShowcase } = require('./helpers/client-interpolation-showcase');
@@ -83,7 +86,7 @@ class TestSceneInterpolationBranches
 
     static expectPlayersBranches(results)
     {
-        let precision = InterpolationFramesRecorder.PLAYER_PRECISION;
+        let precision = InterpolatedFrameExpectation.PLAYER_PRECISION;
         expect(results.withoutEntries, 'Without entries the players interpolation must do nothing').toBe(false);
         expect(results.missing.returned).toBe(true);
         expect(results.missing.keys, 'The entries without state or sprite must be kept')
@@ -93,7 +96,7 @@ class TestSceneInterpolationBranches
         expect(results.current.returned).toBe(true);
         expect(results.current.isEntryKept, 'An entry already on the sprite position must end').toBe(false);
         expect(results.current.sprite, 'An entry already on the sprite position must not move it').toEqual(results.start);
-        let movingPosition = InterpolationFramesRecorder.interpolatedPosition(
+        let movingPosition = InterpolatedFrameExpectation.interpolatedPosition(
             results.start,
             {x: results.moving.state.x - results.leftOff, y: results.moving.state.y - results.topOff},
             results.interpolationSpeed,
@@ -109,7 +112,7 @@ class TestSceneInterpolationBranches
         expect(results.stopped.returned).toBe(true);
         expect(results.stopped.isEntryKept, 'A stopped entry must end').toBe(false);
         expect(results.stopped.sprite, 'A stopped entry must place the sprite on the state position').toEqual(
-            InterpolationFramesRecorder.placedPosition(
+            InterpolatedFrameExpectation.placedPosition(
                 {x: results.stopped.state.x - results.leftOff, y: results.stopped.state.y - results.topOff},
                 precision
             )
@@ -120,7 +123,7 @@ class TestSceneInterpolationBranches
 
     static expectObjectsBranches(results, objectKey)
     {
-        let precision = InterpolationFramesRecorder.OBJECT_PRECISION;
+        let precision = InterpolatedFrameExpectation.OBJECT_PRECISION;
         expect(results.withoutEntries, 'Without entries the objects interpolation must do nothing').toBe(false);
         expect(results.notBullet, 'An object key is not a bullet').toBe(false);
         expect(results.bulletWithoutEntry, 'A bullet without entry must not move').toBe(false);
@@ -135,7 +138,7 @@ class TestSceneInterpolationBranches
         expect(results.current.keys, 'The entries already on the sprite position must end').toEqual([]);
         expect(results.current.bullet, 'A bullet already on its body position must not move').toEqual(results.bulletStart);
         expect(results.current.object, 'An object already on its body position must not move').toEqual(results.start);
-        let objectPosition = InterpolationFramesRecorder.interpolatedPosition(
+        let objectPosition = InterpolatedFrameExpectation.interpolatedPosition(
             results.start,
             results.moving.objectState,
             results.interpolationSpeed,
@@ -145,7 +148,7 @@ class TestSceneInterpolationBranches
         expect(results.moving.keys, 'The moving entries must be kept')
             .toEqual([TestSceneInterpolationBranches.PROBE_BULLET_KEY, objectKey]);
         expect(results.moving.bullet, 'A moving bullet must step with the Linear interpolation').toEqual(
-            InterpolationFramesRecorder.interpolatedPosition(
+            InterpolatedFrameExpectation.interpolatedPosition(
                 results.bulletStart,
                 results.moving.bulletState,
                 results.interpolationSpeed,
@@ -158,7 +161,7 @@ class TestSceneInterpolationBranches
         expect(results.stopped.returned).toBe(true);
         expect(results.stopped.keys, 'The stopped entries must end').toEqual([]);
         expect(results.stopped.bullet, 'A stopped bullet must be placed on its body position')
-            .toEqual(InterpolationFramesRecorder.placedPosition(results.moving.bulletState, precision));
+            .toEqual(InterpolatedFrameExpectation.placedPosition(results.moving.bulletState, precision));
         expect(results.stopped.object, 'A stopped object must be placed on its body position')
             .toEqual({x: results.stopped.body.x, y: results.stopped.body.y});
         expect(results.stopped.objectSprite, 'The stopped object sprite must follow its animation')
@@ -168,6 +171,7 @@ class TestSceneInterpolationBranches
     static async runBranchesTest(page, screenshots, gameConfig, e2eGroup, longRun)
     {
         let pageErrors = InterpolationFramesRecorder.trackPageErrors(page);
+        await InitialClientConfig.overrideBeforeEngine(page, InitialClientConfig.ENGINE_PATH, {interpolationTime: 0});
         await SceneInterpolationShowcase.enableCurrentPlayerName(gameConfig, e2eGroup, longRun);
         let context = await MovementScenario.start(page, gameConfig, longRun);
         expect(context.npcKey, 'e2eNpcKey must be configured').toBeTruthy();
@@ -271,7 +275,7 @@ class TestSceneInterpolationBranches
         );
         let summary = InterpolationFramesRecorder.summarize(
             await InterpolationFramesRecorder.stop(page),
-            InterpolationFramesRecorder.PLAYER_KIND
+            InterpolatedFrameExpectation.PLAYER_KIND
         );
         let positions = await page.evaluate((playerKey) => {
             let scene = window.reldens.getActiveScene();
