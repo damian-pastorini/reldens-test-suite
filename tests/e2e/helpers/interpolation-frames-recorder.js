@@ -3,32 +3,24 @@
  * Reldens - Interpolation Frames Recorder
  *
  * Records, on every frame of the active scene, the sprites of the tracked players, objects animations and bullets
- * before the scene update (with the interpolation entry the update reads: the state x, y and mov) and after it, so the
- * client interpolation is verified frame by frame against the real Phaser Linear function: a moving entry moves the
- * sprite by the configured interpolation speed from its last position and keeps the entry, a stopped entry places the
- * sprite on the state position and ends the entry, an entry whose target (for the players the state minus the size
- * offsets, ISSUE #462) is already the sprite position ends (an object without moving it, a player still runs its last
- * interpolation step or placement, so its stopped state stops the animation, ISSUE #465) and a sprite without entry is
- * never moved by the update. The players positions are rounded to 2 decimals and use the
- * players size offsets, the objects and bullets positions are rounded to integers. Every frame also keeps the texture
- * its sprite renders while it is visible, so a bullet flying with a missing texture or hidden fails the spec, the
+ * before the scene update (with the interpolation entry the update reads: the state x, y and mov, the interpolation
+ * target the sprite had and the time of the last received positions) and after it (with the frame time the update used),
+ * so the client interpolation is verified frame by frame against the position and the entry state calculated by
+ * InterpolatedFrameExpectation. Every frame also keeps the texture its sprite renders while it is visible, so a bullet flying with a missing texture or hidden fails the spec, the
  * animation its sprite is playing (collected in the summary, so a bullet that never plays its animation fails), and for
  * the objects whether the sprite depth is the object Y plus the sprite height (counted in the summary). The page
  * errors are collected, so a failing client update (like a missing import) fails the spec. The stopped recording also
- * keeps the bullets still flying, and the bullets flight wait answers false when no bullet flew and ended in time.
+ * keeps the bullets still flying, and the bullets flight wait answers false when no bullet flew and ended in time. A
+ * player or an object is on its stopped state once its sprite is there and its interpolation entry ended.
  *
  */
 
 const { projectRequire } = require('../../project-require');
-const Linear = projectRequire('./node_modules/phaser/src/math/Linear');
+const { InterpolatedFrameExpectation } = require('./interpolated-frame-expectation');
 const { Logger, sc } = projectRequire('@reldens/utils');
 
 class InterpolationFramesRecorder
 {
-
-    static PLAYER_KIND = 'player';
-    static PLAYER_PRECISION = 2;
-    static OBJECT_PRECISION = 0;
 
     static trackPageErrors(page)
     {
@@ -45,6 +37,7 @@ class InterpolationFramesRecorder
             let recorder = {scene, frames: [], pendingFrames: []};
             let readPosition = (sprite) => sprite ? {x: sprite.x, y: sprite.y} : false;
             let readEntry = (entry) => entry ? {x: entry.x, y: entry.y, mov: Boolean(entry.mov)} : false;
+            let readPreviousTarget = (target) => target ? Object.assign({}, target) : false;
             let readRenderedTexture = (sprite) => sprite?.visible && 0 < sprite.alpha ? sprite.texture?.key : false;
             let readPlayingAnimation = (sprite) => sprite?.anims?.isPlaying ? sprite.anims.currentAnim?.key : false;
             let isObjectDepthByY = (target) => 'object' !== target.kind || !target.sprite?.sceneSprite
@@ -73,7 +66,9 @@ class InterpolationFramesRecorder
                 recorder.pendingFrames = fetchTargets().map(target => ({
                     target,
                     before: readPosition(target.sprite),
-                    entry: readEntry(target.entries[target.key])
+                    entry: readEntry(target.entries[target.key]),
+                    previousTarget: readPreviousTarget(target.sprite?.interpolationTarget),
+                    lastPositionsTime: scene.lastPositionsTime
                 }));
             };
             let recordFrame = (pendingFrame) => {
@@ -88,6 +83,10 @@ class InterpolationFramesRecorder
                     key: target.key,
                     before: pendingFrame.before,
                     entry: pendingFrame.entry,
+                    previousTarget: pendingFrame.previousTarget,
+                    lastPositionsTime: pendingFrame.lastPositionsTime,
+                    frameTime: scene.interpolationFrameTime,
+                    frameDelta: scene.interpolationFrameDelta,
                     after,
                     isEntryKept: Boolean(target.entries[target.key]),
                     renderedTexture: readRenderedTexture(target.sprite),
@@ -123,6 +122,8 @@ class InterpolationFramesRecorder
                 frames: recorder.frames,
                 flyingBullets: Object.keys(window.reldens.getFeature('objects').bullets),
                 interpolationSpeed: recorder.scene.interpolationSpeed,
+                interpolationTime: recorder.scene.interpolationTime,
+                interpolationMaxDistance: recorder.scene.interpolationMaxDistance,
                 leftOff: recorder.scene.player.leftOff,
                 topOff: recorder.scene.player.topOff
             };
@@ -141,58 +142,6 @@ class InterpolationFramesRecorder
             Logger.error('The bullets flight did not end in '+timeout+'ms.', error.message);
         }
         return isFlightEnded;
-    }
-
-    static expectFrame(frame, recording)
-    {
-        if(!frame.entry){
-            return {step: 'none', after: frame.before, isEntryKept: false};
-        }
-        let isPlayer = InterpolationFramesRecorder.PLAYER_KIND === frame.kind;
-        let precision = isPlayer ? InterpolationFramesRecorder.PLAYER_PRECISION : InterpolationFramesRecorder.OBJECT_PRECISION;
-        let target = {
-            x: frame.entry.x - (isPlayer ? recording.leftOff : 0),
-            y: frame.entry.y - (isPlayer ? recording.topOff : 0)
-        };
-        let placedPosition = InterpolationFramesRecorder.placedPosition(target, precision);
-        let interpolated = InterpolationFramesRecorder.interpolatedPosition(
-            frame.before,
-            target,
-            recording.interpolationSpeed,
-            precision
-        );
-        if(Math.round(frame.before.x) === Math.round(target.x) && Math.round(frame.before.y) === Math.round(target.y)){
-            return {
-                step: 'current',
-                after: isPlayer ? (frame.entry.mov ? interpolated : placedPosition) : frame.before,
-                isEntryKept: false
-            };
-        }
-        if(!frame.entry.mov){
-            return {step: 'placed', after: placedPosition, isEntryKept: false};
-        }
-        return {
-            step: 'moving',
-            after: interpolated,
-            isEntryKept: true,
-            isPartial: placedPosition.x !== frame.after.x || placedPosition.y !== frame.after.y
-        };
-    }
-
-    static interpolatedPosition(currentPosition, targetPosition, interpolationSpeed, precision)
-    {
-        return {
-            x: sc.roundToPrecision(Linear(currentPosition.x, targetPosition.x, interpolationSpeed), precision),
-            y: sc.roundToPrecision(Linear(currentPosition.y, targetPosition.y, interpolationSpeed), precision)
-        };
-    }
-
-    static placedPosition(targetPosition, precision)
-    {
-        return {
-            x: sc.roundToPrecision(targetPosition.x, precision),
-            y: sc.roundToPrecision(targetPosition.y, precision)
-        };
     }
 
     static summarize(recording, kind)
@@ -218,7 +167,7 @@ class InterpolationFramesRecorder
             if(frame.playingAnimation && !summary.playedAnimations.includes(frame.playingAnimation)){
                 summary.playedAnimations.push(frame.playingAnimation);
             }
-            let expected = InterpolationFramesRecorder.expectFrame(frame, recording);
+            let expected = InterpolatedFrameExpectation.expectFrame(frame, recording);
             let isExpected = expected.after.x === frame.after.x
                 && expected.after.y === frame.after.y
                 && expected.isEntryKept === frame.isEntryKept;
@@ -249,9 +198,10 @@ class InterpolationFramesRecorder
         return await (await page.waitForFunction((args) => {
             let room = window.reldens.activeRoomEvents.room;
             let playerSchema = room?.state?.players?.get(args.sessionId);
-            let playerEngine = window.reldens.getActiveScene()?.player;
+            let scene = window.reldens.getActiveScene();
+            let playerEngine = scene?.player;
             let playerSprite = playerEngine?.players?.[args.sessionId];
-            if(!playerSchema || !playerSprite || playerSchema.state.mov){
+            if(!playerSchema || !playerSprite || playerSchema.state.mov || scene.interpolatePlayersPosition[args.sessionId]){
                 return false;
             }
             if(args.position && (args.position.x !== playerSchema.state.x || args.position.y !== playerSchema.state.y)){
@@ -290,7 +240,7 @@ class InterpolationFramesRecorder
             isOnState: await InterpolationFramesRecorder.waitForPlayerSpriteOnState(page, sessionId, position, timeout),
             summary: InterpolationFramesRecorder.summarize(
                 await InterpolationFramesRecorder.stop(page),
-                InterpolationFramesRecorder.PLAYER_KIND
+                InterpolatedFrameExpectation.PLAYER_KIND
             )
         };
     }
@@ -299,8 +249,9 @@ class InterpolationFramesRecorder
     {
         return await (await page.waitForFunction((args) => {
             let bodyState = window.reldens.activeRoomEvents.room?.state?.bodies?.get(args.objectKey);
-            let animation = window.reldens.getActiveScene()?.objectsAnimations?.[args.objectKey];
-            if(!bodyState || !animation || bodyState.mov){
+            let scene = window.reldens.getActiveScene();
+            let animation = scene?.objectsAnimations?.[args.objectKey];
+            if(!bodyState || !animation || bodyState.mov || scene.interpolateObjectsPositions[args.objectKey]){
                 return false;
             }
             if(args.position && (args.position.x !== bodyState.x || args.position.y !== bodyState.y)){
