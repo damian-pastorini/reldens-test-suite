@@ -6,7 +6,8 @@
  * full stats (or to the given life, so a single hit kills it), its random movement is stopped and its body is placed on
  * the first free attack position around the player (RoomAnchoredPlacement, the player itself moved to the closest free
  * tile pair when nothing fits where it stands), so the combat specs attack the same enemy body on the same position
- * instead of chasing it across the room;
+ * instead of chasing it across the room; every placement first holds the moving objects of the room that are not enemies
+ * (the NPCs with random movement) on their original tile until the next reset, so none pushes the placed enemy away;
  * the placement can hold the enemy aggression (it counts as in battle with that player, so an aggressive enemy does not
  * start the battle and chase the player from its respawn area before the player attacks it, the attack starts it);
  * the enemy attack places the enemy the same way and starts its battle with the player, so the specs that need a hit
@@ -24,7 +25,9 @@ const { projectRequire } = require('../../project-require');
 const { RoomObjectsState } = require('./room-objects-state');
 const { RoomAnchoredPlacement } = require('./room-anchored-placement');
 const { RoomEnemiesReset } = require('./room-enemies-reset');
+const { RoomMovementState } = require('./room-movement-state');
 const { GameConst } = projectRequire('./lib/game/constants');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
 const { Logger, sc } = projectRequire('@reldens/utils');
 
 class RoomEnemyPlacement
@@ -96,6 +99,17 @@ class RoomEnemyPlacement
         return {playerSchema, enemyObject};
     }
 
+    static holdMovingObjects(room)
+    {
+        for(let roomObject of RoomObjectsState.fetchObjectsWithState(room)){
+            if(ObjectsConst.TYPE_ENEMY === roomObject.type || !RoomObjectsState.stopRandomMovement(roomObject)){
+                continue;
+            }
+            let objectBody = roomObject.objectBody.updateCurrentPoints();
+            RoomMovementState.placeObjectOnTile(room, roomObject.key, objectBody.originalCol, objectBody.originalRow);
+        }
+    }
+
     static async placeEnemyNextToPlayer(
         room,
         playerName,
@@ -111,6 +125,7 @@ class RoomEnemyPlacement
         }
         let playerSchema = found.playerSchema;
         let enemyObject = found.enemyObject;
+        RoomEnemyPlacement.holdMovingObjects(room);
         let placement = RoomAnchoredPlacement.findAnchoredPlacement(
             room,
             playerSchema.physicalBody,
