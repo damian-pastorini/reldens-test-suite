@@ -2,15 +2,18 @@
  *
  * Reldens - Parallel Spec Groups
  *
- * The e2e specs groups. Every group is a Playwright project with one worker, so its specs run one after the other, it
+ * The e2e specs groups. Every group is a Playwright project, its specs run one after the other and so do the groups, it
  * logs in with its own test users set and its players start in its own room (the players reset places them on the
- * default return point of that room), so the groups never share a player or a room and run at the same time. The specs
+ * default return point of that room), so the groups never share a player or a room. The specs
  * that change the server wide state (the security limits, the bans, the address lists and any config value, which is
  * one server config read by every group and sent to every client that logs in), create players or use more than one
  * room run in the exclusive group, after every other group ended, and its players reset restores every room.
  * The users set 0 is the one configured in tests/config.json (root, root2 and root3), the next sets add the user number
  * to the base names (root4 to root6 and ImRoot4 to ImRoot6 for the set 1), those users are created on the setup as a
  * copy of the users set 0 (TestUsersSetup). The specs of every group are listed in ParallelSpecGroupsList.
+ * Every group is marked with the kind of its tests: the complete tests run in the game rooms with everything alive (the
+ * NPCs walk, the aggressive enemies attack) and the isolated tests run in a room that holds only what each one tests. A
+ * run without flags executes only the complete tests, --isolated only the isolated ones and --with-isolated both.
  *
  */
 
@@ -28,6 +31,30 @@ class ParallelSpecGroups
     static DEFAULT_PLAYER_NAME = 'ImRoot';
     static SPECS_EXTENSION = '.spec.js';
     static GROUPS = ParallelSpecGroupsList;
+    static TESTS_KINDS_ENV = 'RELDENS_E2E_TESTS_KINDS';
+    static COMPLETE_KIND = 'complete';
+    static ISOLATED_KIND = 'isolated';
+
+    static applyTestsKinds(runArgs)
+    {
+        let testsKinds = runArgs.includes('--isolated')
+            ? [ParallelSpecGroups.ISOLATED_KIND]
+            : [ParallelSpecGroups.COMPLETE_KIND];
+        if(runArgs.includes('--with-isolated')){
+            testsKinds = [ParallelSpecGroups.COMPLETE_KIND, ParallelSpecGroups.ISOLATED_KIND];
+        }
+        process.env[ParallelSpecGroups.TESTS_KINDS_ENV] = testsKinds.join(',');
+        return testsKinds;
+    }
+
+    static fetchRunGroupsKeys()
+    {
+        return Object.keys(ParallelSpecGroups.GROUPS).filter(
+            groupKey => sc.get(process.env, ParallelSpecGroups.TESTS_KINDS_ENV, ParallelSpecGroups.COMPLETE_KIND)
+                .split(',')
+                .includes(ParallelSpecGroups.GROUPS[groupKey].testsKind)
+        );
+    }
 
     static fetchGroup(groupKey)
     {
@@ -94,14 +121,12 @@ class ParallelSpecGroups
 
     static buildProjects()
     {
-        return Object.keys(ParallelSpecGroups.GROUPS).map(groupKey => ({
+        return ParallelSpecGroups.fetchRunGroupsKeys().map((groupKey, groupOrder, runGroupsKeys) => ({
             name: groupKey,
             testMatch: ParallelSpecGroups.GROUPS[groupKey].specs.map(specFile => '**/'+specFile),
             workers: 1,
-            dependencies: ParallelSpecGroups.EXCLUSIVE_GROUP === groupKey
-                ? Object.keys(ParallelSpecGroups.GROUPS).filter(
-                    dependencyKey => ParallelSpecGroups.EXCLUSIVE_GROUP !== dependencyKey
-                )
+            dependencies: ParallelSpecGroups.GROUPS[groupKey].resetsEveryRoom
+                ? runGroupsKeys.slice(0, groupOrder)
                 : [],
             use: {e2eGroup: groupKey}
         }));
