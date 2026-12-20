@@ -16,7 +16,8 @@ const timersPromises = require('timers/promises');
 const { BaseTest } = require('./base-test');
 const { InventoryMessageActions } = projectRequire('./lib/inventory/server/message-actions');
 const { InventoryConst } = projectRequire('./lib/inventory/constants');
-const { ErrorManager, Logger } = projectRequire('@reldens/utils');
+const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
+const { ErrorManager } = projectRequire('@reldens/utils');
 
 class TestInventoryTrashEquipped extends BaseTest
 {
@@ -102,11 +103,12 @@ class TestInventoryTrashEquipped extends BaseTest
                 await timersPromises.setImmediate();
                 return ErrorManager.error('E2E storage delete failed.');
             };
-            let loggerError = Logger.error;
             let loggedErrors = [];
-            Logger.error = (...logArguments) => loggedErrors.push(logArguments);
-            let trashResult = await this.trashItem(player);
-            Logger.error = loggerError;
+            let trashResult = await LoggerOutputCapture.recordCalls(
+                ['error'],
+                loggedErrors,
+                async () => await this.trashItem(player)
+            );
             this.assert.deepStrictEqual(
                 [trashResult, loggedErrors],
                 [false, [['Remove item error.', 1, 'axe-1', 'E2E storage delete failed.']]]
