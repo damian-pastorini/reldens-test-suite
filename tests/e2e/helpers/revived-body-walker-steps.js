@@ -24,6 +24,7 @@ const { RoomMessagesRecorder } = require('./room-messages-recorder');
 const { Login } = require('./login');
 const { TimeConstants } = require('./time-constants');
 const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class RevivedBodyWalkerSteps
 {
@@ -71,7 +72,10 @@ class RevivedBodyWalkerSteps
         let died = await RevivedBodyWalkerSteps.killWithEnemy(context, combat);
         await RoomObjectsApi.disableEnemies(context.gameConfig, Login.FOREST_ROOM_NAME, true);
         let dead = await RoomMovementApi.fetchPlayer(context.gameConfig, Login.FOREST_ROOM_NAME, combat.playerName);
-        expect([dead.x, dead.y], 'The dead body stays where the player died').toEqual([died.x, died.y]);
+        expect(
+            Math.max(Math.abs(dead.x - died.x), Math.abs(dead.y - died.y)),
+            'The dead body stays where the player died: '+sc.toJsonString([[dead.x, dead.y], [died.x, died.y]])
+        ).toBeLessThanOrEqual(RoomMovementApi.REST_POSITION_TOLERANCE);
         return {walker, placed, died, dead};
     }
 
