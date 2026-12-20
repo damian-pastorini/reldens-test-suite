@@ -11,6 +11,7 @@ const { Mailer } = projectRequire('./lib/game/server/mailer');
 const { MailerServiceRegistry } = projectRequire('./lib/game/server/mailer/mailer-service-registry');
 const { NodemailerFactory } = projectRequire('./lib/game/server/mailer/nodemailer-factory');
 const { EnvironmentVariablesReader } = projectRequire('./lib/game/server/environment-variables-reader');
+const { EnvironmentValuesRestorer } = require('./fixtures/environment-values-restorer');
 const { sc } = projectRequire('@reldens/utils');
 
 class TestMailer extends BaseTest
@@ -108,25 +109,13 @@ class TestMailer extends BaseTest
 
     async testTheEnvironmentReaderReturnsTheMailerSettings()
     {
-        await this.test('the environment reader returns the mailer host and secure settings', () => {
-            let mailerVariables = {
+        await this.test('the environment reader returns the mailer host and secure settings', async () => {
+            let mailerConfig = await EnvironmentValuesRestorer.runWith({
                 RELDENS_MAILER_ENABLE: '1',
                 RELDENS_MAILER_SERVICE: 'nodemailer',
                 RELDENS_MAILER_HOST: 'smtp.reldens.test',
                 RELDENS_MAILER_SECURE: '0'
-            };
-            let previousEnvironment = {};
-            for(let key of Object.keys(mailerVariables)){
-                previousEnvironment[key] = sc.get(process.env, key, false);
-                process.env[key] = mailerVariables[key];
-            }
-            let mailerConfig = EnvironmentVariablesReader.fetchMailerFromEnvironmentVariables();
-            for(let key of Object.keys(previousEnvironment)){
-                delete process.env[key];
-                if(false !== previousEnvironment[key]){
-                    process.env[key] = previousEnvironment[key];
-                }
-            }
+            }, () => EnvironmentVariablesReader.fetchMailerFromEnvironmentVariables());
             this.assert.strictEqual(mailerConfig.enabled, true);
             this.assert.strictEqual(mailerConfig.service, 'nodemailer');
             this.assert.strictEqual(mailerConfig.host, 'smtp.reldens.test');
