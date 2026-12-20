@@ -23,7 +23,8 @@
  * player or of the owner on a disband) or clan members change to this server, also as an unknown sender (an address that is not one of the other
  * servers, with another member id) or with a raw payload, answering the sync answer it got, and a local team player is moved to a fake server or to the given server
  * address (the team move a room change to that server starts, its arrival sent there while the player client stays
- * here, so that server holds the pending arrival until the player walks there); a new setup releases the answers still held, and their state is read
+ * here, so that server holds the pending arrival until the player walks there); a new setup and the players reset release the answers
+ * still held and end the hold modes (a player leaving the room would wait for a held answer), and their state is read
  * with the unanswered servers, remote members, remote members names, outdated update ids, the membership id of every
  * member (local and remote) and the membership ids ended on this server (kept by the sync of the group kind) of the
  * group (a team or a clan by the given kind, else by the kind of the last fake servers setup). The teams sync requests
@@ -128,11 +129,17 @@ class TeamsProbe
         };
     }
 
-    static setupFakeServers(serverManager, groupKey, kind, groupId, fakeServers)
+    static endFakeServersHolds()
     {
         for(let key of Object.keys(TeamsProbe.fakeServers)){
+            TeamsProbe.fakeServers[key].mode = 'answer';
             TeamsProbe.releaseHeldAnswers(TeamsProbe.fakeServers[key].heldResponses.splice(0), false);
         }
+    }
+
+    static setupFakeServers(serverManager, groupKey, kind, groupId, fakeServers)
+    {
+        TeamsProbe.endFakeServersHolds();
         TeamsProbe.fakeServers = {};
         TeamsProbe.fakeGroupKind = sc.get(TeamsProbe.FAKE_GROUP_KINDS, kind, TeamsProbe.FAKE_GROUP_KINDS.teams);
         let group = TeamsProbe.fetchGroup(serverManager, groupId);
@@ -340,8 +347,7 @@ class TeamsProbe
             response.json({record: teamsPlugin.teamChangingRoomPlayers[playerId]});
         });
         serverManager.app.get('/api/e2e/teams/owner-session', (request, response) => {
-            let teams = sc.get(sc.get(serverManager.featuresManager.featuresList, 'teams', {}), 'package', {}).teams;
-            let team = sc.get(teams || {}, sc.get(request.query, 'ownerId', ''), false);
+            let team = TeamsProbe.fetchGroup(serverManager, sc.get(request.query, 'ownerId', ''), TeamsProbe.FAKE_GROUP_KINDS.teams);
             response.json({ownerSessionId: team ? String(sc.get(team.ownerClient, 'sessionId', '')) : ''});
         });
         TeamsProbe.registerFakeServersEndpoints(serverManager);
