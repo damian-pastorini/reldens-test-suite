@@ -3,9 +3,10 @@
  * Reldens - Server Teardown
  *
  * Playwright globalTeardown: shuts down every next numbered instance (E2eServerInstances, server-2), restores the
- * security state changed by the last test (bans, address lists, reset emails and mailer), so it never reaches the next
- * run on the same database, and gracefully shuts down the game server after the test suite completes. A numbered
- * instance runs the same teardown from its own process before it ends.
+ * security state changed by the last test (bans, address lists, reset emails and mailer), gracefully shuts down the game
+ * server after the test suite completes and, once no server writes anymore, brings the database back to its baseline
+ * (DatabaseBaseline), so the last test never reaches the next run on the same database. A numbered instance runs the
+ * same shutdown from its own process before it ends.
  *
  */
 
@@ -13,7 +14,7 @@ const { projectRequire } = require('../project-require');
 const { Logger } = projectRequire('@reldens/utils');
 const { CollectGameData } = require('./collect-game-data');
 const { SecurityState } = require('./helpers/security-state');
-const { E2eSeedAndRestoreEndpoints } = require('./helpers/e2e-seed-and-restore-endpoints');
+const { DatabaseBaseline } = require('./helpers/database-baseline');
 const { E2eServerInstances } = require('./helpers/e2e-server-instances');
 
 class ServerTeardown
@@ -31,7 +32,6 @@ class ServerTeardown
             return;
         }
         await SecurityState.resetAll(serverManager);
-        await E2eSeedAndRestoreEndpoints.resetAllGroups(serverManager);
         await serverManager.gameServer.gracefullyShutdown(false);
         Logger.info('[server-teardown] Server shutdown complete.');
     }
@@ -40,6 +40,9 @@ class ServerTeardown
 module.exports = async function()
 {
     await ServerTeardown.run();
+    if(0 < DatabaseBaseline.tablesNames.length){
+        await DatabaseBaseline.restore();
+    }
 };
 
 module.exports.ServerTeardown = ServerTeardown;
