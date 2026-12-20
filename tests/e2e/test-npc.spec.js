@@ -2,7 +2,8 @@
  *
  * Reldens - Test NPC
  *
- * Tests NPC dialogue, trader shop, item purchasing, item selling, the NPCs random movement, the dialogue of a moving
+ * Tests NPC dialogue, trader shop, item purchasing, item selling, the NPCs random movement (only that test switches it
+ * on, the NPCs stand still in every other one), the dialogue of a moving
  * NPC away from its spawn tile and the town NPCs direction animations created with the frames of their stored rows. The NPC and trader cases stop the object random movement and place the player next to
  * it from the server, and the moved NPC is placed on the closest walkable tile of its spawn tile, so every case starts
  * from known positions instead of chasing a moving object.
@@ -41,6 +42,10 @@ class TestNpc
         await Navigation.waitForRoom(page, Login.TOWN_ROOM_NAME, TimeConstants.forLongRun(TimeConstants.ROOM_TRANSITION, longRun));
         await screenshots.capture(page, 'town-npcs-before-wandering');
         let maxTilesByKey = Object.fromEntries(movingNpcs.map(npc => [npc.clientKey, npc.randomMovementTiles]));
+        for(let npcKey of Object.keys(maxTilesByKey)){
+            let npc = await RoomMovementApi.switchRandomMovement(gameConfig, Login.TOWN_ROOM_NAME, npcKey, true);
+            expect(npc.hasRandomMovement, 'The random movement of '+npcKey+' is switched on').toBe(true);
+        }
         let ranges = await PhaserRange.collectPositionRanges(
             page,
             Object.keys(maxTilesByKey),
@@ -123,7 +128,6 @@ class TestNpc
         await page.waitForTimeout(1000 + pauseMs);
         await TestNpc.sendTraderAction(page, traderKey || 'trader', 'buy');
         await page.waitForTimeout(1000 + pauseMs);
-        await RoomMovementApi.switchRandomMovement(gameConfig, Login.TOWN_ROOM_NAME, traderKey, true);
         return { traderKey, pauseMs, sceneTimeout };
     }
 
@@ -204,8 +208,8 @@ class TestNpc
         await page.waitForTimeout(1000 + setup.pauseMs);
         await page.click(Selectors.hud.inventoryOpen);
         await expect(page.locator(Selectors.inventory.ui)).toBeVisible();
-        let qtyAfter = await page.locator(Selectors.inventory.itemQty(sellItemId)).textContent();
-        expect(qtyAfter).not.toBe(qtyBefore);
+        await expect(page.locator(Selectors.inventory.itemQty(sellItemId)), 'The sold item quantity must change')
+            .not.toHaveText(qtyBefore, {timeout: TimeConstants.forLongRun(TimeConstants.SERVER_RESPONSE, longRun)});
         await screenshots.capture(page, 'inventory-after-sell');
     }
 
