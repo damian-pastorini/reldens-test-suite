@@ -23,6 +23,7 @@ const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { TeamSteps } = require('./helpers/team-steps');
 const { ChatSteps } = require('./helpers/chat-steps');
+const { TradeSteps } = require('./helpers/trade-steps');
 const { RoomMessagesRecorder } = require('./helpers/room-messages-recorder');
 const { MessageActionsSteps } = require('./helpers/message-actions-steps');
 const { E2eSeedAndRestoreApi } = require('./helpers/e2e-seed-and-restore-api');
@@ -85,7 +86,7 @@ class TestTeamsMembers
         await TeamSteps.formTeam(context.gameConfig, players[0], [players[1]]);
         await TeamSteps.formTeam(context.gameConfig, players[2], [players[1]]);
         await TeamSteps.expectTeams(context.gameConfig, [[players[2].playerId, TeamSteps.sortedIds([players[1], players[2]])]], 'The member left its old team first');
-        expect((await TeamSteps.fetchMessages(players[0], TeamsConst.ACTIONS.TEAM_LEFT)).length, 'The old owner box is closed').toBeGreaterThan(0);
+        await TradeSteps.waitForMessages(players[0], TeamsConst.ACTIONS.TEAM_LEFT, 1);
         await TeamSteps.formTeam(context.gameConfig, players[0], [players[1]]);
         await TeamSteps.expectTeams(context.gameConfig, [[players[0].playerId, TeamSteps.sortedIds([players[0], players[1]])]], 'The new owner team');
     }
@@ -101,11 +102,11 @@ class TestTeamsMembers
         await TestTeamsMembers.expectTeamLines(players[1], [
             TestTeamsMembers.teamLine(TeamsConst.CHAT.MESSAGE.ENTER, players[2].playerName)
         ], 'The other member gets the enter line');
-        let stored = await E2eSeedAndRestoreApi.loadRows(context.gameConfig, 'chat', {
+        await expect.poll(async () => (await E2eSeedAndRestoreApi.loadRows(context.gameConfig, 'chat', {
             player_id: players[2].playerId,
             message_type: ChatConst.TYPES.TEAMS
-        });
-        expect(stored.length, 'The team lines are stored with the teams type').toBeGreaterThan(0);
+        })).length, {message: 'The team lines are stored with the teams type', timeout: TimeConstants.SERVER_RESPONSE})
+            .toBeGreaterThan(0);
     }
 
     static async runUnrelatedPlayerTest(context)
@@ -209,7 +210,7 @@ class TestTeamsMembers
         await TestTeamsMembers.leave(players[1]);
         await TeamSteps.expectTeams(context.gameConfig, [], 'The team of two is disbanded');
         for(let player of players){
-            expect((await TeamSteps.fetchMessages(player, TeamsConst.ACTIONS.TEAM_LEFT)).length, 'Both clients leave').toBeGreaterThan(0);
+            await TradeSteps.waitForMessages(player, TeamsConst.ACTIONS.TEAM_LEFT, 1);
         }
         await expect.poll(async () => await ChatSteps.fetchTexts(players[1].page, ChatConst.TYPES.TEAMS), {timeout: TimeConstants.SERVER_RESPONSE})
             .toContain(TeamsConst.CHAT.MESSAGE.NOT_ENOUGH_PLAYERS);
