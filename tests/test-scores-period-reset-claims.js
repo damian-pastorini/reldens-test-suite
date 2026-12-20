@@ -12,6 +12,7 @@
 
 const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
+const { ScheduledTimeouts } = require('./fixtures/scheduled-timeouts');
 const { ScoresPeriodResetBuilder } = require('./fixtures/scores-period-reset-builder');
 const { ScoresConst } = projectRequire('./lib/scores/constants');
 
@@ -110,19 +111,14 @@ class TestScoresPeriodResetClaims extends BaseTest
             let setup = this.builder.createSetup(this.builder.storedPeriodKey, {
                 [ScoresConst.RESET.CONFIG_PATHS.CHECK_INTERVAL_MS]: 25
             });
-            let scheduled = {};
-            let originalSetInterval = global.setInterval;
-            global.setInterval = (callback, intervalMs) => {
-                Object.assign(scheduled, {callback, intervalMs});
-                return {unref: () => true};
-            };
-            setup.scoresPeriodReset.start();
-            global.setInterval = originalSetInterval;
+            let scheduledTimeouts = new ScheduledTimeouts();
+            await scheduledTimeouts.capture(async () => setup.scoresPeriodReset.start());
             let checkedDates = [];
             setup.scoresPeriodReset.check = (checkDate) => checkedDates.push(checkDate);
-            scheduled.callback();
+            let scheduled = scheduledTimeouts.scheduledIntervals.shift();
+            scheduled.intervalCallback();
             setup.scoresPeriodReset.stop();
-            this.assert.strictEqual(scheduled.intervalMs, 25);
+            this.assert.strictEqual(scheduled.delayMs, 25);
             this.assert.deepStrictEqual(checkedDates.map(checkDate => checkDate instanceof Date), [true]);
         });
     }
