@@ -5,7 +5,8 @@
  * Provides shared Playwright test fixtures (gameConfig, longRun, screenshots, page) used by all spec files. The
  * e2eGroup option is set by the Playwright project of the parallel spec group (ParallelSpecGroups), the gameConfig
  * fixture gives the specs the test users of that group and the page fixture resets only that group before every test
- * and closes the extra client pages the test opened (Login.openClientPage) after it, even when it fails.
+ * and closes the extra client pages the test opened (Login.openClientPage) after it, even when it fails. The state of the
+ * page and the second page of a failed test is written to tests.log (FailedPageLog).
  * The console output of the process is written to tests.log in the run results folder (E2eConsoleFileRedirect), the
  * config, the game data and every output come from E2eInstance (the instance folder and database of an isolated run).
  * The room entries of a room out of the collected game data (a room hosted by server-2) are an empty list when the
@@ -20,6 +21,8 @@ const { Logger, sc } = projectRequire('@reldens/utils');
 const { Selectors } = require('./selectors');
 const { PlayerReset } = require('./helpers/player-reset');
 const { Login } = require('./helpers/login');
+const { ClientPredictionSteps } = require('./helpers/client-prediction-steps');
+const { FailedPageLog } = require('./helpers/failed-page-log');
 const { ParallelSpecGroups } = require('./helpers/parallel-spec-groups');
 const { TimeConstants } = require('./helpers/time-constants');
 const { RecordingStepReadTimer } = require('./helpers/recording-step-read-timer');
@@ -186,18 +189,14 @@ class BaseE2eTest
 
     static async makeContext(browser)
     {
-        let outputDir = E2eInstance.resultsPath();
         let envPort = process.env.RELDENS_E2E_PORT || null;
         let effectiveBaseUrl = envPort
             ? 'http://localhost:'+envPort
             : (BaseE2eTest.gameConfig.baseUrl || 'http://localhost:8080');
-        let recordVideoConfig = {};
-        recordVideoConfig['dir'] = outputDir;
-        recordVideoConfig['size'] = BaseE2eTest.videoSize;
         let context = await browser.newContext({
             baseURL: effectiveBaseUrl,
             viewport: BaseE2eTest.videoSize,
-            recordVideo: recordVideoConfig
+            recordVideo: {dir: E2eInstance.resultsPath(), size: BaseE2eTest.videoSize}
         });
         await context.addInitScript(BaseE2eTest.browserCursorScript());
         return context;
@@ -326,7 +325,9 @@ class BaseE2eTest
     {
         let context = await BaseE2eTest.makeContext(browser);
         let page = await context.newPage();
+        let browserErrors = ClientPredictionSteps.recordBrowserErrors(page);
         await use(page);
+        await FailedPageLog.write(page, browserErrors, testInfo, suffix || 'player1');
         if(!page.isClosed() && !BaseE2eTest.gameplayRecordingPages.includes(page)) {
             await page.waitForTimeout(BaseE2eTest.longRun ? 3000 : 1500);
         }
