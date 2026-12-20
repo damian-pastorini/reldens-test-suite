@@ -14,6 +14,7 @@ const { ActivePlayers } = projectRequire('./lib/game/server/memory/active-player
 const { WorldTimer } = projectRequire('./lib/world/world-timer');
 const { EnvironmentVariablesReader } = projectRequire('./lib/game/server/environment-variables-reader');
 const { ServerManagersInitializer } = projectRequire('./lib/game/server/server-managers-initializer');
+const { EnvironmentValuesRestorer } = require('./fixtures/environment-values-restorer');
 const { ServerMessengerPropsBuilder } = require('./fixtures/server-messenger-props-builder');
 const { GameServer } = projectRequire('./lib/game/server/game-server');
 const { GameConst } = projectRequire('./lib/game/constants');
@@ -51,23 +52,6 @@ class TestServerHealthMonitor extends BaseTest
             {sample: () => Object.assign({}, this.defaultUsage, usageSamples.shift())},
             roomsUsageCollector
         );
-    }
-
-    readHealthEnvironment(environmentValues)
-    {
-        let previousValues = {};
-        for(let key of Object.keys(environmentValues)){
-            if(sc.hasOwn(process.env, key)){
-                previousValues[key] = process.env[key];
-            }
-            process.env[key] = environmentValues[key];
-        }
-        let healthConfig = EnvironmentVariablesReader.fetchHealthFromEnvironmentVariables();
-        for(let key of Object.keys(environmentValues)){
-            delete process.env[key];
-        }
-        Object.assign(process.env, previousValues);
-        return healthConfig;
     }
 
     async testTheMemoryPercentAboveTheLimitOverloadsTheServer()
@@ -312,14 +296,14 @@ class TestServerHealthMonitor extends BaseTest
     async testTheEnvironmentLimitsAcceptZero()
     {
         await this.test('the environment variables set the percent limits and can disable them with 0', async () => {
-            let healthConfig = this.readHealthEnvironment({
+            let healthConfig = await EnvironmentValuesRestorer.runWith({
                 RELDENS_HEALTH_BLOCKING_ENABLED: '0',
                 RELDENS_HEALTH_CHECK_INTERVAL_MS: '2000',
                 RELDENS_HEALTH_MAX_MEMORY_PERCENT: '80',
                 RELDENS_HEALTH_MAX_CPU_PERCENT: '0',
                 RELDENS_HEALTH_MAX_EVENT_LOOP_DELAY_MS: '250',
                 RELDENS_HEALTH_REMOTE_STATUS_TIMEOUT_MS: '1500'
-            });
+            }, () => EnvironmentVariablesReader.fetchHealthFromEnvironmentVariables());
             this.assert.deepStrictEqual(healthConfig, {
                 blockingEnabled: false,
                 checkIntervalMs: 2000,
