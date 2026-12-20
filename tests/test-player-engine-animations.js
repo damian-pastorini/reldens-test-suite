@@ -10,7 +10,7 @@
  * position animation update without sprite, state or player id and the interpolation on with no entries return
  * without moving the sprite, and the update with the interpolation on only stores the entry of a shown player and the
  * time it was received. A stopped state stops the walk animation, unless the sprite is still on its way to the received
- * position.
+ * position. The camera follows the player on its exact position, on whole pixels only when its option is on.
  *
  */
 
@@ -150,6 +150,19 @@ class TestPlayerEngineAnimations extends BaseTest
                 [player.state, 90, 100]
             );
             this.assert.ok(updateTime <= engine.scene.lastPositionsTime, 'The received position time is stored');
+        });
+    }
+
+    async testTheCameraRoundsThePixelsOnlyWithItsOption()
+    {
+        await this.test('the camera rounds the pixels only with its option on', async () => {
+            let roundPixelsPath = 'client/general/engine/cameraRoundPixels';
+            this.assert.deepStrictEqual(
+                [{}, {[roundPixelsPath]: true}, {[roundPixelsPath]: false}].map((configValues) => {
+                    return this.createEngine(configValues).cameraRoundPixels;
+                }),
+                [false, true, false]
+            );
         });
     }
 
