@@ -7,9 +7,8 @@
  * ticks, read from the live server state and, for the player, from the stats sent to the client. The amount, the start
  * delay and the tick time are the stored config values, the long run overrides them (AutoRecoveryShowcase), so its
  * videos show a recovery tick every second, with the life in the HUD and the bars. The enemy case turns off the out
- * of battle rule (covered by the unit tests), so an aggressive enemy that starts a battle with the player during the
- * case still recovers and the result never depends on where the enemies wander. The long run disables the enemies and
- * targets the recovering enemy before the recording starts, so the video shows only the bigger life bars, zoomed in.
+ * of battle rule (covered by the unit tests) and disables every other enemy. The long run targets the recovering enemy
+ * before the recording starts, so the video shows only the bigger life bars, zoomed in.
  * With a short chase time out for the group, an enemy placed next to the player starts its battle and hits the player,
  * the player escapes next to the object farthest from it, the enemy keeps chasing right after the escape and leaves the
  * battle once the chase time out passed since the last hit, and the player life lowered by the hits stays the same
@@ -141,9 +140,7 @@ class TestAutoRecovery
         let forestData = await Login.loginAndEnterForest(page, gameConfig, longRun);
         await AutoRecoveryShowcase.restartRecoveryTicks(gameConfig, Login.FOREST_ROOM_NAME, longRun);
         let enemyKey = await AutoRecoverySteps.findEnemyKey(page, gameConfig, longRun);
-        if(longRun){
-            await RoomObjectsApi.disableEnemies(gameConfig, Login.FOREST_ROOM_NAME, false, enemyKey);
-        }
+        await RoomObjectsApi.disableEnemies(gameConfig, Login.FOREST_ROOM_NAME, false, enemyKey);
         await LongRunShowcase.targetObjectNextToPlayer(
             page,
             gameConfig,
