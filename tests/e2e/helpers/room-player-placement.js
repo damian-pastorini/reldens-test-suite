@@ -22,12 +22,16 @@
  * same shot. The line of a shot also covers the row above and the column on the left of the object tile:
  * P2world.shootBullet starts the bullet half a tile and half a bullet away from the shooter on both axes, a body there
  * removes the bullet before a client can see it.
+ * The player tiles and the lines are out of the reach and the sight of the living objects of the room
+ * (RoomWanderingReach). When the object or the player stands where one of them can always get, only the objects that
+ * can get to that spot or see it are held, and the tile is picked again.
  *
  */
 
 const { projectRequire } = require('../../project-require');
 const { RoomObjectsState } = require('./room-objects-state');
 const { RoomMovementState } = require('./room-movement-state');
+const { RoomWanderingReach } = require('./room-wandering-reach');
 const { Logger, sc } = projectRequire('@reldens/utils');
 
 class RoomPlayerPlacement
@@ -59,10 +63,7 @@ class RoomPlayerPlacement
     {
         let radius = RoomPlayerPlacement.MAX_TILES_RADIUS;
         for(let row = area.row - radius; row <= area.row + radius; row++){
-            if(!area.grid.isInside(column, row)){
-                continue;
-            }
-            if(!area.grid.isWalkableAt(column, row)){
+            if(!area.grid.isInside(column, row) || !area.grid.isWalkableAt(column, row)){
                 continue;
             }
             let candidate = RoomPlayerPlacement.mapCandidate(area, column, row);
@@ -79,7 +80,7 @@ class RoomPlayerPlacement
             grid: room.roomWorld.pathFinder.grid,
             bodiesBounds: room.roomWorld.bodies.filter(
                 body => playerBody !== body && !body.isWall && false !== body.collisionResponse
-            ).map(body => body.getAABB()),
+            ).map(body => body.getAABB()).concat(RoomWanderingReach.fetchReachBounds(room, [playerBody])),
             tileWidth: mapJson.tilewidth,
             tileHeight: mapJson.tileheight,
             column: Math.floor(objectBody.position[0] / mapJson.tilewidth),
@@ -91,6 +92,7 @@ class RoomPlayerPlacement
             RoomPlayerPlacement.appendRowCandidates(candidates, area, column);
         }
         let closest = [...candidates.filter(candidate => candidate.distance >= minimumTilesDistance
+            && !RoomWanderingReach.isInSight(room, candidate.column, candidate.row, [playerBody])
             && (0 === lineDistances.length || false !== RoomPlayerPlacement.findClearLineTile(
                 room,
                 [candidate.column, candidate.row],
@@ -142,13 +144,20 @@ class RoomPlayerPlacement
         if(subjects.error){
             return subjects;
         }
-        let position = RoomPlayerPlacement.findClosestFreePosition(
+        let objectBody = subjects.roomObject.objectBody;
+        let findPosition = () => RoomPlayerPlacement.findClosestFreePosition(
             room,
-            subjects.roomObject.objectBody,
+            objectBody,
             subjects.playerSchema.physicalBody,
             minimumTilesDistance,
             lineDistances
         );
+        let position = findPosition();
+        if(!position){
+            let tilesRadius = RoomPlayerPlacement.MAX_TILES_RADIUS + Math.max(0, ...lineDistances);
+            RoomWanderingReach.holdObjectsAround(room, objectBody, tilesRadius, []);
+            position = findPosition();
+        }
         if(!position){
             return {error: 'No walkable tile next to the object '+objectKey+' (with a clear line at '+lineDistances.join(',')+').'};
         }
@@ -176,12 +185,17 @@ class RoomPlayerPlacement
         };
     }
 
-    static isLineWalkable(grid, fromTile, direction, distance)
+    static isLineWalkable(room, line, direction, distance)
     {
+        let grid = room.roomWorld.pathFinder.grid;
         for(let step = 1; step <= distance; step++){
-            let column = fromTile[0] + direction[0] * step;
-            let row = fromTile[1] + direction[1] * step;
-            if(!grid.isInside(column, row) || !grid.isWalkableAt(column, row)){
+            let column = line.fromTile[0] + direction[0] * step;
+            let row = line.fromTile[1] + direction[1] * step;
+            if(
+                !grid.isInside(column, row)
+                || !grid.isWalkableAt(column, row)
+                || RoomWanderingReach.isInSight(room, column, row, line.ignoredBodies)
+            ){
                 return false;
             }
         }
@@ -190,7 +204,7 @@ class RoomPlayerPlacement
 
     static findLineTile(room, line, direction, distance)
     {
-        if(!RoomPlayerPlacement.isLineWalkable(room.roomWorld.pathFinder.grid, line.fromTile, direction, distance)){
+        if(!RoomPlayerPlacement.isLineWalkable(room, line, direction, distance)){
             return false;
         }
         let tile = [line.fromTile[0] + direction[0] * distance, line.fromTile[1] + direction[1] * distance];
@@ -219,7 +233,10 @@ class RoomPlayerPlacement
             fromTile,
             startBounds,
             directions,
-            bodiesBounds: room.roomWorld.bodies.filter(body => !ignoredBodies.includes(body)).map(body => body.getAABB())
+            ignoredBodies,
+            bodiesBounds: room.roomWorld.bodies.filter(body => !ignoredBodies.includes(body)).map(
+                body => body.getAABB()
+            ).concat(RoomWanderingReach.fetchReachBounds(room, ignoredBodies))
         };
         for(let distance of distances){
             let tile = RoomPlayerPlacement.findDistanceTile(room, line, distance);
@@ -249,19 +266,18 @@ class RoomPlayerPlacement
         }
         let playerBody = playerSchema.physicalBody;
         let playerTile = playerBody.positionToTiles(playerBody.position[0], playerBody.position[1]);
-        let playerBounds = playerBody.getAABB();
-        let tile = RoomPlayerPlacement.findClearLineTile(
+        let findTile = () => RoomPlayerPlacement.findClearLineTile(
             room,
             [playerTile.currentCol, playerTile.currentRow],
-            {
-                left: playerBounds.lowerBound[0],
-                right: playerBounds.upperBound[0],
-                top: playerBounds.lowerBound[1],
-                bottom: playerBounds.upperBound[1]
-            },
+            RoomWanderingReach.mapAreaRect(room, playerBody, 0),
             distances,
             [playerBody, ...room.roomWorld.bodies.filter(body => false === body.collisionResponse)]
         );
+        let tile = findTile();
+        if(!tile){
+            RoomWanderingReach.holdObjectsAround(room, playerBody, Math.max(...distances), []);
+            tile = findTile();
+        }
         if(!tile){
             return {error: 'No clear line of tiles from the player '+playerName+' at '+sc.toJsonString(playerTile)
                 +' in room '+room.roomName+', bodies near it (key, x, y, collision response): '
