@@ -8,9 +8,10 @@
  * kill), the wait for a late score (the long run walks the player during it, so the video never freezes) and the second
  * group player placed next to the first one in the forest with one life point (some life points in the long run) and
  * targeted with a click, returning its level. The long run opens the scores panel before its recording starts. The
- * next enemy to kill is placed without a new login, a method of the kill score subscriber (or of its updater, provider
- * and sender) is delayed or failed for the group and its calls are read (KillScoreSubscriberOverrides), and the
- * subscriber runs a kill event mapped like the scores plugin listener maps it. A player named with the stored HTML
+ * next enemy to kill is placed without a new login where the player stands (the first placement left it in the center
+ * and every enemy disabled, so there is no central one to search again), a method of the kill score subscriber (or of
+ * its updater, provider and sender) is delayed or failed for the group and its calls are read
+ * (KillScoreSubscriberOverrides), and the subscriber runs a kill event mapped like the scores plugin listener maps it. A player named with the stored HTML
  * payload is created for a user, and a shown name is checked as text with no script run and no payload image created.
  *
  */
@@ -166,13 +167,14 @@ class KillScoreSteps
         return {experienceBefore, experienceAfter: await fetchExperience()};
     }
 
-    static async placeNextEnemy(page, gameConfig, longRun)
+    static async placeNextEnemy(page, gameConfig, longRun, inCentralArea = false)
     {
         let placement = await ForestEnemyKill.placeEnemyToKill(
             page,
             gameConfig,
             TimeConstants.forLongRun(TimeConstants.SCENE_LOAD, longRun),
-            longRun
+            longRun,
+            inCentralArea
         );
         expect(placement.killScore, 'The next placed enemy must have its own kill score').toBeGreaterThan(0);
         return placement;
@@ -233,7 +235,7 @@ class KillScoreSteps
             false,
             Login.FOREST_ROOM_NAME
         );
-        await RoomObjectsApi.disableEnemies(gameConfig, Login.FOREST_ROOM_NAME, !longRun);
+        await RoomObjectsApi.disableEnemies(gameConfig, Login.FOREST_ROOM_NAME);
         let placement = await RoomObjectsApi.placePlayerNearPlayer(
             gameConfig,
             Login.FOREST_ROOM_NAME,
