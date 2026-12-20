@@ -12,8 +12,9 @@
  * cooldown, the end time of its rest and whether it rests after its last ended timing, its body state,
  * whether its shapes still collide and the respawn timer set by its last completion), the respawn of an object pinned
  * for the group to the free respawn tile closest to the place it leaves among the tiles farther than its interaction
- * area plus half a tile from a given player (instead of a random tile, which can be the same tile or one next to it;
- * with no such free tile the respawn stays random and the error is logged), and the next calls of a method of a player
+ * area plus half a tile from a given player (instead of the own tile RoomEnemiesReset gives it, which is the same one it
+ * leaves; with no such free tile it respawns on that own tile and the error is logged), and the next calls of a method
+ * of a player
  * inventory manager (the
  * "addItem" a completion runs) delayed, answering false (like a full inventory) or rejected after the given passed
  * calls, kept and restored per
@@ -131,7 +132,7 @@ class TimingObjectsProbe
             )
         })).sort((tileA, tileB) => tileA.distance - tileB.distance || tileA.index - tileB.index)], 0, false);
         if(!tile){
-            Logger.error('[timing-objects-probe] No free respawn tile out of reach, the respawn tile stays random.');
+            Logger.error('[timing-objects-probe] No free respawn tile out of reach, it respawns on its own tile.');
             return pin.fetchRandomTile(objectIndex);
         }
         respawnArea.removeObjectPreviousUsedTile(objectIndex);
