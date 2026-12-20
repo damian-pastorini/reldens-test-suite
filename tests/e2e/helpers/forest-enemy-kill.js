@@ -6,9 +6,11 @@
  * attacks on that body instead of depending on where the enemies wander; its aggression is held, so it only fights
  * once the player attacks it. The specs place it before the long run recording starts, so the video starts with the
  * enemy already targeted next to the player and no teleport or vanishing enemy is recorded. To kill it
- * (placeEnemyToKill) the configured forest enemy (e2eEnemyKey) is placed with one hit point in the normal run, so the
- * next attack kills it; the long run first moves the player to the center of the map and disables every enemy (the
- * placement restores the placed one), then places it with its full life, so its video shows the whole fight. To be
+ * (placeEnemyToKill) every enemy is disabled (the placement restores the placed one, so it is the only one in the
+ * forest; the client must have the enemy sprite, hidden when the enemies are still disabled by an earlier placement)
+ * and the configured forest enemy (e2eEnemyKey) is placed with one hit point in the normal run, so the next attack
+ * kills it; the long run first moves the player to the center of the map and places the enemy with its full life, so
+ * its video shows the whole fight. To be
  * killed by it (placeEnemyToKillPlayer, long run only) a passive enemy of the center is placed with its full life, the
  * player life is lowered before the recording (lowerPlayerLife), then the server starts its battle in place, a single
  * attack loop that keeps hitting until the player dies (fightUntilPlayerDeath, the HUD shows the life; the player
@@ -36,7 +38,7 @@ class ForestEnemyKill
     static LIFE_POLL_MS = 200;
     static AFFECTED_PROPERTY_PATH = 'client/actions/skills/affectedProperty';
 
-    static async placeEnemyToKill(page, gameConfig, timeout, longRun)
+    static async placeEnemyToKill(page, gameConfig, timeout, longRun, inCentralArea = longRun)
     {
         return await ForestEnemyKill.placeTargetedEnemy(
             page,
@@ -44,7 +46,7 @@ class ForestEnemyKill
             gameConfig.e2eEnemyKey,
             longRun ? ForestEnemyKill.FULL_LIFE : ForestEnemyKill.ONE_HIT_LIFE,
             timeout,
-            longRun
+            inCentralArea
         );
     }
 
@@ -117,11 +119,9 @@ class ForestEnemyKill
 
     static async placeTargetedEnemy(page, gameConfig, enemyKey, enemyLife, timeout, longRun)
     {
-        await Phaser.waitForObjectByAssetKey(page, gameConfig.e2eEnemyKey, timeout);
+        await Phaser.waitForObjectWithProp(page, 'asset_key', gameConfig.e2eEnemyKey, 'active', timeout);
         await LongRunShowcase.moveToCentralArea(page, gameConfig, Login.FOREST_ROOM_NAME, timeout, longRun);
-        if(longRun){
-            await RoomObjectsApi.disableEnemies(gameConfig, Login.FOREST_ROOM_NAME);
-        }
+        await RoomObjectsApi.disableEnemies(gameConfig, Login.FOREST_ROOM_NAME);
         return await ForestEnemyKill.placeAndTargetForestEnemy(page, gameConfig, enemyKey, enemyLife, timeout, true);
     }
 
