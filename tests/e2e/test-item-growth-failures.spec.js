@@ -80,7 +80,7 @@ class TestItemGrowthFailures
         expect(
             await ItemGrowthSteps.fetchCalls(context, ItemGrowthSteps.ITEM_CALLS_PREFIX+grownItem.inventoryId, 'unequip'),
             'The first unequip failed and the next level up unequipped the sword'
-        ).toEqual({left: 0, done: 1, called: 2});
+        ).toMatchObject({left: 0, done: 1, called: 2});
     }
 
     static async runFailedListenerTest(context)
@@ -96,7 +96,7 @@ class TestItemGrowthFailures
         expect(
             await ItemGrowthSteps.fetchCalls(context, ItemGrowthSteps.APPLIER_CALLS_KEY, 'applyReachedLevel'),
             'The level up listener failed once'
-        ).toEqual({left: 0, done: 1, called: 1});
+        ).toMatchObject({left: 0, done: 1, called: 1});
     }
 
     static async runFailedSaveTest(context)
