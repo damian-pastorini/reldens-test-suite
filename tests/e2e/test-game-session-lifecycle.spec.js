@@ -8,7 +8,7 @@
  * the server local time at the login moment, ISSUE #164) and the played time. The
  * walk that changes the saved position and the room closing keys check pause the town moving objects (a wandering NPC
  * can push the player after its position is read), the walk reads the position once the server shows the player
- * stopped.
+ * stopped and settled on its rest position (a walking player has decimals in its position, the saved one has none).
  *
  */
 
@@ -41,12 +41,9 @@ class TestGameSessionLifecycle
     {
         await MovementScenario.pauseMovingObjects(gameConfig, Login.TOWN_ROOM_NAME);
         await Navigation.walkInDirection(page, 'ArrowRight', TestGameSessionLifecycle.WALK_MS);
-        await RoomMovementApi.waitForPlayerStill(
-            gameConfig,
-            Login.TOWN_ROOM_NAME,
-            gameConfig.e2ePlayerName,
-            TimeConstants.NAVIGATION
-        );
+        let walker = [gameConfig, Login.TOWN_ROOM_NAME, gameConfig.e2ePlayerName, TimeConstants.NAVIGATION];
+        await RoomMovementApi.waitForPlayerStill(...walker);
+        await RoomMovementApi.waitForPlayerSettled(...walker);
     }
 
     static async logout(page, longRun)
@@ -64,11 +61,11 @@ class TestGameSessionLifecycle
         });
     }
 
-    static async fetchStoredState(gameConfig)
+    static async fetchStoredPosition(gameConfig)
     {
         return (await E2eSeedAndRestoreApi.loadRows(gameConfig, 'playersState', {
             player_id: await E2eSeedAndRestoreApi.fetchRowId(gameConfig, 'players', {name: gameConfig.e2ePlayerName})
-        })).shift();
+        })).map(storedState => [storedState.x, storedState.y]).shift();
     }
 
     static async runLogoutAndReloginTest(page, screenshots, gameConfig, longRun)
@@ -82,11 +79,14 @@ class TestGameSessionLifecycle
         let loggedOutPlayer = await GameplayE2eStateApi.fetchPlayer(gameConfig, Login.TOWN_ROOM_NAME, playerName);
         await TestGameSessionLifecycle.logout(page, longRun);
         await expect(page.locator(Selectors.reloadModal.container), 'No server down modal').toHaveCount(0);
-        let storedState = await TestGameSessionLifecycle.fetchStoredState(gameConfig);
-        expect([storedState.x, storedState.y]).toEqual([Math.trunc(loggedOutPlayer.x), Math.trunc(loggedOutPlayer.y)]);
+        let savedPosition = [Math.trunc(loggedOutPlayer.x), Math.trunc(loggedOutPlayer.y)];
+        await expect.poll(async () => await TestGameSessionLifecycle.fetchStoredPosition(gameConfig), {
+            message: 'The logout saves the position',
+            timeout: TimeConstants.SERVER_RESPONSE
+        }).toEqual(savedPosition);
         await Login.loginRootPlayer(page, gameConfig, longRun);
         let restoredPlayer = await GameplayE2eStateApi.fetchPlayer(gameConfig, Login.TOWN_ROOM_NAME, playerName);
-        expect([restoredPlayer.x, restoredPlayer.y]).toEqual([storedState.x, storedState.y]);
+        expect([restoredPlayer.x, restoredPlayer.y], 'The saved position is restored').toEqual(savedPosition);
         expect(restoredPlayer.life, 'The stats must be restored').toBe(loweredLife);
         await screenshots.capture(page, 'relogin-restored-state');
     }
@@ -148,15 +148,11 @@ class TestGameSessionLifecycle
         await TestGameSessionLifecycle.expectModalText(page, GameTranslations.game.errors.roomClosed, longRun);
         let playerName = gameConfig.e2ePlayerName;
         let modalPlayer = await GameplayE2eStateApi.fetchPlayer(gameConfig, Login.TOWN_ROOM_NAME, playerName);
-        await page.keyboard.down('ArrowRight');
-        await page.waitForTimeout(TestGameSessionLifecycle.WALK_MS);
-        await page.keyboard.up('ArrowRight');
+        await page.keyboard.press('ArrowRight', {delay: TestGameSessionLifecycle.WALK_MS});
         await page.waitForTimeout(TestGameSessionLifecycle.SETTLE_MS);
         let afterKeysPlayer = await GameplayE2eStateApi.fetchPlayer(gameConfig, Login.TOWN_ROOM_NAME, playerName);
-        expect([afterKeysPlayer.x, afterKeysPlayer.y], 'The keys must not reach the game').toEqual([
-            modalPlayer.x,
-            modalPlayer.y
-        ]);
+        expect([afterKeysPlayer.x, afterKeysPlayer.y], 'The keys must not reach the game')
+            .toEqual([modalPlayer.x, modalPlayer.y]);
         await screenshots.capture(page, 'room-closed-modal');
         await page.click(Selectors.reloadModal.button);
         await expect(page.locator(Selectors.login.form)).toBeVisible({
