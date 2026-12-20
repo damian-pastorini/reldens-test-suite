@@ -7,8 +7,8 @@
 const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { EnvironmentVariablesReader } = projectRequire('./lib/game/server/environment-variables-reader');
+const { EnvironmentValuesRestorer } = require('./fixtures/environment-values-restorer');
 const { AppServerFactory } = projectRequire('@reldens/server-utils');
-const { sc } = projectRequire('@reldens/utils');
 const { once } = require('events');
 
 class TestGlobalRateLimit extends BaseTest
@@ -20,24 +20,19 @@ class TestGlobalRateLimit extends BaseTest
         this.maxRequests = 2;
     }
 
-    readGlobalRateLimit(environmentValue)
+    async readGlobalRateLimit(environmentValue)
     {
-        let hasPreviousValue = sc.hasOwn(process.env, 'RELDENS_GLOBAL_RATE_LIMIT');
-        let previousValue = process.env.RELDENS_GLOBAL_RATE_LIMIT;
-        process.env.RELDENS_GLOBAL_RATE_LIMIT = environmentValue;
-        let environmentConfig = EnvironmentVariablesReader.fetchConfigServerFromEnvironmentVariables();
-        delete process.env.RELDENS_GLOBAL_RATE_LIMIT;
-        if(hasPreviousValue){
-            process.env.RELDENS_GLOBAL_RATE_LIMIT = previousValue;
-        }
-        return environmentConfig.appServerConfig.globalRateLimit;
+        return await EnvironmentValuesRestorer.runWith(
+            {RELDENS_GLOBAL_RATE_LIMIT: environmentValue},
+            () => EnvironmentVariablesReader.fetchConfigServerFromEnvironmentVariables().appServerConfig.globalRateLimit
+        );
     }
 
     async testTheGlobalRateLimitSwitchIsReadFromTheEnvironment()
     {
         await this.test('the global rate limit switch is read into the app server configuration', async () => {
-            this.assert.strictEqual(this.readGlobalRateLimit('1'), true);
-            this.assert.strictEqual(this.readGlobalRateLimit('0'), false);
+            this.assert.strictEqual(await this.readGlobalRateLimit('1'), true);
+            this.assert.strictEqual(await this.readGlobalRateLimit('0'), false);
         });
     }
 
