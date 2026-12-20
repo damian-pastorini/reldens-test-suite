@@ -267,7 +267,7 @@ class TestKillScoreAttackers
     {
         let guest = await CharacterCreation.enterGuestInGame(context.page, context.longRun, Login.FOREST_ROOM_NAME);
         let guestConfig = Object.assign({}, context.gameConfig, {e2ePlayerName: guest.playerName});
-        let placement = await KillScoreSteps.placeNextEnemy(context.page, guestConfig, context.longRun);
+        let placement = await KillScoreSteps.placeNextEnemy(context.page, guestConfig, context.longRun, context.longRun);
         await KillScoreSteps.attackUntilKill(context.page, guestConfig);
         let guestPlayerId = await E2eSeedAndRestoreApi.fetchRowId(context.gameConfig, 'players', {name: guest.playerName});
         await expect.poll(
