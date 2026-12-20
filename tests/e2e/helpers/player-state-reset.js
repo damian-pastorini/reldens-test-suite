@@ -2,35 +2,40 @@
  *
  * Reldens - Player State Reset
  *
- * Captures and restores player stats, room state, and inventory equipped status between
- * e2e tests to ensure isolation. Every reset belongs to one parallel spec group (ParallelSpecGroups) and only touches
- * that group: it first waits until no scene room holds a player of the group (the closed page of the previous test
+ * Prepares the stored test players once, before the database baseline is captured, and restores everything before every
+ * e2e test to ensure isolation. Every reset belongs to one parallel spec group (ParallelSpecGroups) and has two requests,
+ * the first one is sent to every server before the second one is sent to any (PlayerReset), since the servers share the
+ * database and a player still leaving one of them saves its state. The first one releases the answers the fake servers
+ * of the teams specs still hold (a leaving player waits for them) and waits until no scene room holds a player of the group (the closed page of the previous test
  * makes its session leave, and the room leave saves the player and then removes it, so its pending save never
  * overwrites the restored state and its body never stays in a room the next test uses; a session still there after the
- * wait, left by a room leave that failed, is removed with its team and its active player entry), the teams owned by the
- * group players (a team left with no players), the team invites they sent and their team records of a scene change are
- * cleared (the teams plugin keeps them over a new login), then the group players are
- * reset to full HP (every stat value and base value back to the captured base value, so a level up of an earlier test
- * that raised the stored base never leaves a value below its base for the next test), placed on the default return point of the group start room, have all equipped items unequipped
- * and their scores and score details back to the rows captured on the setup (a kill of an earlier test never leaves a
- * score row the next test does not expect), the live objects and skills properties changed by the group (LiveObjectsOverrides) are restored, and the
- * enemies and the random movement are restored and the drops left by the tests removed only in the group rooms. The
- * exclusive group runs after every other group ended, so its reset also restores the seeded rows, the config values and
- * the live overrides every other group left from its last test (a clan level modifier seeded by the last social test
- * would else be loaded twice by the first exclusive clan).
+ * wait, left by a room leave that failed, is removed with its team and its active player entry), and the teams owned by
+ * the group players (a team left with no players), the team invites they sent and their team records of a scene change
+ * are cleared (the teams plugin keeps them over a new login). Then every scene room is closed, so each test plays in rooms
+ * created again from the stored data, with nothing an earlier test left in them. The second one brings the whole database back to its baseline
+ * (DatabaseBaseline), captured once every server is ready with every test player at full HP (the stats on their base
+ * value), on the default return point of the start room of its group, with no item equipped, every reward ready and the
+ * login of the day (a run that goes over midnight captures it again with the new day).
+ * The live objects and skills properties changed by the group (LiveObjectsOverrides) are restored, and the
+ * enemies are restored, every object held on its tile with its random movement and its aggression off
+ * (RoomEnemiesReset) and the drops left by the tests removed only in the group rooms. The
+ * exclusive group runs after every other group ended, so its reset also restores the config values and the live overrides
+ * every other group left from its last test.
  *
  */
 
 const { projectRequire } = require('../../project-require');
 const { setTimeout: waitMs } = require('timers/promises');
+const { RoomsConst } = projectRequire('./lib/rooms/constants');
 const { Logger, sc } = projectRequire('@reldens/utils');
-const { TestDataSetup } = require('./test-data-setup');
+const { DatabaseBaseline } = require('./database-baseline');
 const { RoomEnemiesReset } = require('./room-enemies-reset');
+const { RoomObjectsState } = require('./room-objects-state');
 const { DropsProbe } = require('./drops-probe');
-const { RoomMovementState } = require('./room-movement-state');
 const { LiveObjectsOverrides } = require('./live-objects-overrides');
 const { ServerEventsRecorder } = require('./server-events-recorder');
 const { SecurityState } = require('./security-state');
+const { TeamsProbe } = require('./teams-probe');
 const { E2eSeedAndRestoreEndpoints } = require('./e2e-seed-and-restore-endpoints');
 const { ParallelSpecGroups } = require('./parallel-spec-groups');
 
@@ -38,7 +43,7 @@ class PlayerStateReset
 {
     static LEAVE_CHECKS = 100;
     static LEAVE_CHECK_MS = 100;
-    static SCORES_ENTITIES = ['scores', 'scoresDetail'];
+    static baselineDay = '';
 
     static async captureSnapshots(dataServer, config)
     {
@@ -62,7 +67,6 @@ class PlayerStateReset
                 stats,
                 state,
                 inventoryItems: inventoryItems || [],
-                scoresRows: await PlayerStateReset.loadScoresRows(dataServer, playerId),
                 userId: user.id,
                 username: testUser.username,
                 playerName: matched.name
@@ -98,70 +102,26 @@ class PlayerStateReset
         }
     }
 
-    static async loadScoresRows(dataServer, playerId)
-    {
-        let scoresRows = {};
-        for(let entityKey of PlayerStateReset.SCORES_ENTITIES){
-            scoresRows[entityKey] = await dataServer.getEntity(entityKey).loadBy('player_id', playerId) || [];
-        }
-        return scoresRows;
-    }
-
-    static async restorePlayerScores(dataServer, playerId, scoresRows)
-    {
-        for(let entityKey of PlayerStateReset.SCORES_ENTITIES){
-            await PlayerStateReset.restorePlayerRows(
-                dataServer.getEntity(entityKey),
-                playerId,
-                sc.get(scoresRows, entityKey, [])
-            );
-        }
-    }
-
-    static async restorePlayerRows(repository, playerId, snapshotRows)
-    {
-        let snapshotIds = snapshotRows.map(row => String(row.id));
-        for(let currentRow of await repository.loadBy('player_id', playerId) || []){
-            if(!snapshotIds.includes(String(currentRow.id))){
-                await repository.deleteById(currentRow.id);
-            }
-        }
-        for(let snapshotRow of snapshotRows){
-            await repository.updateById(snapshotRow.id, TestDataSetup.copyRow(snapshotRow, {}));
-        }
-    }
-
     static async clearRewardsState(dataServer, playerId)
     {
-        try {
-            let rewardsStateRepo = dataServer.getEntity('rewardsEventsState');
-            let existing = await rewardsStateRepo.loadBy('player_id', playerId);
-            if(!existing || !existing.length){
-                return;
-            }
-            let now = new Date();
-            let todayString = now.getFullYear()
-                +'-'+String(now.getMonth() + 1).padStart(2, '0')
-                +'-'+String(now.getDate()).padStart(2, '0');
-            for(let stateRow of existing){
-                let readyState = { 'ready': true, 'date': todayString, 'complete': false };
-                await rewardsStateRepo.updateById(stateRow.id, { 'state': JSON.stringify(readyState) });
-            }
-            Logger.info('[player-state-reset] Reset '+existing.length+' rewards states to ready for player '+playerId);
-        } catch(error){
-            Logger.warning('[player-state-reset] Could not reset rewards state for player '+playerId+': '+error.message);
+        let rewardsStateRepo = dataServer.getEntity('rewardsEventsState');
+        let existing = await rewardsStateRepo.loadBy('player_id', playerId);
+        if(!existing || !existing.length){
+            return;
         }
+        let todayString = sc.formatDate(new Date(), 'Y-m-d');
+        for(let stateRow of existing){
+            let readyState = { 'ready': true, 'date': todayString, 'complete': false };
+            await rewardsStateRepo.updateById(stateRow.id, { 'state': JSON.stringify(readyState) });
+        }
+        Logger.info('[player-state-reset] Reset '+existing.length+' rewards states to ready for player '+playerId);
     }
 
     static async ensureTodayLogin(dataServer, userId)
     {
-        try {
-            let usersLoginRepo = dataServer.getEntity('usersLogin');
-            await usersLoginRepo.create({ 'user_id': userId, 'login_date': sc.getCurrentDate() });
-            Logger.info('[player-state-reset] Added users_login row for user '+userId);
-        } catch(error){
-            Logger.warning('[player-state-reset] Could not add users_login for user '+userId+': '+error.message);
-        }
+        let usersLoginRepo = dataServer.getEntity('usersLogin');
+        await usersLoginRepo.create({ 'user_id': userId, 'login_date': sc.getCurrentDate() });
+        Logger.info('[player-state-reset] Added users_login row for user '+userId);
     }
 
     static async fetchStartPoint(dataServer, roomName)
@@ -179,18 +139,6 @@ class PlayerStateReset
             return false;
         }
         return {room_id: room.id, x: returnPoint.x, y: returnPoint.y, dir: returnPoint.direction};
-    }
-
-    static async fetchGroupsStartPoints(dataServer)
-    {
-        let startPoints = {};
-        for(let groupKey of Object.keys(ParallelSpecGroups.GROUPS)){
-            startPoints[groupKey] = await PlayerStateReset.fetchStartPoint(
-                dataServer,
-                ParallelSpecGroups.GROUPS[groupKey].startRoomName
-            );
-        }
-        return startPoints;
     }
 
     static fetchGroupSnapshots(snapshots, groupUsers)
@@ -211,7 +159,6 @@ class PlayerStateReset
             let snap = snapshots[playerId];
             await PlayerStateReset.restorePlayerStats(dataServer, snap.stats);
             await PlayerStateReset.restorePlayerInventory(dataServer, playerId, snap.inventoryItems || []);
-            await PlayerStateReset.restorePlayerScores(dataServer, playerId, snap.scoresRows);
             await PlayerStateReset.clearRewardsState(dataServer, playerId);
             if(snap.userId){
                 await PlayerStateReset.ensureTodayLogin(dataServer, snap.userId);
@@ -287,22 +234,61 @@ class PlayerStateReset
         }
     }
 
-    static async registerResetEndpoint(serverManager, snapshots, config)
+    static async captureBaseline(dataServer, config)
     {
-        let startPoints = await PlayerStateReset.fetchGroupsStartPoints(serverManager.dataServer);
+        let snapshots = await PlayerStateReset.captureSnapshots(dataServer, config);
+        for(let usersSet of ParallelSpecGroups.fetchUsersSets()){
+            let groupKey = Object.keys(ParallelSpecGroups.GROUPS).find(
+                setGroupKey => usersSet === ParallelSpecGroups.GROUPS[setGroupKey].usersSet
+            );
+            await PlayerStateReset.restoreSnapshots(
+                dataServer,
+                PlayerStateReset.fetchGroupSnapshots(snapshots, ParallelSpecGroups.fetchSetUsers(config, usersSet)),
+                await PlayerStateReset.fetchStartPoint(dataServer, ParallelSpecGroups.GROUPS[groupKey].startRoomName)
+            );
+        }
+        await DatabaseBaseline.capture(config);
+        PlayerStateReset.baselineDay = sc.formatDate(new Date(), 'Y-m-d');
+    }
+
+    static async restoreBaseline(dataServer, config)
+    {
+        await DatabaseBaseline.restore();
+        if(PlayerStateReset.baselineDay !== sc.formatDate(new Date(), 'Y-m-d')){
+            await PlayerStateReset.captureBaseline(dataServer, config);
+        }
+    }
+
+    static registerEndpoints(serverManager, snapshots, config)
+    {
+        serverManager.app.post('/api/e2e/take-players-out', async (request, response) => {
+            let group = ParallelSpecGroups.fetchGroup(
+                sc.get(request.body, 'group', ParallelSpecGroups.EXCLUSIVE_GROUP)
+            );
+            let groupSnapshots = PlayerStateReset.fetchGroupSnapshots(
+                snapshots,
+                ParallelSpecGroups.fetchSetUsers(config, group.usersSet)
+            );
+            TeamsProbe.endFakeServersHolds();
+            await PlayerStateReset.waitForTestPlayersToLeave(
+                serverManager.roomsManager.createdInstances,
+                groupSnapshots
+            );
+            PlayerStateReset.removeStaleSessions(serverManager, groupSnapshots);
+            PlayerStateReset.clearTeamsPlayersState(serverManager, groupSnapshots);
+            for(let room of RoomObjectsState.fetchRooms(serverManager.roomsManager, false)){
+                if(RoomsConst.ROOM_TYPE_SCENE === room.roomType){
+                    await room.disconnect();
+                }
+            }
+            response.json({ ok: true });
+        });
         serverManager.app.post('/api/e2e/reset-players', async (request, response) => {
             try {
                 let groupKey = sc.get(request.body, 'group', ParallelSpecGroups.EXCLUSIVE_GROUP);
                 let group = ParallelSpecGroups.fetchGroup(groupKey);
-                let groupUsers = ParallelSpecGroups.fetchSetUsers(config, group.usersSet);
-                let groupSnapshots = PlayerStateReset.fetchGroupSnapshots(snapshots, groupUsers);
                 let roomsNames = group.resetsEveryRoom ? false : [group.startRoomName];
-                await PlayerStateReset.waitForTestPlayersToLeave(
-                    serverManager.roomsManager.createdInstances,
-                    groupSnapshots
-                );
-                PlayerStateReset.removeStaleSessions(serverManager, groupSnapshots);
-                PlayerStateReset.clearTeamsPlayersState(serverManager, groupSnapshots);
+                await PlayerStateReset.restoreBaseline(serverManager.dataServer, config);
                 await SecurityState.resetAll(serverManager);
                 let isExclusive = ParallelSpecGroups.EXCLUSIVE_GROUP === groupKey;
                 for(let restoredGroupKey of (isExclusive ? Object.keys(ParallelSpecGroups.GROUPS) : [groupKey])){
@@ -310,22 +296,15 @@ class PlayerStateReset
                     ServerEventsRecorder.stop(serverManager.events, restoredGroupKey);
                     await E2eSeedAndRestoreEndpoints.resetGroup(serverManager, restoredGroupKey);
                 }
-                await PlayerStateReset.restoreSnapshots(
-                    serverManager.dataServer,
-                    groupSnapshots,
-                    sc.get(startPoints, groupKey, startPoints[ParallelSpecGroups.EXCLUSIVE_GROUP])
-                );
-                await TestDataSetup.ensureRequiredItems(serverManager.dataServer, config, groupUsers);
                 await RoomEnemiesReset.restoreAll(serverManager.roomsManager, roomsNames);
                 DropsProbe.clearRoomsDrops(serverManager.roomsManager, roomsNames);
-                RoomMovementState.restoreRandomMovement(serverManager.roomsManager, roomsNames);
                 response.json({ ok: true });
             } catch(error){
                 Logger.error('[player-state-reset] Reset failed: '+error.message);
                 response.status(500).json({ ok: false, error: error.message });
             }
         });
-        Logger.info('[player-state-reset] Reset endpoint registered.');
+        Logger.info('[player-state-reset] Reset endpoints registered.');
     }
 }
 

@@ -2,35 +2,40 @@
  *
  * Reldens - Player Reset
  *
- * HTTP client that calls the server's e2e reset endpoint before each test to restore the players and the rooms of the
- * parallel spec group the test belongs to to a known baseline, on server-1 and then on every numbered instance
- * running (E2eServerInstances), so the live rooms, overrides and seeded rows of every server start clean.
+ * HTTP client that calls the server's e2e reset endpoints before each test to restore the players and the rooms of the
+ * parallel spec group the test belongs to to a known baseline, on server-1 and on every numbered instance
+ * running (E2eServerInstances), so the live rooms, overrides and seeded rows of every server start clean. The players
+ * are taken out of every server before any of them restores the database, so a player leaving one server never saves its
+ * state over the rows another one restored. A reset that
+ * fails on any server fails the test before it starts, so no test ever runs over the state an earlier one left.
  *
  */
 
-const { projectRequire } = require('../../project-require');
+const { expect } = require('@playwright/test');
 const { SecurityApi } = require('./security-api');
 const { E2eServerInstances } = require('./e2e-server-instances');
-const { Logger } = projectRequire('@reldens/utils');
 
 class PlayerReset
 {
     static async resetAll(gameConfig, group)
     {
-        let resetResult = await PlayerReset.resetServer(gameConfig, group);
-        for(let serverKey of Object.keys(E2eServerInstances.fetchServersUrls())){
-            await PlayerReset.resetServer(E2eServerInstances.forServer(gameConfig, serverKey), group);
-        }
-        return resetResult;
+        let serversConfigs = [
+            gameConfig,
+            ...Object.keys(E2eServerInstances.fetchServersUrls()).map(
+                serverKey => E2eServerInstances.forServer(gameConfig, serverKey)
+            )
+        ];
+        await PlayerReset.requestServers(serversConfigs, '/api/e2e/take-players-out', group);
+        await PlayerReset.requestServers(serversConfigs, '/api/e2e/reset-players', group);
     }
 
-    static async resetServer(gameConfig, group)
+    static async requestServers(serversConfigs, resetPath, group)
     {
-        try {
-            return await SecurityApi.request(gameConfig, 'POST', '/api/e2e/reset-players', {group});
-        } catch(error){
-            Logger.warning('[player-reset] Reset request failed: '+error.message);
-            return { ok: false };
+        for(let serverConfig of serversConfigs){
+            expect(
+                await SecurityApi.request(serverConfig, 'POST', resetPath, {group}),
+                'The '+group+' group reset '+resetPath+' is done on '+SecurityApi.baseUrl(serverConfig)
+            ).toEqual({ok: true});
         }
     }
 }
