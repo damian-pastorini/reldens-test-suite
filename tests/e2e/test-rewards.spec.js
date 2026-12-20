@@ -83,8 +83,9 @@ class TestRewards
             test('player can claim an active daily login reward', async ({ page, screenshots, gameConfig, longRun }) => {
                 await TestRewards.loginAndOpenRewardsPanel(page, gameConfig, longRun);
                 let activeReward = page.locator(Selectors.rewards.active).first();
-                let hasActive = await activeReward.isVisible().catch(() => false);
-                expect(hasActive, 'No active reward available to claim').toBeTruthy();
+                await expect(activeReward, 'No active reward available to claim').toBeVisible(
+                    { timeout: TimeConstants.forLongRun(TimeConstants.SERVER_RESPONSE, longRun) }
+                );
                 await screenshots.capture(page, 'active-reward-visible');
                 await activeReward.click();
                 await expect(page.locator(Selectors.rewards.accepted)).toBeVisible(
