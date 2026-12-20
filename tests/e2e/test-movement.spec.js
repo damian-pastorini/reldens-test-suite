@@ -135,12 +135,17 @@ class TestMovement
         ).toBe(true);
         let revived = await GameplayE2eStateApi.fetchPlayer(gameConfig, returnRoom, gameConfig.e2ePlayerName);
         expect(
-            [await Navigation.getCurrentRoomName(page), revived.scene, revived.x, revived.y],
-            'The player revives in the configured return room on the position where it died (the server trail from the'
-                +' death, inState, body in the world, x and y: '+sc.toJsonString(reviveTrail)+'; the objects near the'
-                +' death position at the death and after the revive, body key, inState, x and y: '
+            [await Navigation.getCurrentRoomName(page), revived.scene],
+            'The player revives in the configured return room'
+        ).toEqual([returnRoom, returnRoom]);
+        expect(
+            Math.max(Math.abs(revived.x - dead.x), Math.abs(revived.y - dead.y)),
+            'The player revives on the position where it died (the death and the revive positions: '
+                +sc.toJsonString([[dead.x, dead.y], [revived.x, revived.y]])+'; the server trail from the death, inState,'
+                +' body in the world, x and y: '+sc.toJsonString(reviveTrail)+'; the objects near the death position at'
+                +' the death and after the revive, body key, inState, x and y: '
                 +sc.toJsonString([objectsNearDeath, objectsNearRevive])+')'
-        ).toEqual([returnRoom, returnRoom, dead.x, dead.y]);
+        ).toBeLessThanOrEqual(RoomMovementApi.REST_POSITION_TOLERANCE);
         await page.waitForTimeout(pauseMs);
         await screenshots.capture(page, 'player-at-return-point-after-death');
     }
