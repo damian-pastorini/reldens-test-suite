@@ -124,12 +124,8 @@ class TestItemsDisplay
     {
         let player = await TestItemsDisplay.enter(context, [{playerIndex: 0, itemKey: TestItemsDisplay.BRANCH, qty: 1}]);
         let branchId = await TradeSteps.fetchItemId(context, player, TestItemsDisplay.BRANCH);
-        expect(
-            await Promise.all(['#item-use-', '#item-equip-', '#item-trash-'].map(
-                actionPrefix => player.page.locator(actionPrefix+branchId).count()
-            )),
-            'Only the trash action'
-        ).toEqual([0, 0, 1]);
+        await expect(player.page.locator('#item-trash-'+branchId), 'The box shows the trash action').toHaveCount(1);
+        await expect(player.page.locator('#item-use-'+branchId+', #item-equip-'+branchId), 'Only the trash action').toHaveCount(0);
     }
 
     static async runModifiersSignsTest(context)
@@ -151,9 +147,9 @@ class TestItemsDisplay
         );
         let player = await TestItemsDisplay.enter(context, [{playerIndex: 0, itemKey: TestItemsDisplay.SPEAR, qty: 1}]);
         let spearId = await TradeSteps.fetchItemId(context, player, TestItemsDisplay.SPEAR);
-        expect(
-            await player.page.locator('#item-'+spearId+' .item-modifier').allTextContents(),
-            'Each modifier shows the sign of its operation'
+        await expect.poll(
+            async () => await player.page.locator('#item-'+spearId+' .item-modifier').allTextContents(),
+            {message: 'Each modifier shows the sign of its operation', timeout: TimeConstants.SERVER_RESPONSE}
         ).toEqual(modifiers.map(modifier => {
             let [prefix, suffix] = TestItemsDisplay.OPERATION_SIGNS[modifier.operation];
             return prefix+Number(modifier.value)+suffix+' '+modifier.property_key.split('/').pop();
@@ -205,11 +201,11 @@ class TestItemsDisplay
         let groups = [...await E2eSeedAndRestoreApi.loadRows(context.gameConfig, 'itemsGroup', {})].sort(
             (groupA, groupB) => groupA.sort - groupB.sort
         );
-        expect(
-            await player.page.locator(Selectors.equipment.items+' '+Selectors.equipment.groupSlot).evaluateAll(
+        await expect.poll(
+            async () => await player.page.locator(Selectors.equipment.items+' '+Selectors.equipment.groupSlot).evaluateAll(
                 slots => slots.map(slot => slot.dataset.groupId)
             ),
-            'The slots follow the group sort'
+            {message: 'The slots follow the group sort', timeout: TimeConstants.SERVER_RESPONSE}
         ).toEqual(groups.map(group => group.key));
     }
 
