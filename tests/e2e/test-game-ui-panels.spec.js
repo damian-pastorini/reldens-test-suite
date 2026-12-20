@@ -211,9 +211,11 @@ class TestGameUiPanels
     {
         await Login.loginRootPlayer(page, gameConfig, longRun);
         let initialPosition = await page.evaluate(TestGameUiPanels.SETTINGS_POSITION);
-        expect(await TestGameUiPanels.resizeAndFetchSettingsPosition(page), 'Moved with the new size').not.toEqual(
-            initialPosition
-        );
+        await TestGameUiPanels.resizeAndFetchSettingsPosition(page);
+        await expect.poll(async () => await page.evaluate(TestGameUiPanels.SETTINGS_POSITION), {
+            message: 'Moved with the new size',
+            timeout: TimeConstants.forLongRun(TimeConstants.SERVER_RESPONSE, longRun)
+        }).not.toEqual(initialPosition);
     }
 
     static async runNotResponsiveResizeTest(page, gameConfig, e2eGroup, longRun)
