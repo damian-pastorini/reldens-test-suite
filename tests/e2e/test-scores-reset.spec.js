@@ -6,9 +6,9 @@
  * panel, then the period check runs on the current date after the stored last period key was set to a previous period,
  * so the check claims the new period key, deletes every scores row and the open scores panel receives the empty top
  * scores.
- * The scores rows and the last period key row are preserved and restored by the group reset. The check is a server
- * call with nothing on screen, so the long run opens the panel and stops the town NPCs before the recording starts and
- * captions the panel rows, before and after the reset, and the period change with their real values. The reset also
+ * The scores rows and the last period key row are preserved and restored by the group reset. The town NPCs are stopped
+ * once the panel is open. The check is a server call with nothing on screen, so the long run starts its recording after
+ * it and captions the panel rows, before and after the reset, and the period change with their real values. The reset also
  * empties the open panels of the players in the same and in another scene room and sets their own scores to 0, a panel
  * closed during the reset opens emptied, and a player away during the reset logs in to the reset scores. A kill whose
  * update of the score row of the previous period is held after its read (the scores update held under its release
@@ -239,9 +239,7 @@ class TestScoresReset
         await page.click(Selectors.hud.scoresOpen);
         let scoresRows = page.locator(Selectors.scores.dialogRows);
         await expect(scoresRows.first()).toBeVisible({timeout: uiTimeout});
-        if(longRun){
-            await MovementScenario.pauseMovingObjects(gameConfig, Login.TOWN_ROOM_NAME);
-        }
+        await MovementScenario.pauseMovingObjects(gameConfig, Login.TOWN_ROOM_NAME);
         await LongRunShowcase.startGameplayRecording(
             page,
             longRun,
