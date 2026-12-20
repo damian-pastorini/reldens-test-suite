@@ -9,20 +9,23 @@
  * mining rocks cluster) still gets a position; when no position fits around the anchor where it stands, the anchor
  * itself is moved to the closest free walkable tile that has one (closest distance first, then the lowest row and
  * column), so the same room always gives the same pair and a placement never fails because of where an earlier step
- * left the anchor. The player placement next to another player (place-player endpoint) keeps them out of contact and
+ * left the anchor. Both bodies always end out of the reach and the sight of the living objects of the room
+ * (RoomWanderingReach), so an anchor standing where one of them can get is moved away too. The player placement next
+ * to another player (place-player endpoint) keeps them out of contact and
  * inside the short attack range, so a player versus player hit never pushes the target.
  *
  */
 
 const { projectRequire } = require('../../project-require');
 const { RoomObjectsState } = require('./room-objects-state');
+const { RoomWanderingReach } = require('./room-wandering-reach');
 const { Logger, sc } = projectRequire('@reldens/utils');
 
 class RoomAnchoredPlacement
 {
 
     static ATTACK_DISTANCE = 40;
-    static MAX_ANCHOR_TILES_RADIUS = 12;
+    static MAX_ANCHOR_TILES_RADIUS = 30;
     static ATTACK_OFFSETS = [
         {x: 1, y: 0}, {x: -1, y: 0}, {x: 0, y: 1}, {x: 0, y: -1},
         {x: 0.71, y: 0.71}, {x: -0.71, y: 0.71}, {x: 0.71, y: -0.71}, {x: -0.71, y: -0.71},
@@ -50,21 +53,29 @@ class RoomAnchoredPlacement
 
     static fetchOtherBodiesBounds(room, ignoredBodies)
     {
-        return room.roomWorld.bodies.filter(
-            body => !ignoredBodies.includes(body) && false !== body.collisionResponse
-        ).map(body => body.getAABB());
+        return [
+            ...room.roomWorld.bodies.filter(
+                body => !ignoredBodies.includes(body) && false !== body.collisionResponse
+            ).map(body => body.getAABB()),
+            ...RoomWanderingReach.fetchReachBounds(room, ignoredBodies)
+        ];
     }
 
-    static isFreeAttackTile(room, anchorBody, placedBody, position, bodiesBounds)
+    static isFreeAttackTile(room, placedBody, position, bodiesBounds, ignoredBodies)
     {
         let grid = room.roomWorld.pathFinder.grid;
-        let tilePosition = anchorBody.positionToTiles(position.x, position.y);
-        return grid.isInside(tilePosition.currentCol, tilePosition.currentRow)
-            && grid.isWalkableAt(tilePosition.currentCol, tilePosition.currentRow)
-            && !RoomObjectsState.isRectOverBodies(
-                RoomAnchoredPlacement.mapBodyRect(placedBody, position),
-                bodiesBounds
-            );
+        let tile = placedBody.positionToTiles(position.x, position.y);
+        if(
+            !grid.isInside(tile.currentCol, tile.currentRow)
+            || !grid.isWalkableAt(tile.currentCol, tile.currentRow)
+            || RoomWanderingReach.isInSight(room, tile.currentCol, tile.currentRow, ignoredBodies)
+        ){
+            return false;
+        }
+        return !RoomObjectsState.isRectOverBodies(
+            RoomAnchoredPlacement.mapBodyRect(placedBody, position),
+            bodiesBounds
+        );
     }
 
     static findAttackPosition(room, anchorBody, placedBody, anchorCenter)
@@ -74,66 +85,65 @@ class RoomAnchoredPlacement
             {lowerBound: [anchorRect.left, anchorRect.top], upperBound: [anchorRect.right, anchorRect.bottom]},
             ...RoomAnchoredPlacement.fetchOtherBodiesBounds(room, [anchorBody, placedBody])
         ];
-        return [...RoomAnchoredPlacement.ATTACK_OFFSETS.map(offset => ({
-            x: Math.round(anchorCenter.x + offset.x * RoomAnchoredPlacement.ATTACK_DISTANCE),
-            y: Math.round(anchorCenter.y + offset.y * RoomAnchoredPlacement.ATTACK_DISTANCE)
-        })).filter(
-            position => RoomAnchoredPlacement.isFreeAttackTile(room, anchorBody, placedBody, position, bodiesBounds)
-        ), false].shift();
+        for(let offset of RoomAnchoredPlacement.ATTACK_OFFSETS){
+            let position = {
+                x: Math.round(anchorCenter.x + offset.x * RoomAnchoredPlacement.ATTACK_DISTANCE),
+                y: Math.round(anchorCenter.y + offset.y * RoomAnchoredPlacement.ATTACK_DISTANCE)
+            };
+            if(RoomAnchoredPlacement.isFreeAttackTile(
+                room,
+                placedBody,
+                position,
+                bodiesBounds,
+                [anchorBody, placedBody]
+            )){
+                return position;
+            }
+        }
+        return false;
     }
 
-    static appendAnchorTiles(anchorTiles, anchorTile, column)
+    static fetchAnchorPositions(room, anchorBody)
     {
+        let mapJson = room.roomWorld.mapJson;
+        let anchorTile = anchorBody.positionToTiles(anchorBody.position[0], anchorBody.position[1]);
         let radius = RoomAnchoredPlacement.MAX_ANCHOR_TILES_RADIUS;
-        for(let row = anchorTile.currentRow - radius; row <= anchorTile.currentRow + radius; row++){
-            anchorTiles.push({
-                column,
-                row,
+        let sideTiles = radius * 2 + 1;
+        let anchorPositions = [];
+        for(let order = 0; order < sideTiles * sideTiles; order++){
+            let column = anchorTile.currentCol - radius + Math.floor(order / sideTiles);
+            let row = anchorTile.currentRow - radius + order % sideTiles;
+            anchorPositions.push({
+                x: column * mapJson.tilewidth + mapJson.tilewidth / 2,
+                y: row * mapJson.tileheight + mapJson.tileheight / 2,
                 distance: Math.hypot(column - anchorTile.currentCol, row - anchorTile.currentRow)
             });
         }
-    }
-
-    static fetchAnchorPositions(room, anchorBody, placedBody)
-    {
-        let mapJson = room.roomWorld.mapJson;
-        let grid = room.roomWorld.pathFinder.grid;
-        let anchorTile = anchorBody.positionToTiles(anchorBody.position[0], anchorBody.position[1]);
-        let radius = RoomAnchoredPlacement.MAX_ANCHOR_TILES_RADIUS;
-        let anchorTiles = [];
-        for(let column = anchorTile.currentCol - radius; column <= anchorTile.currentCol + radius; column++){
-            RoomAnchoredPlacement.appendAnchorTiles(anchorTiles, anchorTile, column);
-        }
-        let otherBodiesBounds = RoomAnchoredPlacement.fetchOtherBodiesBounds(room, [anchorBody, placedBody]);
-        return anchorTiles.sort(
-            (tileA, tileB) => tileA.distance - tileB.distance || tileA.row - tileB.row || tileA.column - tileB.column
-        ).filter(
-            tile => grid.isInside(tile.column, tile.row) && grid.isWalkableAt(tile.column, tile.row)
-        ).map(tile => ({
-            x: tile.column * mapJson.tilewidth + mapJson.tilewidth / 2,
-            y: tile.row * mapJson.tileheight + mapJson.tileheight / 2
-        })).filter(
-            anchorPosition => !RoomObjectsState.isRectOverBodies(
-                RoomAnchoredPlacement.mapBodyRect(anchorBody, anchorPosition),
-                otherBodiesBounds
-            )
+        return anchorPositions.sort(
+            (positionA, positionB) => positionA.distance - positionB.distance
+                || positionA.y - positionB.y
+                || positionA.x - positionB.x
         );
     }
 
     static findAnchoredPlacement(room, anchorBody, placedBody)
     {
+        let pairBodies = [anchorBody, placedBody];
         let currentCenter = {x: anchorBody.position[0], y: anchorBody.position[1]};
-        let currentPosition = RoomAnchoredPlacement.findAttackPosition(room, anchorBody, placedBody, currentCenter);
-        let placement = currentPosition ? {position: currentPosition, anchorPosition: false} : false;
-        let anchorPositions = placement ? [] : RoomAnchoredPlacement.fetchAnchorPositions(room, anchorBody, placedBody);
-        for(let anchorPosition of anchorPositions){
-            let position = RoomAnchoredPlacement.findAttackPosition(room, anchorBody, placedBody, anchorPosition);
+        let currentPosition = !RoomWanderingReach.isBodyReachable(room, anchorBody, pairBodies)
+            && RoomAnchoredPlacement.findAttackPosition(room, anchorBody, placedBody, currentCenter);
+        if(currentPosition){
+            return {position: currentPosition, anchorPosition: false};
+        }
+        let bodiesBounds = RoomAnchoredPlacement.fetchOtherBodiesBounds(room, pairBodies);
+        for(let anchorCenter of RoomAnchoredPlacement.fetchAnchorPositions(room, anchorBody)){
+            let position = RoomAnchoredPlacement.isFreeAttackTile(room, anchorBody, anchorCenter, bodiesBounds, pairBodies)
+                && RoomAnchoredPlacement.findAttackPosition(room, anchorBody, placedBody, anchorCenter);
             if(position){
-                placement = {position, anchorPosition};
-                break;
+                return {position, anchorPosition: {x: anchorCenter.x, y: anchorCenter.y}};
             }
         }
-        return placement;
+        return false;
     }
 
     static placePlayerBody(playerBody, position)
