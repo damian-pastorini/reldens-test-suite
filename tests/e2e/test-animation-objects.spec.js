@@ -80,10 +80,10 @@ class TestAnimationObjects
     {
         await players[0].page.waitForTimeout(TimeConstants.ACTION);
         for(let i = 0; i < players.length; i++){
-            expect(
-                (await RoomMessagesRecorder.fetchMessages(players[i].page, ObjectsConst.OBJECT_ANIMATION))
+            await expect.poll(
+                async () => (await RoomMessagesRecorder.fetchMessages(players[i].page, ObjectsConst.OBJECT_ANIMATION))
                     .filter(animationMessage => objectKey === animationMessage.key).length,
-                message+': '+players[i].playerName
+                {message: message+': '+players[i].playerName, timeout: TimeConstants.SERVER_RESPONSE}
             ).toBe(expectedCounts[i]);
         }
     }
