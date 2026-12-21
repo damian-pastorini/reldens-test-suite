@@ -2,14 +2,20 @@
  *
  * Reldens - Test Object Animation Factory
  *
+ * Tests the animations of the NPCs, enemies and any other object on the client: the walk and stop animations by their
+ * priority, the single body change event, the dead objects created hidden only with the visibility option on, the
+ * animation speed of each object, the direction taken from its body, the idle of its direction when it is created and
+ * when it stops, and the animation of a skill that plays to its end while the object moves.
+ *
  */
 
 const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
+const { CharacterSpriteBuilder } = require('./fixtures/character-sprite-builder');
+const { ObjectAnimationsBuilder } = require('./fixtures/object-animations-builder');
 const { ObjectAnimationFactory } = projectRequire('./lib/objects/client/object-animation-factory');
 const { GameConst } = projectRequire('./lib/game/constants');
 const { ObjectsConst } = projectRequire('./lib/objects/constants');
-const { sc } = projectRequire('@reldens/utils');
 
 class TestObjectAnimationFactory extends BaseTest
 {
@@ -52,7 +58,7 @@ class TestObjectAnimationFactory extends BaseTest
         return {anims: {anims: {entries}}, objectsAnimations: {[this.npcKey]: objectAnimation}};
     }
 
-    createMovingNpcAnimation(autoStart, playedAnimations)
+    createMovingNpcAnimation(autoStart)
     {
         return {
             key: this.npcKey,
@@ -61,22 +67,45 @@ class TestObjectAnimationFactory extends BaseTest
             autoStart,
             updateObjectAndSpritePositions: () => true,
             updateObjectDepth: () => 0,
-            sceneSprite: {anims: {
-                play: (animation) => playedAnimations.push(sc.get(animation, 'key', animation)),
-                stop: () => playedAnimations.push('stop')
-            }}
+            sceneSprite: CharacterSpriteBuilder.createCharacter({}, {characterKeys: [this.npcKey, 'ground_5']})
         };
     }
 
     stopNpcWithAutoStart(autoStart)
     {
-        let stopCase = {playedAnimations: []};
-        stopCase.result = new ObjectAnimationFactory({emit: () => true}).updateObjectsAnimations(
+        let npcAnimation = this.createMovingNpcAnimation(autoStart);
+        let result = new ObjectAnimationFactory({emit: () => true}).updateObjectsAnimations(
             this.npcKey,
             this.stoppedNpcBody,
-            this.createAnimationsScene([this.npcKey+'_down', this.npcKey], this.createMovingNpcAnimation(autoStart, stopCase.playedAnimations))
+            this.createAnimationsScene([this.npcKey+'_down', this.npcKey], npcAnimation)
         );
-        return stopCase;
+        return {result, playedAnimations: npcAnimation.sceneSprite.playedAnimations};
+    }
+
+    async createObjectInRoom(body, objectProps, animationsKeys, isVisibilityOn = true)
+    {
+        let context = ObjectAnimationsBuilder.createSpriteContext({textureKeys: [this.npcKey], frameNumbers: [0, 1]});
+        Object.assign(context.gameManager.activeRoomEvents, {
+            roomName: this.roomName,
+            room: {state: {bodies: new Map([[this.npcKey, body]])}}
+        });
+        Object.assign(context.preloader, {key: this.roomName, gameManager: context.gameManager, configuredFrameRate: 10});
+        Object.assign(context.preloader.anims, this.createAnimationsScene(animationsKeys).anims);
+        context.scene.anims = context.preloader.anims;
+        let animations = {};
+        for(let animationKey of animationsKeys){
+            animations[animationKey] = {start: 0, end: 1};
+        }
+        context.factory = new ObjectAnimationFactory({emit: () => true}, isVisibilityOn);
+        context.animation = await context.factory.createAnimationFromAnimData(
+            Object.assign({enabled: true, key: this.npcKey, id: 5, layerName: 'ground', x: 10, y: 20, animations}, objectProps),
+            context.preloader
+        );
+        context.update = (bodyChanges) => {
+            context.factory.updateObjectsAnimations(this.npcKey, Object.assign(body, bodyChanges), context.scene);
+            return CharacterSpriteBuilder.takePlayed(context.animation.sceneSprite);
+        };
+        return context;
     }
 
     async testMovingObjectPlaysItsDirectionAnimationByPriority()
@@ -132,7 +161,7 @@ class TestObjectAnimationFactory extends BaseTest
         await this.test('a moved object animation emits its body change once with its body and key (ISSUE #592)', async () => {
             let emitted = [];
             let factory = new ObjectAnimationFactory({emit: (eventKey, eventData) => emitted.push([eventKey, eventData])});
-            let animationsScene = this.createAnimationsScene([this.npcKey], this.createMovingNpcAnimation(false, []));
+            let animationsScene = this.createAnimationsScene([this.npcKey], this.createMovingNpcAnimation(false));
             factory.updateObjectsAnimations(this.npcKey, this.stoppedNpcBody, animationsScene);
             factory.updateObjectsAnimations('missing_object_1', this.stoppedNpcBody, animationsScene);
             this.assert.deepStrictEqual(emitted, [['reldens.objectBodyChanged', {body: this.stoppedNpcBody, key: this.npcKey}]]);
@@ -153,6 +182,96 @@ class TestObjectAnimationFactory extends BaseTest
                     {position: this.currentPosition, visible: false},
                     {position: this.currentPosition, visible: true}
                 ]
+            );
+        });
+    }
+
+    async testTheVisibilityOptionOffShowsTheDeadObjects()
+    {
+        await this.test('a dead or disabled object is created hidden only with the visibility option on', async () => {
+            let visibilities = [];
+            for(let inState of [GameConst.STATUS.DEATH, GameConst.STATUS.DISABLED, GameConst.STATUS.ACTIVE]){
+                for(let isVisibilityOn of [true, false]){
+                    let body = Object.assign({inState}, this.currentPosition);
+                    let context = await this.createObjectInRoom(body, {}, [], isVisibilityOn);
+                    visibilities.push(context.animation.sceneSprite.visible);
+                }
+            }
+            this.assert.deepStrictEqual(visibilities, [false, true, false, true, true, true]);
+        });
+    }
+
+    async testEveryObjectKeepsItsOwnAnimationSpeed()
+    {
+        await this.test('an object plays its animations with its own frame rate, or with the configured one without it', async () => {
+            let frameRates = [];
+            for(let objectProps of [{frameRate: 4}, {}]){
+                let context = await this.createObjectInRoom(this.stoppedNpcBody, objectProps, [this.npcKey+'_down']);
+                frameRates.push(context.createdAnimations.map(animation => [animation.key, animation.frameRate]));
+            }
+            this.assert.deepStrictEqual(
+                frameRates,
+                [
+                    [[this.npcKey+'_down', 4], [this.npcKey, 4]],
+                    [[this.npcKey+'_down', 10], [this.npcKey, 10]]
+                ]
+            );
+        });
+    }
+
+    async testTheIdlePlaysOnTheDirectionOfTheBody()
+    {
+        await this.test('an object with idle plays the one of its body direction when it is created and when it stops', async () => {
+            let idleKeys = [this.npcKey+'_idle_up', this.npcKey+'_idle_down', this.npcKey+'_down', this.npcKey+'_up'];
+            let body = {x: 320, y: 400, dir: GameConst.UP, mov: false, inState: GameConst.STATUS.ACTIVE};
+            let context = await this.createObjectInRoom(body, {autoStart: true}, idleKeys);
+            this.assert.deepStrictEqual(
+                CharacterSpriteBuilder.takePlayed(context.animation.sceneSprite),
+                [this.npcKey+'_idle_up']
+            );
+            this.assert.deepStrictEqual(
+                [
+                    context.update({}),
+                    context.update({y: 405, dir: GameConst.DOWN, mov: true}),
+                    context.update({y: 410}),
+                    context.update({mov: false}),
+                    context.update({dir: GameConst.UP})
+                ],
+                [[], [this.npcKey+'_down'], [], [this.npcKey+'_idle_down'], [this.npcKey+'_idle_up']]
+            );
+        });
+    }
+
+    async testABodyWithoutDirectionLooksDown()
+    {
+        await this.test('an object without body or direction looks down, and its idle by layer name and id is found', async () => {
+            for(let body of [{x: 320, y: 400, mov: false, inState: GameConst.STATUS.ACTIVE}, undefined]){
+                let context = await this.createObjectInRoom(body, {}, ['ground_5_idle_down', 'ground_5_idle_up']);
+                this.assert.deepStrictEqual(context.animation.sceneSprite.playedAnimations, ['ground_5_idle_down']);
+            }
+        });
+    }
+
+    async testASkillAnimationPlaysToItsEndWhileTheObjectMoves()
+    {
+        await this.test('a skill animation of an object plays to its end while it moves and its walk or still image follows', async () => {
+            let keys = [this.npcKey+'_down', this.npcKey+'_right', this.npcKey+'_attackShort_atk_down'];
+            let context = await this.createObjectInRoom(Object.assign({}, this.stoppedNpcBody), {}, keys);
+            let sprite = context.animation.sceneSprite;
+            let playAttack = () => sprite.characterAnimations.playState(['attackShort_atk'], GameConst.DOWN);
+            playAttack();
+            this.assert.deepStrictEqual(
+                [context.update({x: 325, dir: GameConst.RIGHT, mov: true}), context.update({x: 330})],
+                [[this.npcKey+'_attackShort_atk_down'], []]
+            );
+            sprite.anims.complete();
+            this.assert.deepStrictEqual(CharacterSpriteBuilder.takePlayed(sprite), [this.npcKey+'_right']);
+            playAttack();
+            context.update({mov: false});
+            sprite.anims.complete();
+            this.assert.deepStrictEqual(
+                CharacterSpriteBuilder.takePlayed(sprite),
+                [this.npcKey+'_down', CharacterSpriteBuilder.STOP]
             );
         });
     }
