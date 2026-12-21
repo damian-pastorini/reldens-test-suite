@@ -2,10 +2,17 @@
  *
  * Reldens - Test Objects Animation Messages
  *
+ * Tests the messages that play animations of the objects and the deaths: an animation message runs the one of its
+ * object, the death sprite of the skill (or the default one, also by direction) plays on the dead position, retried
+ * until it is loaded, and the own sprite of the dead character plays its own death. A dead object without own death
+ * keeps as it is until its body is inactive, with its own death it is hidden at the end only with the visibility option
+ * on, and a dead player is always hidden: right away without own death and at its end with it.
+ *
  */
 
 const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
+const { CharacterSpriteBuilder } = require('./fixtures/character-sprite-builder');
 const { ObjectsPlugin } = projectRequire('./lib/objects/client/plugin');
 const { ObjectBattleAnimation } = projectRequire('./lib/objects/client/object-battle-animation');
 const { ObjectsConst } = projectRequire('./lib/objects/constants');
@@ -34,15 +41,29 @@ class TestObjectsAnimationMessages extends BaseTest
 
     createDeathScene(availableChecks, deathAnimations)
     {
-        let deathScene = {sprites: [], player: {currentTarget: false, players: {}}, physics: {add: {}}};
+        let deathScene = {sprites: [], clearedTargets: 0, player: {currentTarget: false, players: {}}, physics: {add: {}}};
         deathScene.getAnimationByKey = () => availableChecks.shift();
         deathScene.physics.add.sprite = (x, y, key) => this.addDeathSprite(deathScene, x, y, key);
         deathScene.gameManager = {
             config: {client: {skills: {animations: deathAnimations}}},
             activeRoomEvents: {getActiveScene: () => deathScene},
-            gameEngine: {clearTarget: () => true}
+            gameEngine: {clearTarget: () => deathScene.clearedTargets++, uiScene: {directionalAnimations: {}}}
         };
         return deathScene;
+    }
+
+    killCharacter(characterKey, ownAnimations, isVisibilityOn)
+    {
+        let deathScene = this.createDeathScene([true], {});
+        let sprite = CharacterSpriteBuilder.createCharacter(ownAnimations, {spriteProps: {nameSprite: {visible: true}}});
+        deathScene.player.players['session-a'] = sprite;
+        deathScene.objectsAnimations = {[this.enemyKey]: {sceneSprite: sprite}};
+        let message = Object.assign({}, this.deathMessage, {t: characterKey});
+        let battleAnimation = new ObjectBattleAnimation({changeBodyVisibilityOnInactiveState: isVisibilityOn});
+        battleAnimation.objectBattleEndAnimation(message, deathScene.gameManager);
+        let visibleAtTheStart = sprite.visible;
+        sprite.anims.complete();
+        return [sprite.playedAnimations, visibleAtTheStart, sprite.visible, sprite.nameSprite.visible];
     }
 
     addDeathSprite(deathScene, x, y, key)
@@ -136,6 +157,75 @@ class TestObjectsAnimationMessages extends BaseTest
                 [missingScene.sprites.length, laterScene.sprites.map(sprite => sprite.key), scheduledDelays],
                 [0, ['default_death'], [[150, 150], [150]]]
             );
+        });
+    }
+
+    async testTheOwnDeathOfAnObjectEndsHidden()
+    {
+        await this.test('an enemy plays its own death for the skill that killed it and is hidden at its end with the option on', async () => {
+            let skillDeath = 'journeyman_'+this.attackKey+'_death';
+            let defaultDeath = 'journeyman_default_death';
+            this.assert.deepStrictEqual(
+                [
+                    this.killCharacter(this.enemyKey, {[skillDeath]: {}, [defaultDeath]: {}}, true),
+                    this.killCharacter(this.enemyKey, {[defaultDeath]: {}}, true),
+                    this.killCharacter(this.enemyKey, {[defaultDeath]: {}}, false),
+                    this.killCharacter(this.enemyKey, {}, true)
+                ],
+                [
+                    [[skillDeath], true, false, false],
+                    [[defaultDeath], true, false, false],
+                    [[defaultDeath], true, true, true],
+                    [[], true, true, true]
+                ]
+            );
+        });
+    }
+
+    async testADeadPlayerIsAlwaysHidden()
+    {
+        await this.test('a dead player is hidden right away, or at the end of its own death, with the option on or off', async () => {
+            for(let isVisibilityOn of [true, false]){
+                this.assert.deepStrictEqual(
+                    [
+                        this.killCharacter('session-a', {}, isVisibilityOn),
+                        this.killCharacter('session-a', {journeyman_default_death: {}}, isVisibilityOn)
+                    ],
+                    [[[], false, false, false], [['journeyman_default_death'], true, false, false]]
+                );
+            }
+        });
+    }
+
+    async testTheDeathSpritePlaysByDirection()
+    {
+        await this.test('a death sprite with directions plays the one the dead character was looking at, or down without it', async () => {
+            let keys = [];
+            for(let characterKey of [this.enemyKey, 'enemy_already_removed']){
+                let deathScene = this.createDeathScene([true], {});
+                let sprite = CharacterSpriteBuilder.createCharacter({}, {direction: 'left'});
+                deathScene.objectsAnimations = {[this.enemyKey]: {sceneSprite: sprite}};
+                deathScene.gameManager.gameEngine.uiScene.directionalAnimations = {default_death: 1};
+                new ObjectBattleAnimation({}).objectBattleEndAnimation(
+                    Object.assign({}, this.deathMessage, {t: characterKey}),
+                    deathScene.gameManager
+                );
+                keys.push(...deathScene.sprites.map(deathSprite => deathSprite.key));
+            }
+            this.assert.deepStrictEqual(keys, ['default_death_left', 'default_death_right']);
+        });
+    }
+
+    async testTheTargetBoxClosesOnlyForTheDeadTarget()
+    {
+        await this.test('the death of the current target closes its target box, the death of another one does not', async () => {
+            let clearedTargets = [this.enemyKey, 'enemy_forest_2', false].map((targetId) => {
+                let deathScene = this.createDeathScene([true], {});
+                deathScene.player.currentTarget = targetId ? {id: targetId} : false;
+                new ObjectBattleAnimation({}).objectBattleEndAnimation(this.deathMessage, deathScene.gameManager);
+                return deathScene.clearedTargets;
+            });
+            this.assert.deepStrictEqual(clearedTargets, [1, 0, 0]);
         });
     }
 
