@@ -5,14 +5,15 @@
  * Tests the scene audio player with the sample audios: the room music played on entering a room and replaced on a scene
  * change (the single audio category stopping the previous music), a room without audio playing nothing, the footstep
  * markers played by the animations of the own player sprite, the onlyCurrentPlayer audio silent for the other players,
- * a dead or disabled own player and a disabled category playing nothing, and a muted state keeping the music to play it
- * after the unmute.
+ * a dead or disabled own player and a disabled category playing nothing, a muted state keeping the music to play it
+ * after the unmute, and the all audios loaded event starting the room music only when it is not playing already.
  *
  */
 
 const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { AudioClientBuilder } = require('./fixtures/audio-client-builder');
+const { AudioPlugin } = projectRequire('./lib/audio/client/plugin');
 const { SceneAudioPlayer } = projectRequire('./lib/audio/client/scene-audio-player');
 
 class TestAudioSceneAudioPlayer extends BaseTest
@@ -159,6 +160,49 @@ class TestAudioSceneAudioPlayer extends BaseTest
             this.assert.deepStrictEqual(
                 [whileMuted, town.music.played],
                 [[[], true, {music: true}], [this.builder.townSceneKey]]
+            );
+        });
+    }
+
+    createAudiosLoadedListener()
+    {
+        let listeners = {};
+        Object.assign(new AudioPlugin(), {
+            events: {on: (eventName, callback) => Object.assign(listeners, {[eventName]: callback})},
+            sceneAudioPlayer: SceneAudioPlayer
+        }).listenEvents();
+        return listeners['reldens.allAudiosLoaded'];
+    }
+
+    async testTheLoadedAudiosStartTheMusicOnlyWhenItIsNotPlaying()
+    {
+        await this.test('the loaded audios start the room music, a music already playing is never restarted', async () => {
+            let audiosLoaded = this.createAudiosLoadedListener();
+            let audioManager = this.builder.createAudioManager({});
+            let town = this.createSceneWithMusic(audioManager, this.builder.townSceneKey);
+            audiosLoaded(audioManager, {}, town.scene);
+            let started = [...town.music.played];
+            audiosLoaded(audioManager, {}, town.scene);
+            this.assert.deepStrictEqual([started, town.music.played, town.music.stops], [[town.scene.key], [town.scene.key], 0]);
+        });
+    }
+
+    async testTheLoadedAudiosStartAMusicThatWasNotThereOrWasReplaced()
+    {
+        await this.test('the loaded audios start the music of a room that had none, and the new one of a replaced music', async () => {
+            let audiosLoaded = this.createAudiosLoadedListener();
+            let audioManager = this.builder.createAudioManager({});
+            let scene = {key: this.builder.townSceneKey};
+            SceneAudioPlayer.playSceneAudio(audioManager, scene);
+            audiosLoaded(audioManager, {}, scene);
+            let withoutMusic = scene.associatedAudio;
+            let oldMusic = this.createSceneWithMusic(audioManager, scene.key).music;
+            audiosLoaded(audioManager, {}, scene);
+            let newMusic = this.createSceneWithMusic(audioManager, scene.key).music;
+            audiosLoaded(audioManager, {}, scene);
+            this.assert.deepStrictEqual(
+                [withoutMusic, oldMusic.played, oldMusic.stops, newMusic.played, newMusic.stops],
+                [false, [scene.key], 1, [scene.key], 0]
             );
         });
     }
