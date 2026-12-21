@@ -25,6 +25,7 @@ const { BaseE2eTest } = require('./base-e2e-test');
 const { Login } = require('./helpers/login');
 const { TeamSteps } = require('./helpers/team-steps');
 const { WalkObserverSetup } = require('./helpers/walk-observer-setup');
+const { CharacterAnimationsSteps } = require('./helpers/character-animations-steps');
 const { RoomMovementApi } = require('./helpers/room-movement-api');
 const { RoomMessagesRecorder } = require('./helpers/room-messages-recorder');
 const { InterpolationFramesRecorder } = require('./helpers/interpolation-frames-recorder');
@@ -90,15 +91,6 @@ class TestPlayerWalkAnimations
         return recorder.frames;
     };
 
-    static lineDirection(fromTile, toTile)
-    {
-        let direction = toTile[1] > fromTile[1] ? GameConst.DOWN : GameConst.UP;
-        if(fromTile[0] !== toTile[0]){
-            direction = toTile[0] > fromTile[0] ? GameConst.RIGHT : GameConst.LEFT;
-        }
-        return direction;
-    }
-
     static async recordWalk(context, configPath, configValues)
     {
         for(let clientPage of [context.page, context.secondPage]){
@@ -133,7 +125,7 @@ class TestPlayerWalkAnimations
             ).toBe(true);
             recordings.push(await player.page.evaluate(TestPlayerWalkAnimations.STOP_SPRITE));
         }
-        return {recordings, direction: TestPlayerWalkAnimations.lineDirection([start.currentCol, start.currentRow], targetTile)};
+        return {recordings, direction: CharacterAnimationsSteps.lineDirection([start.currentCol, start.currentRow], targetTile)};
     }
 
     static expectWalkFrames(frames, direction)
