@@ -129,7 +129,8 @@ class TestAnimationEngineSprites extends BaseTest
         await this.test('an animation with destroyOnComplete destroys its sprite and its animation when it completes', async () => {
             let context = this.createDoorEngine({}, {destroyOnComplete: true});
             context.engine.createAnimation();
-            context.sprites[0].listeners.animationcomplete();
+            context.sprites[0].anims.play(this.doorProps.key);
+            context.sprites[0].anims.complete();
             this.assert.deepStrictEqual([context.sprites[0].destroyed, context.createdAnimations[0].destroyed], [true, true]);
         });
     }
@@ -139,12 +140,15 @@ class TestAnimationEngineSprites extends BaseTest
         await this.test('the hover highlight tints the sprite with the configured color only with highlightOnOver on', async () => {
             let highlighted = this.createDoorEngine({configValues: {[this.highlightColorPath]: '0xff0000'}}, {isInteractive: true});
             highlighted.engine.createAnimation();
-            highlighted.sprites[0].listeners.pointerover();
-            highlighted.sprites[0].listeners.pointerout();
+            highlighted.sprites[0].emit('pointerover');
+            highlighted.sprites[0].emit('pointerout');
             let plain = this.createDoorEngine({}, {isInteractive: true, highlightOnOver: false});
             plain.engine.createAnimation();
             this.assert.deepStrictEqual(highlighted.sprites[0].tints, ['0xff0000', false]);
-            this.assert.deepStrictEqual(Object.keys(plain.sprites[0].listeners), ['pointerdown']);
+            this.assert.deepStrictEqual(
+                Object.keys(plain.sprites[0].listeners).filter(eventName => 0 === eventName.indexOf('pointer')),
+                ['pointerdown']
+            );
         });
     }
 
@@ -209,6 +213,58 @@ class TestAnimationEngineSprites extends BaseTest
                 [context.frameRequests[0].assetKey, context.createdAnimations[0].asset_key],
                 ['door_house_4', 'door_house_4']
             );
+        });
+    }
+
+    async testAnAnimationKeepsItsDestroyTime()
+    {
+        await this.test('an animation of an object keeps its destroyTime, which ends the state that plays it', async () => {
+            let animations = {door_house_3_hit: {start: 0, end: 1, destroyTime: 300}, door_house_3_open: {start: 0, end: 3}};
+            let context = this.createDoorEngine({}, {animations});
+            this.assert.deepStrictEqual(
+                context.createdAnimations.map(animation => [animation.key, animation.destroyTime]),
+                [['door_house_3_hit', 300], ['door_house_3_open', undefined]]
+            );
+        });
+    }
+
+    async testTheIdleReplacesTheAutoStartAnimation()
+    {
+        await this.test('an object with idle plays it when it is created, with autoStart on or off and over a single frame', async () => {
+            let animations = {door_house_3_idle: {start: 0, end: 1}};
+            let cases = [
+                this.createDoorEngine({}, {autoStart: true, animations}),
+                this.createDoorEngine({}, {autoStart: false, animations}),
+                this.createDoorEngine({frameNumbers: [this.doorFrames[0]]}, {animations})
+            ];
+            for(let context of cases){
+                context.engine.createAnimation();
+                this.assert.deepStrictEqual(context.sprites[0].playedAnimations, ['door_house_3_idle']);
+            }
+        });
+    }
+
+    async testTheSpritesOverTheObjectMoveWithIt()
+    {
+        await this.test('a skill sprite over an object is one of the sprites that move with it', async () => {
+            let context = this.createDoorEngine({}, {});
+            context.engine.createAnimation();
+            this.assert.strictEqual(context.sprites[0].moveSprites, context.engine.moveSprites);
+        });
+    }
+
+    async testTheWalkOptionReachesTheObject()
+    {
+        await this.test('the walk stops the running animation of an object only with the walk option on', async () => {
+            let walkOptionPath = 'client/general/animations/walkInterruptsCharacterAnimations';
+            let animations = {door_house_3_attackShort_atk: {start: 0, end: 1}};
+            let walked = [{}, {[walkOptionPath]: true}].map((configValues) => {
+                let context = this.createDoorEngine({configValues}, {animations});
+                context.engine.createAnimation();
+                context.sprites[0].characterAnimations.playState(['attackShort_atk']);
+                return context.sprites[0].characterAnimations.walk('door_house_3_left', 'left');
+            });
+            this.assert.deepStrictEqual(walked, [false, true]);
         });
     }
 
