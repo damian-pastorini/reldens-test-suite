@@ -5,7 +5,8 @@
  * Builds the client audio stubs from the sample audio rows: the music and sound categories, the town music and the
  * footstep audio with its animation markers, the recording audio instances (played keys, stops, mute and markers), the
  * Phaser scene with its audio cache, sound manager and audio loader (recording the loads and their file complete
- * callbacks), and a real client AudioManager with the sample categories added as the update message adds them.
+ * callbacks, loading until the test completes or fails every started file, and then completing the load), and a real
+ * client AudioManager with the sample categories added as the update message adds them.
  *
  */
 
@@ -67,8 +68,16 @@ class AudioClientBuilder
             add: (audioKey) => this.createAudioInstance(audioKey),
             removeByKey: (audioKey) => scene.removedKeys.push(audioKey)
         };
-        scene.load = {audio: (audioKey, files) => this.createLoader(scene, audioKey, files)};
-        scene.gameManager = {events: {emit: async (eventName) => scene.emittedEvents.push(eventName)}};
+        scene.completeCallbacks = [];
+        scene.load = {
+            audio: (audioKey, files) => this.createLoader(scene, audioKey, files),
+            isLoading: () => scene.loaders.some(loader => loader.started && !loader.ended),
+            once: (eventName, callback) => scene.completeCallbacks.push(callback)
+        };
+        scene.gameManager = {
+            events: {emit: async (eventName) => scene.emittedEvents.push(eventName)},
+            getActiveScene: () => scene
+        };
         return scene;
     }
 
@@ -80,7 +89,7 @@ class AudioClientBuilder
      */
     createLoader(scene, audioKey, files)
     {
-        let loader = {audioKey, files, callbacks: {}, started: false};
+        let loader = {audioKey, files, callbacks: {}, started: false, ended: false};
         loader.on = (eventName, callback) => Object.assign(loader.callbacks, {[eventName]: callback});
         loader.start = () => Object.assign(loader, {started: true});
         scene.loaders.push(loader);
@@ -95,7 +104,27 @@ class AudioClientBuilder
     async completeLoad(scene, loader)
     {
         scene.cache.audio.entries.entries[loader.audioKey] = true;
+        loader.ended = true;
         return await loader.callbacks.filecomplete(loader.audioKey);
+    }
+
+    /**
+     * @param {Object} loader
+     */
+    failLoad(loader)
+    {
+        loader.ended = true;
+    }
+
+    /**
+     * @param {Object} scene
+     * @returns {Promise<void>}
+     */
+    async endLoad(scene)
+    {
+        for(let callback of scene.completeCallbacks.splice(0)){
+            await callback();
+        }
     }
 
     /**
