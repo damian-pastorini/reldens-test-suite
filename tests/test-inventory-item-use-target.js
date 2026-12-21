@@ -9,12 +9,14 @@
  * decrease act when the quantity save, a quantity listener or the remove of the last unit fails (no executed item, the
  * use answered false and logged, ISSUE #621); and the client plays an item animation that
  * starts on the target on the sprite of the broadcast target sessionId, and on its own player when the item does not
- * start on the target or the message carries no target.
+ * start on the target or the message carries no target. The player the item is used on also plays its own animation
+ * for that item when it has one, nothing plays without it, without a target or for a target that already left.
  *
  */
 
 const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
+const { CharacterSpriteBuilder } = require('./fixtures/character-sprite-builder');
 const { InventoryMessageActions } = projectRequire('./lib/inventory/server/message-actions');
 const { InventoryReceiver } = projectRequire('./lib/inventory/client/inventory-receiver');
 const { InventoryConst } = projectRequire('./lib/inventory/constants');
@@ -178,6 +180,49 @@ class TestInventoryItemUseTarget extends BaseTest
                     extractTargetId(onTargetItem, {target: {}}, {})
                 ],
                 ['user-session', 'own-session', 'own-session', false]
+            );
+        });
+    }
+
+    receiveExecutedItem(playersAnimations, message)
+    {
+        let playersKeys = Object.keys(playersAnimations);
+        let players = {};
+        for(let playerKey of playersKeys){
+            players[playerKey] = CharacterSpriteBuilder.createCharacter(playersAnimations[playerKey]);
+        }
+        let playedItems = [];
+        let receiver = Object.create(InventoryReceiver.prototype);
+        receiver.itemSprites = {aK_heal_potion: {anims: {play: (animationKey) => playedItems.push(animationKey)}}};
+        receiver.gameManager = {getActiveScene: () => ({player: {players}, anims: {get: () => true}})};
+        receiver.onExecuting(message);
+        return [playersKeys.map(playerKey => players[playerKey].playedAnimations), playedItems];
+    }
+
+    async testTheUsedItemPlaysTheOwnAnimationOfItsTarget()
+    {
+        await this.test('a used item plays the own animation of the player it is used on, with or without its item sprite', async () => {
+            let potion = {key: 'heal_potion', animationData: {startsOnTarget: true}};
+            let message = {item: potion, target: {sessionId: 'session-b'}};
+            let ownAnimations = {journeyman_aK_heal_potion: {}};
+            let players = {'session-a': ownAnimations, 'session-b': ownAnimations};
+            this.assert.deepStrictEqual(
+                [
+                    this.receiveExecutedItem(players, message),
+                    this.receiveExecutedItem(players, Object.assign({}, message, {item: {key: 'heal_potion'}})),
+                    this.receiveExecutedItem({'session-a': ownAnimations, 'session-b': {}}, message),
+                    this.receiveExecutedItem(players, {item: potion}),
+                    this.receiveExecutedItem(players, {item: potion, target: {sessionId: 'session-gone'}}),
+                    this.receiveExecutedItem({}, message)
+                ],
+                [
+                    [[[], ['journeyman_aK_heal_potion']], ['aK_heal_potion']],
+                    [[[], ['journeyman_aK_heal_potion']], []],
+                    [[[], []], ['aK_heal_potion']],
+                    [[[], []], ['aK_heal_potion']],
+                    [[[], []], ['aK_heal_potion']],
+                    [[], ['aK_heal_potion']]
+                ]
             );
         });
     }
