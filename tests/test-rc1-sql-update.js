@@ -36,6 +36,10 @@ class TestRc1SqlUpdate extends BaseTest
             'skills_levels_set',
             'audio_markers'
         ];
+        this.animationsOptions = [
+            {path: 'general/animations/walkInterruptsCharacterAnimations', value: '0', changedValue: '1'},
+            {path: 'objects/animations/changeBodyVisibilityOnInactiveState', value: '1', changedValue: '0'}
+        ];
     }
 
     async connectDataServer()
@@ -142,6 +146,37 @@ class TestRc1SqlUpdate extends BaseTest
                 addedFeatures,
                 [{id: null, code: 'quests', title: 'Quests', is_enabled: 1}]
             );
+        });
+    }
+
+    async testTheAnimationsOptionsAreAddedWithTheirDefaults()
+    {
+        await this.test('the missing characters animations options are added with their defaults, the changed ones are kept', async () => {
+            for(let option of this.animationsOptions){
+                let dataServer = await this.connectDataServer();
+                let optionFilters = {scope: 'client', path: option.path};
+                let originalRow = await this.loadOneRow(dataServer, 'config', optionFilters);
+                let addedRows = await this.runUpdateBetween(
+                    dataServer,
+                    async () => await dataServer.knex('config').where(optionFilters).delete(),
+                    async () => await this.loadRows(dataServer, 'config', optionFilters, {id: null}),
+                    async () => await dataServer.knex('config').where(optionFilters).update({id: originalRow.id})
+                );
+                let changedServer = await this.connectDataServer();
+                let changedRows = await this.runUpdateBetween(
+                    changedServer,
+                    async () => await changedServer.knex('config').where(optionFilters).update({value: option.changedValue}),
+                    async () => await this.loadRows(changedServer, 'config', optionFilters, {id: null}),
+                    async () => await changedServer.knex('config').where(optionFilters).update({value: option.value})
+                );
+                this.assert.deepStrictEqual(
+                    [addedRows, changedRows],
+                    [
+                        [{id: null, scope: 'client', path: option.path, value: option.value, type: 3}],
+                        [{id: null, scope: 'client', path: option.path, value: option.changedValue, type: 3}]
+                    ]
+                );
+            }
         });
     }
 
