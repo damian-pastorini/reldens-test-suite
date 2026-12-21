@@ -5,7 +5,7 @@
  * Captures the setTimeout and setInterval calls made while a callback runs, instead of starting them, and runs the
  * captured timeouts on demand in their scheduled order (the timeouts a run callback schedules while the capture is
  * still active run in the same call), so a test controls when every delayed step happens and reads the delays used
- * (a captured timeout returns a handle with unref(), like the Node.js one);
+ * (a captured timeout returns a handle with unref(), like the Node.js one, and clearTimeout removes it from the list);
  * the captured intervals are kept for the test to call each tick, each one identified by its position in the captured
  * list (from 1, the intervalId of the handle setInterval returns, a handle with unref() like the Node.js one), and the
  * clearInterval calls record the cleared identifiers.
@@ -34,9 +34,15 @@ class ScheduledTimeouts
         let originalSetTimeout = global.setTimeout;
         let originalSetInterval = global.setInterval;
         let originalClearInterval = global.clearInterval;
+        let originalClearTimeout = global.clearTimeout;
         global.setTimeout = (timeoutCallback, delayMs) => {
-            this.scheduledTimeouts.push({timeoutCallback, delayMs});
-            return {unref: () => true};
+            let scheduledTimeout = {timeoutCallback, delayMs, unref: () => true};
+            this.scheduledTimeouts.push(scheduledTimeout);
+            return scheduledTimeout;
+        };
+        global.clearTimeout = (timeoutHandle) => {
+            this.scheduledTimeouts = this.scheduledTimeouts.filter(scheduled => timeoutHandle !== scheduled);
+            originalClearTimeout(timeoutHandle);
         };
         global.setInterval = (intervalCallback, delayMs) => ({
             intervalId: this.scheduledIntervals.push({intervalCallback, delayMs}),
@@ -53,6 +59,7 @@ class ScheduledTimeouts
         global.setTimeout = originalSetTimeout;
         global.setInterval = originalSetInterval;
         global.clearInterval = originalClearInterval;
+        global.clearTimeout = originalClearTimeout;
         if(callbackError){
             throw callbackError;
         }
@@ -65,11 +72,11 @@ class ScheduledTimeouts
     runAll()
     {
         let delays = [];
-        for(let i = 0; i < this.scheduledTimeouts.length; i++){
-            delays.push(this.scheduledTimeouts[i].delayMs);
-            this.scheduledTimeouts[i].timeoutCallback();
+        while(0 < this.scheduledTimeouts.length){
+            let scheduledTimeout = this.scheduledTimeouts.shift();
+            delays.push(scheduledTimeout.delayMs);
+            scheduledTimeout.timeoutCallback();
         }
-        this.scheduledTimeouts = [];
         return delays;
     }
 
