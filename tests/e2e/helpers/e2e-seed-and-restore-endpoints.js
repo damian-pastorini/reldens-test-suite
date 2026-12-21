@@ -15,7 +15,8 @@
  * sent to, and disposes the live instances of the
  * given rooms, so their
  * next instance builds its world with the stored change points, like a restart; a skills reload loads the stored skills,
- * groups, class paths and animations again (the DataLoader of the server start) and drops the class paths labels the
+ * groups, class paths and animations again (the DataLoader of the server start, without the animations of the rows that
+ * are not stored anymore) and drops the class paths labels the
  * game room sends to the clients, built again on the next login like after a start, so the next join gets the imported
  * skills and class paths; both run again on the group reset.
  *
@@ -148,6 +149,13 @@ class E2eSeedAndRestoreEndpoints
     static async reloadSkills(serverManager)
     {
         let actionsPackage = serverManager.featuresManager.featuresList.actions.package;
+        let clientConfig = serverManager.configManager.client;
+        for(let animationKey of Object.keys(clientConfig.skills.animations)){
+            if(clientConfig.skills.animations[animationKey].skillKey){
+                delete clientConfig.skills.animations[animationKey];
+            }
+        }
+        clientConfig.levels.animations = {};
         await DataLoader.enrichConfig(serverManager.configManager, actionsPackage.skillsModelsManager, serverManager.dataServer);
         actionsPackage.initialGameDataEnricher.classesData = false;
     }
