@@ -5,8 +5,8 @@
  * HTTP client for the e2e room objects endpoints registered by RoomObjectsState: the server snapshot of the room
  * bodies with state, the enemies switch off until the next players reset (only the aggressive ones, or every one but a
  * given body), the enemy placement next to a player (with
- * the targeting of that exact enemy body on its placed position, optionally holding its aggression until the player
- * attacks it), the player placement next to an object (waiting for
+ * the targeting of that exact enemy body once the client shows it on its placed position, optionally holding its
+ * aggression until the player attacks it), the player placement next to an object (waiting for
  * the client state and the player sprite on the placed position, optionally some tiles away from the object), the enemy
  * attack on a player, the battle of an already placed enemy, the player
  * placement next to another player, the enemies placed on a clear line from a player moved to a free tile (waiting for
@@ -108,7 +108,7 @@ class RoomObjectsApi
             }
             let bodyState = room.state.bodies.get(args.bodyKey);
             let animation = scene.objectsAnimations[args.bodyKey];
-            if(!bodyState || !animation || args.x !== bodyState.x || args.y !== bodyState.y){
+            if(!bodyState || !animation?.sceneSprite?.visible || args.x !== bodyState.x || args.y !== bodyState.y){
                 return false;
             }
             scene.player.currentTarget = {id: animation.key, type: 'obj'};

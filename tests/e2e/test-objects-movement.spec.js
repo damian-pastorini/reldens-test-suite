@@ -2,11 +2,11 @@
  *
  * Reldens - Test Objects Movement
  *
- * Tests the forest objects movement and aggression: the aggressive and the passive enemies wander inside their own
- * configured areas, the objects without random movement keep their position and a passive enemy does not attack a
- * player standing near it (the passive enemy is placed from the server next to the player with its random movement
- * stopped, and every other enemy is disabled, since a wandering passive enemy that bumps into the player starts a
- * battle on the hit).
+ * Tests the forest objects movement and aggression: the aggressive and the passive enemies, whose random movement each
+ * test switches on (every other object stays held), wander inside their own configured areas, the objects
+ * without random movement keep their position and a passive enemy does not attack a player standing near it (the
+ * passive enemy is placed from the server next to the player with its random movement stopped, and every other enemy
+ * is disabled, since a passive enemy that touches the player starts a battle on the hit).
  *
  */
 
@@ -16,6 +16,7 @@ const { EnemiesWanderSummary } = require('./helpers/enemies-wander-summary');
 const { Login } = require('./helpers/login');
 const { Navigation } = require('./helpers/navigation');
 const { PhaserRange } = require('./helpers/phaser-range');
+const { RoomMovementApi } = require('./helpers/room-movement-api');
 const { RoomObjectsApi } = require('./helpers/room-objects-api');
 const { TestCombatDeath } = require('./helpers/test-combat-death');
 const { TimeConstants } = require('./helpers/time-constants');
@@ -75,6 +76,17 @@ class TestObjectsMovement
         expect(testedAreas.length, 'The forest must have enemies of this kind with random movement').toBeGreaterThan(0);
         await Login.loginAndEnterForest(page, gameConfig, longRun);
         await screenshots.capture(page, 'forest-enemies-before-wandering');
+        for(let enemy of await TestObjectsMovement.fetchActiveForestEnemies(gameConfig, isAggressive)){
+            expect(
+                (await RoomMovementApi.switchRandomMovement(
+                    gameConfig,
+                    Login.FOREST_ROOM_NAME,
+                    enemy.key,
+                    true
+                )).hasRandomMovement,
+                'The random movement of '+enemy.key+' is switched on'
+            ).toBe(true);
+        }
         let summary = EnemiesWanderSummary.summarize(
             await EnemiesWanderSummary.collectEnemiesSamples(page, gameConfig, isAggressive)
         );

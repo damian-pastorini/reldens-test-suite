@@ -11,9 +11,9 @@
  * long run targets the victim and then opens the scores panel, which would cover it, before the recording starts and
  * captions the score before and after the kill with the stored values, the caption changes as soon as the panel shows
  * the new score; the killed player gets some life points, so its video shows a few hits, and it is recorded too, with
- * its life in the HUD, and all the other enemies are disabled so none walks around in those videos (the normal run
- * disables only the aggressive ones). The check for a late score keeps its whole wait, the long run walks the
- * player during it, so the video never freezes.
+ * its life in the HUD. All the other enemies are disabled in both runs, so none changes a kill or walks around in
+ * those videos. The check for a late score keeps its whole wait, the long run walks the player during it, so the video
+ * never freezes.
  *
  */
 

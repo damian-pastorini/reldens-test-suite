@@ -226,20 +226,10 @@ class TestClans
                 let ownerId = await E2eSeedAndRestoreApi.fetchRowId(gameConfig, 'players', {name: gameConfig.e2ePlayerName2});
                 await ClanSteps.preserveClanRows(gameConfig, e2eGroup, [{playerId: ownerId}]);
                 let setup = await TestClans.loginAndOpenClanPanel(page, gameConfig, longRun);
-                let disbandButton = page.locator(Selectors.clans.disbandAction);
-                let alreadyInClan = await disbandButton.isVisible().catch(() => false);
-                if(alreadyInClan) {
-                    await disbandButton.click();
-                    await page.waitForTimeout(TimeConstants.forLongRun(TimeConstants.SERVER_RESPONSE, longRun));
-                    await page.click(Selectors.hud.clanOpen);
-                    await page.waitForTimeout(setup.pauseMs);
-                    await expect(page.locator(Selectors.clans.dialog)).toBeVisible(
-                        { timeout: TimeConstants.forLongRun(TimeConstants.UI_OPEN, longRun) }
-                    );
-                }
                 let nameInput = page.locator(Selectors.clans.nameInput);
-                let formVisible = await nameInput.isVisible().catch(() => false);
-                expect(formVisible, 'Clan create form not available after disband').toBeTruthy();
+                await expect(nameInput, 'The player must start without a clan').toBeVisible(
+                    { timeout: TimeConstants.forLongRun(TimeConstants.UI_OPEN, longRun) }
+                );
                 await screenshots.capture(page, 'clan-create-form-visible');
                 let clanName = 'TestClan'+Date.now();
                 await nameInput.fill(clanName);

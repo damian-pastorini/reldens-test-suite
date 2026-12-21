@@ -14,6 +14,7 @@
 const { projectRequire } = require('./project-require');
 const timersPromises = require('timers/promises');
 const { BaseTest } = require('./base-test');
+const { ScheduledTimeouts } = require('./fixtures/scheduled-timeouts');
 const { RoomScene } = projectRequire('./lib/rooms/server/scene');
 const { RoomGame } = projectRequire('./lib/rooms/server/game');
 const { WorldTimer } = projectRequire('./lib/world/world-timer');
@@ -25,6 +26,7 @@ class TestSceneMovementAndMessageGuards extends BaseTest
     createMovementSetup(timeStep)
     {
         let movementSetup = {movedDirections: [], stopsCount: 0, inState: 'active', room: Object.create(RoomScene.prototype)};
+        movementSetup.timers = new ScheduledTimeouts();
         movementSetup.room.movementInterval = {};
         movementSetup.room.config = {get: () => false};
         movementSetup.playerSchema = {
@@ -185,17 +187,13 @@ class TestSceneMovementAndMessageGuards extends BaseTest
 
     async sendRecordingIntervalDelays(movementSetup, messages)
     {
-        let originalSetInterval = global.setInterval;
-        let intervalDelays = [];
-        global.setInterval = (callback, delay) => {
-            intervalDelays.push(delay);
-            return originalSetInterval(callback, delay);
+        return {
+            results: await movementSetup.timers.capture(async () => {
+                return await this.sendMovementMessages(movementSetup.room, movementSetup.playerSchema, messages);
+            }),
+            movedDirections: movementSetup.movedDirections,
+            intervalDelays: movementSetup.timers.scheduledIntervals.map(scheduledInterval => scheduledInterval.delayMs)
         };
-        let results = await this.sendMovementMessages(movementSetup.room, movementSetup.playerSchema, messages);
-        global.setInterval = originalSetInterval;
-        let movedDirections = [...movementSetup.movedDirections];
-        movementSetup.room.clearMovementIntervals(movementSetup.playerSchema.player_id);
-        return {results, movedDirections, intervalDelays};
     }
 
     async testADirectionMovesAtOnceAndRepeatsOncePerWorldStep()

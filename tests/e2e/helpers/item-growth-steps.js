@@ -19,6 +19,7 @@ const { E2eSeedAndRestoreApi } = require('./e2e-seed-and-restore-api');
 const { RoomMessagesRecorder } = require('./room-messages-recorder');
 const { SecurityApi } = require('./security-api');
 const { GameplayE2eStateApi } = require('./gameplay-e2e-state-api');
+const { PlayerLevelSteps } = require('./player-level-steps');
 const { Navigation } = require('./navigation');
 const { Login } = require('./login');
 const { TimeConstants } = require('./time-constants');
@@ -169,6 +170,17 @@ class ItemGrowthSteps
         });
         expect(added.experience, 'The experience must be added: '+added.error).toBeGreaterThanOrEqual(experience);
         return added;
+    }
+
+    static async addNextLevelExperience(gameConfig, roomName)
+    {
+        let live = await PlayerLevelSteps.fetchLiveLevel(gameConfig, roomName);
+        await ItemGrowthSteps.addExperience(
+            gameConfig,
+            gameConfig.e2ePlayerName,
+            live.nextLevelExperience - live.experience,
+            roomName
+        );
     }
 
     static async overrideItemMethod(context, inventoryId, methodKey, behavior, playerName = context.gameConfig.e2ePlayerName)

@@ -129,7 +129,7 @@ class TestTimingObjectClient extends BaseTest
                 let sprite = ObjectAnimationsBuilder.createSprite(this.spritePosition.x, this.spritePosition.y, 'rock');
                 timingObject.sceneSprite = sprite;
                 timingObject.enableInteraction();
-                sprite.listeners.pointerdown({downElement: {nodeName: GameConst.SELECTORS.CANVAS}});
+                sprite.emit('pointerdown', {downElement: {nodeName: GameConst.SELECTORS.CANVAS}});
                 timingObject.sendCancelRequest();
                 this.assert.deepStrictEqual(timingSetup.context.sentMessages, [
                     {act: ObjectsConst.OBJECT_INTERACTION, id: idCase.expectedId, type: 'timing'},

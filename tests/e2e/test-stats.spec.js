@@ -2,7 +2,9 @@
  *
  * Reldens - Test Stats
  *
- * Tests the stats panel, level and XP display, XP gain from combat, and the leaderboard.
+ * Tests the stats panel, level and XP display, XP gain from combat, and the leaderboard. The stats, level and XP texts
+ * are empty until the server messages fill them and the XP is kept between the tests, so every case waits for the
+ * numbers before reading them.
  *
  */
 
@@ -50,6 +52,8 @@ class TestStats
         let forestData = await Login.loginAndEnterForest(page, gameConfig, longRun);
         let enemyKey = gameConfig.e2eEnemyKey || '';
         await Phaser.waitForObjectByAssetKey(page, enemyKey, forestData.sceneTimeout);
+        await expect(page.locator(Selectors.stats.experienceContainer), 'The client received the player experience')
+            .toHaveText(/\d/, {timeout: forestData.sceneTimeout});
         let xpBefore = Number(await TestStats.getPlayerExpFromState(page));
         await screenshots.capture(page, 'xp-before-attack');
         let placement = await ForestEnemyKill.placeAndTargetForestEnemy(
@@ -87,8 +91,8 @@ class TestStats
                 await page.click(Selectors.hud.playerStatsOpen);
                 await page.waitForTimeout(pauseMs);
                 await expect(page.locator(Selectors.hud.playerStatsUi)).toBeVisible();
-                let statValues = await page.locator(Selectors.stats.value).allTextContents();
-                expect(statValues.length).toBeGreaterThan(0);
+                await expect(page.locator(Selectors.stats.firstValue).first(), 'The stats panel shows the stats values')
+                    .toHaveText(/\d/, {timeout: TimeConstants.forLongRun(TimeConstants.SERVER_RESPONSE, longRun)});
                 await screenshots.capture(page, 'stats-panel-open');
             });
             test('level and experience are displayed in stats', async ({ page, screenshots, gameConfig, longRun }) => {
@@ -98,8 +102,10 @@ class TestStats
                 await page.waitForTimeout(pauseMs);
                 await expect(page.locator(Selectors.stats.levelContainer)).toBeVisible();
                 await expect(page.locator(Selectors.stats.experienceContainer)).toBeVisible();
-                let levelText = await page.locator(Selectors.stats.levelLabel).textContent();
-                expect(levelText).toBeTruthy();
+                let timeout = TimeConstants.forLongRun(TimeConstants.SERVER_RESPONSE, longRun);
+                await expect(page.locator(Selectors.stats.levelLabel), 'The level number').toHaveText(/\d/, {timeout});
+                await expect(page.locator(Selectors.stats.experienceContainer), 'The experience number')
+                    .toHaveText(/\d/, {timeout});
                 await screenshots.capture(page, 'level-and-experience-visible');
             });
             test('XP increases after defeating an enemy', async ({ page, screenshots, gameConfig, longRun }) => {

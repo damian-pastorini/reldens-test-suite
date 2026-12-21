@@ -4,8 +4,8 @@
  *
  * The steps of the auto recovery spec shared by its cases: the recovery enabled for the group with the values the case
  * waits for (the stored tick time is only the upper bound of the timeouts, the long run start delay is its own), the
- * player life set on the live player, the enemy the case uses (the configured one, a central passive one in the long
- * run), the enemy placed next to the player with every other enemy disabled for the chase case, and the escape: the
+ * player life set on the live player, the body key of the enemy the case uses (the first one of the configured asset, a
+ * central passive one in the long run), the enemy placed next to the player with every other enemy disabled for the chase case, and the escape: the
  * normal run places the player next to the object farthest from the enemy, the long run walks away
  * (AutoRecoveryShowcase). The fast cases override the tick time (1 second) and the start delays (3 seconds) for the
  * group, enter the forest, restart the forest recovery interval with that tick time and disable every enemy, or keep
@@ -225,13 +225,18 @@ class AutoRecoverySteps
 
     static async findEnemyKey(page, gameConfig, longRun)
     {
-        return await LongRunShowcase.findCentralPassiveEnemyKey(
+        let enemyKey = await LongRunShowcase.findCentralPassiveEnemyKey(
             page,
             gameConfig,
             Login.FOREST_ROOM_NAME,
             gameConfig.e2eEnemyKey,
             longRun
         );
+        let enemy = (await RoomObjectsApi.fetchRoomObjects(gameConfig, Login.FOREST_ROOM_NAME)).find(
+            roomObject => enemyKey === roomObject.key || enemyKey === roomObject.assetKey
+        );
+        expect(enemy, 'The enemy '+enemyKey+' must be in the forest').toBeTruthy();
+        return enemy.bodyKey;
     }
 
     static async fetchFightingEnemy(gameConfig, enemyKey)

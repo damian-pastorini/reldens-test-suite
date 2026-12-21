@@ -207,9 +207,10 @@ class TestDeathOtherClients
         await DeathReviveSteps.expectRevivedInTown(context, townRoomName);
         await expect(context.page.locator(Selectors.gameOver.box), 'The game over box is hidden').toBeHidden();
         let townPlayer = await DeathReviveSteps.fetchPlayer(context, townRoomName);
-        expect((await ForestEnemyKill.fetchClientLife(context.page)).value, 'The HUD shows the full life').toBe(
-            townPlayer.life
-        );
+        await expect.poll(
+            async () => (await ForestEnemyKill.fetchClientLife(context.page)).value,
+            {message: 'The HUD shows the full life', timeout: TimeConstants.SERVER_RESPONSE}
+        ).toBe(townPlayer.life);
         expect(townPlayer.life, 'Full life').toBe(townPlayer.totalLife);
         let ownSessionId = await TestDeathOtherClients.fetchSessionId(context.page);
         expect((await SceneSpritesRecorder.fetchPlayerSprite(context.page, ownSessionId)).visible).toBe(true);

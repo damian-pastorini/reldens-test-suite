@@ -4,7 +4,8 @@
  *
  * Tests the respawn of the placed forest enemy killed by the player (CombatSkillCasting): with its live respawn time at
  * 0 (the respawnTime of the live object, read on every death, changed for the group) the enemy gets its full life and
- * the active state again right after its death, well before the seeded respawn time; and a player that disconnects
+ * the active state again right after its death, well before the seeded respawn time (the enemy is active one second after
+ * its life is restored, so its state is read every RESTORE_POLL_MS); and a player that disconnects
  * while the enemy it killed is respawning does not stop the restoration, the enemy gets its full life and the active
  * state once its respawn time ends (a second player keeps the room created; the killer disconnects by closing its
  * scene and game room sockets and its session is awaited out of the forest, a page close also waits for its video
@@ -32,6 +33,7 @@ class TestEnemyRespawn
     static DIRECT_ATTACK = {criticalChance: 0, range: 0};
     static LAST_LIFE_POINTS = 1;
     static INSTANT_RESTORE_MS = 1500;
+    static RESTORE_POLL_MS = 100;
     static SHORT_RESPAWN_MS = 10000;
 
     static async killPlacedEnemy(page, gameConfig, e2eGroup, longRun, respawnTime)
@@ -59,7 +61,7 @@ class TestEnemyRespawn
                 await CombatSkillCasting.fetchEnemyLife(context),
                 (await CombatSkillCasting.fetchEnemySnapshot(context)).inState
             ],
-            {message, timeout}
+            {message, timeout, intervals: [TestEnemyRespawn.RESTORE_POLL_MS]}
         ).toEqual([context.totalLife, GameConst.STATUS.ACTIVE]);
     }
 

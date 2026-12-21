@@ -17,7 +17,8 @@
 const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { GiveRewardAction } = projectRequire('./lib/rewards/server/actions/give-reward-action');
-const { Logger, sc } = projectRequire('@reldens/utils');
+const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestGiveRewardAction extends BaseTest
 {
@@ -31,7 +32,7 @@ class TestGiveRewardAction extends BaseTest
 
     createPlayerSchema(createdItems, addResults, removeResults = {})
     {
-        let playerSchema = {calls: []};
+        let playerSchema = {calls: [], loggedErrors: []};
         let itemsManager = {items: {}};
         itemsManager.createItemInstance = (itemKey, itemQuantity) => {
             playerSchema.calls.push(['create', itemKey, itemQuantity]);
@@ -60,15 +61,13 @@ class TestGiveRewardAction extends BaseTest
 
     async executeRecordingErrors(playerSchema, itemQuantity)
     {
-        let loggerError = Logger.error;
-        let loggerCritical = Logger.critical;
-        let loggedErrors = [];
-        Logger.error = (...logArguments) => loggedErrors.push(logArguments);
-        Logger.critical = (...logArguments) => loggedErrors.push(logArguments);
-        let executeResult = await this.giveRewardAction.execute(playerSchema, 'branch', itemQuantity);
-        Logger.error = loggerError;
-        Logger.critical = loggerCritical;
-        return [executeResult, playerSchema.calls, loggedErrors];
+        return [
+            await LoggerOutputCapture.recordCalls(['error', 'critical'], playerSchema.loggedErrors, async () => {
+                return await this.giveRewardAction.execute(playerSchema, 'branch', itemQuantity);
+            }),
+            playerSchema.calls,
+            playerSchema.loggedErrors
+        ];
     }
 
     async testASingleCreatedInstanceIsAddedWithAddItem()

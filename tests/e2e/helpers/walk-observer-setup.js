@@ -50,6 +50,16 @@ class WalkObserverSetup
         return walkContext;
     }
 
+    static async expectStillOnTile(walkContext, tile, message)
+    {
+        await expect.poll(
+            async () => (
+                (player) => [walkContext.isStill(player), player.currentCol, player.currentRow]
+            )(await walkContext.fetchPlayer()),
+            {message, timeout: walkContext.navTimeout}
+        ).toEqual([true, ...tile]);
+    }
+
     static async walkPointerTo(page, walkContext, tile)
     {
         await RoomMessagesRecorder.sendMessage(page, {act: GameConst.POINTER, column: tile[0], row: tile[1]});

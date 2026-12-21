@@ -5,8 +5,8 @@
  * Playwright globalSetup: boots the game server (server-1) with the run config (E2eInstance.loadConfig(), the
  * tests/config.json with the instance of an isolated run applied), collects player and object data, writes
  * game-data.json (tests/e2e, or the instance results folder of an isolated run),
- * registers the e2e endpoints and then starts every next numbered instance (E2eServerInstances, server-2) sharing its
- * database. A numbered instance reuses startServer() and registerEndpoints() from its own process. The servers boot
+ * registers the e2e endpoints, starts every next numbered instance (E2eServerInstances, server-2) sharing its
+ * database and then captures the database baseline every test starts from (PlayerStateReset). A numbered instance reuses startServer() and registerEndpoints() from its own process. The servers boot
  * with the mailer off, so the app .env mailer service and its optional package never matter: the specs that send an
  * email turn on the recording test sender (SecurityState.setMailerEnabled). The admin tileset analyzer runs with
  * skipAi, so an upload only runs the pixel analysis and never calls a local or remote AI provider.
@@ -23,6 +23,7 @@ const { SecurityState } = require('./helpers/security-state');
 const { RoomObjectsState } = require('./helpers/room-objects-state');
 const { RoomMovementState } = require('./helpers/room-movement-state');
 const { RoomMovementStepsRecorder } = require('./helpers/room-movement-steps-recorder');
+const { RoomEnemiesReset } = require('./helpers/room-enemies-reset');
 const { RoomEnemyPlacement } = require('./helpers/room-enemy-placement');
 const { RoomAnchoredPlacement } = require('./helpers/room-anchored-placement');
 const { RoomAggressionPlacement } = require('./helpers/room-aggression-placement');
@@ -316,7 +317,8 @@ class CollectGameData
         E2eAssetsEndpoints.registerEndpoints(serverManager);
         ClassPathsImportEndpoints.registerEndpoints(serverManager);
         ServerEventsRecorder.registerEndpoints(serverManager);
-        await PlayerStateReset.registerResetEndpoint(serverManager, snapshots, config);
+        PlayerStateReset.registerEndpoints(serverManager, snapshots, config);
+        RoomEnemiesReset.restoreCreatedRooms(serverManager);
         CollectGameData.serverManager = serverManager;
     }
 
@@ -361,6 +363,7 @@ class CollectGameData
         await CollectGameData.runDataCollection(server.serverManager, server.modules.ObjectsManager, config);
         process.stdout.write('Server: ready\n\n');
         await E2eServerInstances.startInstances();
+        await PlayerStateReset.captureBaseline(server.serverManager.dataServer, config);
     }
 
     static async startServer(serverPath, config)

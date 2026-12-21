@@ -10,32 +10,27 @@
 const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { EnvironmentVariablesReader } = projectRequire('./lib/game/server/environment-variables-reader');
-const { sc } = projectRequire('@reldens/utils');
+const { EnvironmentValuesRestorer } = require('./fixtures/environment-values-restorer');
 
 class TestRoomsDatabasesEnvironmentReader extends BaseTest
 {
 
-    readRoomsDatabases(environmentValue)
+    async readRoomsDatabases(environmentValue)
     {
-        let hasPreviousValue = sc.hasOwn(process.env, 'RELDENS_ROOMS_DATABASES');
-        let previousValue = process.env.RELDENS_ROOMS_DATABASES;
-        delete process.env.RELDENS_ROOMS_DATABASES;
-        if(false !== environmentValue){
-            process.env.RELDENS_ROOMS_DATABASES = environmentValue;
-        }
-        let roomsDatabases = EnvironmentVariablesReader.fetchConfigServerFromEnvironmentVariables().rooms.databases;
-        delete process.env.RELDENS_ROOMS_DATABASES;
-        if(hasPreviousValue){
-            process.env.RELDENS_ROOMS_DATABASES = previousValue;
-        }
-        return roomsDatabases;
+        return await EnvironmentValuesRestorer.runWith(
+            {RELDENS_ROOMS_DATABASES: environmentValue},
+            () => EnvironmentVariablesReader.fetchConfigServerFromEnvironmentVariables().rooms.databases
+        );
     }
 
     async testTheRoomsDatabasesAreReadFromTheEnvironment()
     {
         await this.test('the rooms databases are read from the environment and are empty when not set', async () => {
             this.assert.deepStrictEqual(
-                [this.readRoomsDatabases('http://server-b:8080,http://server-c:8080'), this.readRoomsDatabases(false)],
+                [
+                    await this.readRoomsDatabases('http://server-b:8080,http://server-c:8080'),
+                    await this.readRoomsDatabases(false)
+                ],
                 ['http://server-b:8080,http://server-c:8080', '']
             );
         });

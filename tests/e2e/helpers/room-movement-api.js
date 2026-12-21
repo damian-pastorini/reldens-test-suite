@@ -14,6 +14,9 @@
  * the step that emptied or stopped the path), so every movement spec asserts the exact server bodies. A held direction
  * sets its velocity once per world step (ISSUE #456) and the body damping lowers it during the step, so the expected
  * velocity accepts the movement speed or up to one unit under it (the rounded snapshot velocity read between steps).
+ * The state position of a body has decimals while it moves and it is a whole pixel at rest (worldPositionPrecision), the
+ * same as the snapshots, so a position read while the body moved (a player killed by the hit that pushed it) and the
+ * same one read at rest can be up to one pixel apart on each axis (REST_POSITION_TOLERANCE).
  *
  */
 
@@ -30,6 +33,7 @@ class RoomMovementApi
     static POLL_MS = 100;
     static DESCRIBED_STEPS = 20;
     static VELOCITY_STEP_TOLERANCE = 1;
+    static REST_POSITION_TOLERANCE = 1;
     static RECORDED_STEPS_SHOWN = 40;
 
     static async waitForPlayerStill(gameConfig, roomName, playerName, timeout)

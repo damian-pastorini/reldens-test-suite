@@ -17,14 +17,21 @@ let expect = BaseE2eTest.expect;
 
 class TestItems
 {
+    static async openStatsPanel(page, longRun)
+    {
+        await page.click(Selectors.hud.playerStatsOpen);
+        await expect(page.locator(Selectors.hud.playerStatsUi)).toBeVisible();
+        await expect(page.locator(Selectors.stats.firstValue).first(), 'The stats panel shows the stats values')
+            .toHaveText(/\d/, {timeout: TimeConstants.forLongRun(TimeConstants.SERVER_RESPONSE, longRun)});
+    }
+
     static async loginAndOpenEquipButton(page, gameConfig, longRun)
     {
         let itemId = gameConfig.e2eEquipableItemId || '';
         expect(itemId, 'e2eEquipableItemId must be configured').toBeTruthy();
         await Login.loginRootPlayer(page, gameConfig, longRun);
         let pauseMs = TimeConstants.pauseMs(longRun);
-        await page.click(Selectors.hud.playerStatsOpen);
-        await expect(page.locator(Selectors.hud.playerStatsUi)).toBeVisible();
+        await TestItems.openStatsPanel(page, longRun);
         let statBefore = JSON.stringify(await page.locator(Selectors.stats.firstValue).allTextContents());
         await page.click(Selectors.hud.playerStatsClose);
         await page.click(Selectors.hud.inventoryOpen);
@@ -54,31 +61,21 @@ class TestItems
         let setup = await TestItems.loginAndOpenEquipButton(page, gameConfig, longRun);
         await setup.equipButton.click();
         await page.waitForTimeout(1000 + setup.pauseMs);
-        await page.click(Selectors.hud.playerStatsOpen);
-        await expect(page.locator(Selectors.hud.playerStatsUi)).toBeVisible();
-        let statEquipped = JSON.stringify(await page.locator(Selectors.stats.firstValue).allTextContents());
-        expect(statEquipped, 'Stat must change after equipping item').not.toBe(setup.statBefore);
+        await TestItems.openStatsPanel(page, longRun);
+        let fetchStats = async () => JSON.stringify(await page.locator(Selectors.stats.firstValue).allTextContents());
+        let timeout = TimeConstants.forLongRun(TimeConstants.SERVER_RESPONSE, longRun);
+        await expect.poll(fetchStats, {message: 'Stat must change after equipping item', timeout})
+            .not.toBe(setup.statBefore);
         await screenshots.capture(page, 'item-equipped');
         await page.click(Selectors.hud.playerStatsClose);
         await page.evaluate((itemIdx) => {
             window.reldens.activeRoomEvents.send({ act: 'ivpEqi', 'idx': itemIdx });
         }, setup.itemId);
         await page.waitForTimeout(1000 + setup.pauseMs);
-        await page.click(Selectors.hud.playerStatsOpen);
-        await expect(page.locator(Selectors.hud.playerStatsUi)).toBeVisible();
-        let statAfter = JSON.stringify(await page.locator(Selectors.stats.firstValue).allTextContents());
-        expect(statAfter, 'Stat must revert after unequipping item').toBe(setup.statBefore);
+        await TestItems.openStatsPanel(page, longRun);
+        await expect.poll(fetchStats, {message: 'Stat must revert after unequipping item', timeout})
+            .toBe(setup.statBefore);
         await screenshots.capture(page, 'stat-reverted-after-unequip');
-    }
-
-    static async clickEquipAndReadStat(page, setup)
-    {
-        await page.waitForTimeout(setup.pauseMs);
-        await setup.equipButton.click();
-        await page.waitForTimeout(1000 + setup.pauseMs);
-        await page.click(Selectors.hud.playerStatsOpen);
-        await expect(page.locator(Selectors.hud.playerStatsUi)).toBeVisible();
-        return JSON.stringify(await page.locator(Selectors.stats.firstValue).allTextContents());
     }
 
     static async runEquippedSlotTest(page, screenshots, gameConfig, longRun)
@@ -91,8 +88,10 @@ class TestItems
         await page.waitForTimeout(setup.pauseMs);
         await expect(page.locator(Selectors.equipment.ui)).toBeVisible();
         let slotImages = page.locator(Selectors.equipment.slotImage);
-        let slotCount = await slotImages.count();
-        expect(slotCount, 'Equipment panel must contain at least one equipped slot image after equipping').toBeGreaterThan(0);
+        await expect.poll(async () => await slotImages.count(), {
+            message: 'Equipment panel must contain at least one equipped slot image after equipping',
+            timeout: TimeConstants.forLongRun(TimeConstants.SERVER_RESPONSE, longRun)
+        }).toBeGreaterThan(0);
         await screenshots.capture(page, 'equipment-panel-with-equipped-slot');
         await page.waitForTimeout(1000 + setup.pauseMs);
         await slotImages.first().click({ force: true, timeout: TimeConstants.forLongRun(TimeConstants.UI_OPEN, longRun) });
@@ -120,8 +119,8 @@ class TestItems
         await page.waitForTimeout(pauseMs);
         await useButton.click();
         await page.waitForTimeout(1000 + pauseMs);
-        let qtyAfter = await page.locator(Selectors.inventory.itemQty(itemId)).textContent();
-        expect(qtyAfter).not.toBe(qtyBefore);
+        await expect(page.locator(Selectors.inventory.itemQty(itemId)), 'The used item quantity must change')
+            .not.toHaveText(qtyBefore, {timeout: TimeConstants.forLongRun(TimeConstants.SERVER_RESPONSE, longRun)});
         await screenshots.capture(page, 'consumable-quantity-after');
     }
 
@@ -140,8 +139,17 @@ class TestItems
             test('equip item changes stat value', async ({ page, screenshots, gameConfig, longRun }) => {
                 let setup = await TestItems.loginAndOpenEquipButton(page, gameConfig, longRun);
                 await screenshots.capture(page, 'equip-button-visible');
-                let statAfter = await TestItems.clickEquipAndReadStat(page, setup);
-                expect(statAfter).not.toBe(setup.statBefore);
+                await page.waitForTimeout(setup.pauseMs);
+                await setup.equipButton.click();
+                await page.waitForTimeout(1000 + setup.pauseMs);
+                await TestItems.openStatsPanel(page, longRun);
+                await expect.poll(
+                    async () => JSON.stringify(await page.locator(Selectors.stats.firstValue).allTextContents()),
+                    {
+                        message: 'Stat must change after equipping item',
+                        timeout: TimeConstants.forLongRun(TimeConstants.SERVER_RESPONSE, longRun)
+                    }
+                ).not.toBe(setup.statBefore);
                 await screenshots.capture(page, 'stat-changed-after-equip');
             });
             test('equipment panel opens and shows equipment slots', async ({ page, screenshots, gameConfig, longRun }) => {

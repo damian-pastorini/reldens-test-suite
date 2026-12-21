@@ -7,9 +7,10 @@
  * PvP hit; a second client plays the heal hit animation on the healed player; for a fireball cast on the enemy a second
  * client plays the cast animation on the caster (the fireball cast animation is stored in skills_skill_animations),
  * turns the caster sprite to the enemy when the physical skill is cast and plays the hit at the hit enemy; and the cast
- * of an enemy physical skill reaches the clients with an enemy owner type, so every client skips the owner turn
- * without an error. The animation sprites are recorded with their positions (SceneSpritesRecorder) and compared with the
- * sprites positions on the same client, within one tile.
+ * of an enemy physical skill (the only action left to the enemy, which picks a random one on every turn) reaches the
+ * clients with an enemy owner type, so every client skips the owner turn without an error. The animation sprites are
+ * recorded with their positions (SceneSpritesRecorder) and compared with the sprites positions on the same client,
+ * within one tile.
  *
  */
 
@@ -34,6 +35,7 @@ class TestCombatAnimations
     static ATTACK_SHORT = 'attackShort';
     static HEAL = 'heal';
     static FIREBALL = 'fireball';
+    static ENEMY_BULLET = 'attackBullet';
     static DIRECT_ATTACK = {criticalChance: 0, range: 0};
     static NO_CRITICAL = {criticalChance: 0};
     static QUIET_MS = 1500;
@@ -173,6 +175,9 @@ class TestCombatAnimations
     {
         await Login.loginRootPlayer(secondPage, gameConfig, longRun, '2');
         let context = await CombatSkillCasting.prepareEnemyTarget(page, gameConfig, longRun);
+        await GameplayE2eStateApi.changeEnemyBattle(gameConfig, e2eGroup, context.roomName, context.bodyKey, {
+            actionsKeys: [TestCombatAnimations.ENEMY_BULLET]
+        }, false);
         let pageErrors = [];
         for(let clientPage of [page, secondPage]){
             clientPage.on('pageerror', error => pageErrors.push(error.message));

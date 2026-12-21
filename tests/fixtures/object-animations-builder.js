@@ -6,14 +6,15 @@
  * requested to the Phaser animations manager instead of reading a texture. The sprite context builds the stubs the
  * engine sprite creation uses: a game manager with the given config values, the room preload assets and the active
  * scene; a preloader with the loaded textures, the given frame numbers and the asset loader recording its loads and
- * its complete callbacks; and a scene creating recording sprites (played animations, listeners, tints, depth and
- * destroy). The timing context adds what the client timing object uses: the room messages listeners, the sent
+ * its complete callbacks; and a scene that finds the created animations by key and creates recording sprites
+ * (CharacterSpriteBuilder ones, with their tints). The timing context adds what the client timing object uses: the room messages listeners, the sent
  * messages, the input check of the game DOM, and a preloader adding recording texts and graphics with a keyboard that
  * keeps its listeners.
  *
  */
 
 const { projectRequire } = require('../project-require');
+const { CharacterSpriteBuilder } = require('./character-sprite-builder');
 const { AnimationEngine } = projectRequire('./lib/objects/client/animation-engine');
 const { sc } = projectRequire('@reldens/utils');
 
@@ -44,17 +45,10 @@ class ObjectAnimationsBuilder
      */
     static createSprite(x, y, assetKey)
     {
-        let sprite = {x, y, assetKey, visible: true, body: {height: 64}, listeners: {}, playedAnimations: [], tints: []};
-        sprite.anims = {play: (animationKey) => sprite.playedAnimations.push(animationKey)};
-        sprite.on = (eventName, callback) => {
-            sprite.listeners[eventName] = callback;
-            return sprite;
-        };
-        sprite.setDepth = (depth) => Object.assign(sprite, {depth});
+        let sprite = CharacterSpriteBuilder.createSprite({x, y, assetKey, body: {height: 64}, tints: []});
         sprite.setInteractive = () => sprite;
         sprite.setTint = (color) => sprite.tints.push(color);
         sprite.clearTint = () => sprite.tints.push(false);
-        sprite.destroy = () => Object.assign(sprite, {destroyed: true});
         return sprite;
     }
 
@@ -112,6 +106,9 @@ class ObjectAnimationsBuilder
             sprites: []
         };
         context.scene = {objectsAnimations: {}, physics: {add: {}}};
+        context.scene.getAnimationByKey = (animationKey) => context.createdAnimations.find(
+            animation => animationKey === animation.key
+        ) || false;
         context.scene.physics.add.sprite = (x, y, assetKey) => ObjectAnimationsBuilder.addSprite(context, x, y, assetKey);
         let configValues = sc.get(options, 'configValues', {});
         context.gameManager = {

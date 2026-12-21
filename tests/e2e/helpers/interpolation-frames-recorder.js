@@ -3,10 +3,11 @@
  * Reldens - Interpolation Frames Recorder
  *
  * Records, on every frame of the active scene, the sprites of the tracked players, objects animations and bullets
- * before the scene update (with the interpolation entry the update reads: the state x, y and mov, the interpolation
- * target the sprite had and the time of the last received positions) and after it (with the frame time the update used),
- * so the client interpolation is verified frame by frame against the position and the entry state calculated by
- * InterpolatedFrameExpectation. Every frame also keeps the texture its sprite renders while it is visible, so a bullet flying with a missing texture or hidden fails the spec, the
+ * before the scene update (with the interpolation entry the update reads: the state x, y and mov, and the interpolation
+ * target the sprite had) and after it (with the frame time and the positions time the update used: it replaces the
+ * received time by the even one of SteadyPatchesTime), so the client interpolation is verified frame by frame against
+ * the position and the entry state calculated by InterpolatedFrameExpectation. Every frame also keeps the texture its
+ * sprite renders while it is visible, so a bullet flying with a missing texture or hidden fails the spec, the
  * animation its sprite is playing (collected in the summary, so a bullet that never plays its animation fails), and for
  * the objects whether the sprite depth is the object Y plus the sprite height (counted in the summary). The page
  * errors are collected, so a failing client update (like a missing import) fails the spec. The stopped recording also
@@ -67,8 +68,7 @@ class InterpolationFramesRecorder
                     target,
                     before: readPosition(target.sprite),
                     entry: readEntry(target.entries[target.key]),
-                    previousTarget: readPreviousTarget(target.sprite?.interpolationTarget),
-                    lastPositionsTime: scene.lastPositionsTime
+                    previousTarget: readPreviousTarget(target.sprite?.interpolationTarget)
                 }));
             };
             let recordFrame = (pendingFrame) => {
@@ -84,7 +84,7 @@ class InterpolationFramesRecorder
                     before: pendingFrame.before,
                     entry: pendingFrame.entry,
                     previousTarget: pendingFrame.previousTarget,
-                    lastPositionsTime: pendingFrame.lastPositionsTime,
+                    lastPositionsTime: scene.lastPositionsTime,
                     frameTime: scene.interpolationFrameTime,
                     frameDelta: scene.interpolationFrameDelta,
                     after,

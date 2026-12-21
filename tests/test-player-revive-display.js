@@ -2,10 +2,16 @@
  *
  * Reldens - Test Player Revive Display
  *
+ * Tests the revive message on a client: the revived player is shown again with its name, the revive sprite plays on its
+ * position when it exists, only the client of the revived player closes its game over box, and the own sprite of the
+ * player leaves its death and plays its own revive when it has one. An unknown player, a missing animation or a player
+ * without name never fail. A dead or disabled target at zero life is not killed again.
+ *
  */
 
 const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
+const { CharacterSpriteBuilder } = require('./fixtures/character-sprite-builder');
 const { PlayerReviveDisplay } = projectRequire('./lib/game/client/player-revive-display');
 const { Battle } = projectRequire('./lib/actions/server/battle');
 const { GameConst } = projectRequire('./lib/game/constants');
@@ -22,12 +28,20 @@ class TestPlayerReviveDisplay extends BaseTest
         this.topOff = 20;
     }
 
-    createSetup(hasAnimation = true)
+    createPlayerSprite(x, y, playerAnimations)
+    {
+        return CharacterSpriteBuilder.createCharacter(
+            playerAnimations,
+            {spriteProps: {x, y, visible: false, nameSprite: {visible: false}}}
+        );
+    }
+
+    createSetup(hasAnimation = true, playerAnimations = {})
     {
         let setup = {closedBoxes: [], createdSprites: [], completeCallbacks: []};
         setup.players = {
-            [this.ownPlayerId]: {x: 10, y: 20, visible: false, nameSprite: {visible: false}},
-            [this.otherPlayerId]: {x: 30, y: 40, visible: false, nameSprite: {visible: false}}
+            [this.ownPlayerId]: this.createPlayerSprite(10, 20, playerAnimations),
+            [this.otherPlayerId]: this.createPlayerSprite(30, 40, playerAnimations)
         };
         setup.currentPlayer = {
             playerId: this.ownPlayerId,
@@ -169,6 +183,39 @@ class TestPlayerReviveDisplay extends BaseTest
             this.assertOwnBoxClosed(setup);
             this.assert.strictEqual(setup.players[this.ownPlayerId].visible, true);
             this.assert.deepStrictEqual(setup.createdSprites, []);
+        });
+    }
+
+    async testThePlayerPlaysItsOwnReviveAfterItsDeath()
+    {
+        await this.test('a dead player plays its own revive, with or without the revive sprite, and stands at its end', async () => {
+            for(let hasAnimation of [true, false]){
+                let setup = this.createSetup(hasAnimation, {journeyman_default_revive: {}});
+                let revivedSprite = setup.players[this.otherPlayerId];
+                revivedSprite.characterAnimations.playDeath(['default_death'], () => true);
+                this.show(setup, {t: this.otherPlayerId, x: 5, y: 6});
+                revivedSprite.anims.complete();
+                this.assert.deepStrictEqual(
+                    [revivedSprite.playedAnimations, setup.players[this.ownPlayerId].playedAnimations],
+                    [['still_down', 'journeyman_default_revive', 'still_down'], []]
+                );
+                this.assert.strictEqual(setup.createdSprites.length, hasAnimation ? 1 : 0);
+            }
+        });
+    }
+
+    async testThePlayerWithoutOwnReviveStandsAgain()
+    {
+        await this.test('a dead player without its own revive goes back to its still image and walks again', async () => {
+            let setup = this.createSetup(true, {journeyman_default_death: {}});
+            let revivedSprite = setup.players[this.ownPlayerId];
+            revivedSprite.characterAnimations.playDeath(['default_death'], () => true);
+            this.show(setup, {t: this.ownPlayerId});
+            revivedSprite.characterAnimations.walk('journeyman_up', 'up');
+            this.assert.deepStrictEqual(
+                revivedSprite.playedAnimations,
+                ['journeyman_default_death', 'still_down', 'journeyman_up']
+            );
         });
     }
 

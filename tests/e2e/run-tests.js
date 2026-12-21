@@ -14,7 +14,9 @@
  * suite (E2eInstance): its own database (created when missing by the reset confirmed with --db-reset=<its dbName>), its own ports
  * and its own results folder (test-results/instances/<name>), so it runs at the same time as the default run. The
  * --clean-output of an instance removes only its folder and the one of the default run keeps every instance folder.
- * Supports --long, --filter, --port, --clean-output, --db-reset, --skip-servers, --skip-db-reset and --instance flags.
+ * A run executes only the complete tests, --isolated executes only the isolated ones and --with-isolated executes both
+ * (ParallelSpecGroups). Supports --long, --filter, --port, --clean-output, --db-reset, --skip-servers, --skip-db-reset,
+ * --instance, --isolated and --with-isolated flags.
  *
  */
 
@@ -27,6 +29,7 @@ const { Logger, sc } = projectRequire('@reldens/utils');
 const { DatabaseResetUtility } = require('../database-reset-utility');
 const { E2eServerInstances } = require('./helpers/e2e-server-instances');
 const { E2eInstance } = require('./helpers/e2e-instance');
+const { ParallelSpecGroups } = require('./helpers/parallel-spec-groups');
 
 class RunTests
 {
@@ -65,6 +68,7 @@ class RunTests
             process.env.LONG_RUN = '1';
         }
         process.env.RELDENS_E2E_PORT = String(port);
+        Logger.info('Running the '+ParallelSpecGroups.applyTestsKinds(process.argv).join(' and ')+' tests.');
         let maxFailuresArg = process.argv.find(a => a.startsWith('--max-failures='));
         if(maxFailuresArg){
             process.env.RELDENS_E2E_MAX_FAILURES = maxFailuresArg.slice('--max-failures='.length);

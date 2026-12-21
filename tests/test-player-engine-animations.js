@@ -10,15 +10,21 @@
  * position animation update without sprite, state or player id and the interpolation on with no entries return
  * without moving the sprite, and the update with the interpolation on only stores the entry of a shown player and the
  * time it was received. A stopped state stops the walk animation, unless the sprite is still on its way to the received
- * position.
+ * position. The camera follows the player on its exact position, on whole pixels only when its option is on. A player
+ * with other animations plays its idle when it is added and when it stops, keeps walking under the animation of a skill
+ * until it ends (or stops it with the walk option on), and the ones of its new skin after changing it.
  *
  */
 
 const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { PlayerEngine } = projectRequire('./lib/users/client/player-engine');
+const { PlayersSkinSwitcher } = projectRequire('./lib/users/client/players-skin-switcher');
+const { CharacterSpriteBuilder } = require('./fixtures/character-sprite-builder');
 const { GameplayPlayerBuilder } = require('./fixtures/gameplay-player-builder');
+const { ObjectAnimationsBuilder } = require('./fixtures/object-animations-builder');
 const { GameConst } = projectRequire('./lib/game/constants');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestPlayerEngineAnimations extends BaseTest
 {
@@ -26,27 +32,59 @@ class TestPlayerEngineAnimations extends BaseTest
     static AVATAR_KEY = 'e2e-avatar';
     static MAPPED_AVATAR = 'journeyman';
 
-    createEngine(configValues)
+    createEngine(configValues, animationsData = {})
     {
-        return new PlayerEngine(GameplayPlayerBuilder.createPlayerEngineProps(
-            {},
+        let animations = CharacterSpriteBuilder.createAnimations(animationsData);
+        let scene = {
+            physics: {add: {}},
+            clientInterpolation: false,
+            interpolatePlayersPosition: {},
+            getAnimationByKey: (animationKey) => sc.get(animations, animationKey, false)
+        };
+        scene.physics.add.sprite = (x, y, textureKey) => {
+            let sprite = ObjectAnimationsBuilder.createSprite(x, y, textureKey);
+            sprite.setCollideWorldBounds = () => sprite;
+            sprite.setTexture = (assetKey) => Object.assign(sprite, {assetKey});
+            return sprite;
+        };
+        let engine = new PlayerEngine(GameplayPlayerBuilder.createPlayerEngineProps(
+            scene,
             TestPlayerEngineAnimations.AVATAR_KEY,
             GameplayPlayerBuilder.createConfig(Object.assign({'client/players/animations/basedOnPress': true}, configValues)),
-            {[TestPlayerEngineAnimations.AVATAR_KEY]: TestPlayerEngineAnimations.MAPPED_AVATAR}
+            {[TestPlayerEngineAnimations.AVATAR_KEY]: TestPlayerEngineAnimations.MAPPED_AVATAR, 'e2e-skin': 'warlock'}
         ));
+        engine.events = {emitSync: () => true};
+        return engine;
+    }
+
+    addPlayer(engine, direction)
+    {
+        return engine.addPlayer('session-a', {
+            x: 100,
+            y: 100,
+            dir: direction,
+            playerName: 'ImRoot',
+            avatarKey: TestPlayerEngineAnimations.AVATAR_KEY,
+            playedTime: 0,
+            player_id: 1
+        });
+    }
+
+    updateState(engine, sprite, playerState)
+    {
+        let state = Object.assign({x: 100, y: 100, dir: GameConst.RIGHT, mov: false}, playerState);
+        engine.processPlayerPositionAnimationUpdate(sprite, state, 'session-a', state.x, state.y);
+        return CharacterSpriteBuilder.takePlayed(sprite);
     }
 
     playAnimation(engine, spritePosition, playerState)
     {
-        let played = [];
-        let sprite = {
-            x: spritePosition[0],
-            y: spritePosition[1],
-            avatarKey: TestPlayerEngineAnimations.AVATAR_KEY,
-            anims: {play: (animationKey) => played.push(animationKey)}
-        };
+        let sprite = this.addPlayer(engine, GameConst.DOWN);
+        CharacterSpriteBuilder.takePlayed(sprite);
+        sprite.x = spritePosition[0];
+        sprite.y = spritePosition[1];
         engine.playPlayerAnimation(sprite, playerState, 'session-a');
-        return played;
+        return CharacterSpriteBuilder.takePlayed(sprite);
     }
 
     async testASpriteAwayFromItsStatePlaysTheStateDirection()
@@ -153,23 +191,125 @@ class TestPlayerEngineAnimations extends BaseTest
         });
     }
 
+    async testTheCameraRoundsThePixelsOnlyWithItsOption()
+    {
+        await this.test('the camera rounds the pixels only with its option on', async () => {
+            let roundPixelsPath = 'client/general/engine/cameraRoundPixels';
+            this.assert.deepStrictEqual(
+                [{}, {[roundPixelsPath]: true}, {[roundPixelsPath]: false}].map((configValues) => {
+                    return this.createEngine(configValues).cameraRoundPixels;
+                }),
+                [false, true, false]
+            );
+        });
+    }
+
     async testTheStopWaitsUntilTheSpriteArrives()
     {
         await this.test('a stopped state stops the walk animation only when the sprite arrived to its position', async () => {
             let engine = this.createEngine({});
             let stopCases = [
-                {state: {mov: true}, target: undefined, expected: [0, undefined]},
-                {state: {mov: true}, target: {isReached: true}, expected: [0, undefined]},
-                {state: {mov: false}, target: {isReached: false}, expected: [0, undefined]},
-                {state: {mov: false}, target: {isReached: true}, expected: [1, false]},
-                {state: {mov: false}, target: undefined, expected: [1, false]}
+                {state: {mov: true}, target: undefined, expected: [[], undefined]},
+                {state: {mov: true}, target: {isReached: true}, expected: [[], undefined]},
+                {state: {mov: false}, target: {isReached: false}, expected: [[], undefined]},
+                {state: {mov: false}, target: {isReached: true}, expected: [[CharacterSpriteBuilder.STOP], false]},
+                {state: {mov: false}, target: undefined, expected: [[CharacterSpriteBuilder.STOP], false]}
             ];
             for(let stopCase of stopCases){
-                let stopCalls = [];
-                let sprite = {anims: {stop: () => stopCalls.push(sprite)}, interpolationTarget: stopCase.target};
+                let sprite = CharacterSpriteBuilder.createCharacter({}, {spriteProps: {interpolationTarget: stopCase.target}});
                 engine.stopPlayerAnimation(sprite, stopCase.state);
-                this.assert.deepStrictEqual([stopCalls.length, sprite.mov], stopCase.expected);
+                this.assert.deepStrictEqual([sprite.playedAnimations, sprite.mov], stopCase.expected);
             }
+        });
+    }
+
+    async testAPlayerWithIdlePlaysItWhenAddedAndWhenItStops()
+    {
+        await this.test('a player with idle plays the one of its direction once when it is added and every time it stops', async () => {
+            let engine = this.createEngine({}, {journeyman_idle_left: {repeat: -1}, journeyman_idle: {repeat: -1}});
+            let sprite = this.addPlayer(engine, GameConst.LEFT);
+            this.assert.deepStrictEqual(
+                CharacterSpriteBuilder.takePlayed(sprite),
+                ['journeyman_left', CharacterSpriteBuilder.STOP, 'journeyman_idle_left']
+            );
+            this.assert.strictEqual(this.addPlayer(engine, GameConst.RIGHT), sprite);
+            this.assert.deepStrictEqual(
+                [
+                    this.updateState(engine, sprite, {dir: GameConst.LEFT}),
+                    this.updateState(engine, sprite, {x: 105, mov: true}),
+                    this.updateState(engine, sprite, {x: 110, mov: true}),
+                    this.updateState(engine, sprite, {x: 110}),
+                    this.updateState(engine, sprite, {x: 110}),
+                    this.updateState(engine, sprite, {x: 105, dir: GameConst.LEFT, mov: true}),
+                    this.updateState(engine, sprite, {x: 105, dir: GameConst.LEFT})
+                ],
+                [[], ['journeyman_right'], [], ['journeyman_idle'], [], ['journeyman_left'], ['journeyman_idle_left']]
+            );
+        });
+    }
+
+    async testAPlayerWithoutIdleKeepsItsStillImage()
+    {
+        await this.test('a player without idle is added on the still image of its direction and stops its walk as always', async () => {
+            let engine = this.createEngine({});
+            let sprite = this.addPlayer(engine, GameConst.LEFT);
+            this.assert.deepStrictEqual(
+                [
+                    CharacterSpriteBuilder.takePlayed(sprite),
+                    this.updateState(engine, sprite, {x: 105, mov: true}),
+                    this.updateState(engine, sprite, {x: 105})
+                ],
+                [['journeyman_left', CharacterSpriteBuilder.STOP], ['journeyman_right'], [CharacterSpriteBuilder.STOP]]
+            );
+        });
+    }
+
+    async testASkillAnimationPlaysToItsEndOverTheWalk()
+    {
+        await this.test('a skill animation plays to its end while the player walks, the walk option on stops it', async () => {
+            let walkOptionPath = 'client/general/animations/walkInterruptsCharacterAnimations';
+            let played = [false, true].map((walkInterrupts) => {
+                let engine = this.createEngine({[walkOptionPath]: walkInterrupts}, {journeyman_fireball_atk: {}});
+                let sprite = this.addPlayer(engine, GameConst.DOWN);
+                CharacterSpriteBuilder.takePlayed(sprite);
+                sprite.characterAnimations.playState(['fireball_atk', 'default_atk']);
+                let steps = [this.updateState(engine, sprite, {x: 105, mov: true}), this.updateState(engine, sprite, {x: 110, mov: true})];
+                sprite.anims.complete();
+                return [steps, CharacterSpriteBuilder.takePlayed(sprite), this.updateState(engine, sprite, {x: 110})];
+            });
+            this.assert.deepStrictEqual(
+                played,
+                [
+                    [[['journeyman_fireball_atk'], []], ['journeyman_right'], [CharacterSpriteBuilder.STOP]],
+                    [[['journeyman_fireball_atk', 'journeyman_right'], []], [], [CharacterSpriteBuilder.STOP]]
+                ]
+            );
+        });
+    }
+
+    async testTheStillImageAndTheStatesFollowTheSkin()
+    {
+        await this.test('a skin change shows the new skin on the same direction and plays its own animations from then', async () => {
+            let animations = {journeyman_fireball_cast: {}, warlock_fireball_cast_left: {}, warlock_fireball_cast: {}};
+            let engine = this.createEngine({}, animations);
+            let sprite = this.addPlayer(engine, GameConst.LEFT);
+            CharacterSpriteBuilder.takePlayed(sprite);
+            new PlayersSkinSwitcher({gameManager: engine.gameManager}).switchSkin(engine, 'session-a', 'e2e-skin');
+            sprite.characterAnimations.playState(['fireball_cast', 'default_cast'], GameConst.LEFT, true);
+            sprite.characterAnimations.endCast();
+            this.assert.deepStrictEqual(
+                [sprite.assetKey, CharacterSpriteBuilder.takePlayed(sprite)],
+                [
+                    'warlock',
+                    [
+                        'warlock_left',
+                        CharacterSpriteBuilder.STOP,
+                        'warlock_fireball_cast_left',
+                        'warlock_left',
+                        CharacterSpriteBuilder.STOP
+                    ]
+                ]
+            );
         });
     }
 

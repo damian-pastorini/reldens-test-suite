@@ -10,7 +10,8 @@
  * "interactionRadio"), on a tile of the enemy respawn layer, outside it or on any of them (null), keeping the held
  * aggression; the aggression release, sent once the client shows the placed position, lets the next world step run
  * the enemy aggression check on that exact position, so no battle starts or moves the player before the client got
- * it. The free tiles never overlap a colliding body of the room other than the placed player.
+ * it (every enemy aggression is held by RoomEnemiesReset until this release). The free tiles never overlap a colliding
+ * body of the room other than the placed player.
  *
  */
 
@@ -125,6 +126,7 @@ class RoomAggressionPlacement
             return found;
         }
         found.enemyObject.battle.inBattleWithPlayers = {};
+        found.enemyObject.aggression.startBattle = found.enemyObject.startBattleWithPlayer.bind(found.enemyObject);
         return {released: bodyKey};
     }
 

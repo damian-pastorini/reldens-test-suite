@@ -13,7 +13,8 @@
  * later in the cast timer.
  * The skill rows and values are read from the database instead of repeating the stored values. The PvP preparation
  * logs the first and the second players of the group in their start room (the town), places the second player next
- * to the first one, gives it the enemy balanced defense stats and targets it.
+ * to the first one, gives it the enemy balanced defense stats and targets it. The observed enemy preparation takes the
+ * second player of the exclusive group from the town to the forest before the first one enters it.
  *
  */
 
@@ -77,15 +78,35 @@ class CombatSkillCasting
         };
         await GameplayE2eStateApi.recordPlayerSkills(gameConfig, context.roomName, context.playerName);
         await CombatSkillCasting.setPlayerStats(context, CombatSkillCasting.BALANCED_PLAYER_STATS);
+        await CombatSkillCasting.targetSecondPlayer(page, secondPage, context);
+        return context;
+    }
+
+    static async prepareObservedEnemyTarget(context)
+    {
+        await Login.loginAndEnterForest(
+            context.secondPage,
+            Login.fetchSecondPlayerConfig(context.gameConfig),
+            context.longRun
+        );
+        return await CombatSkillCasting.prepareEnemyTarget(
+            context.page,
+            context.gameConfig,
+            context.longRun,
+            context.e2eGroup
+        );
+    }
+
+    static async targetSecondPlayer(page, secondPage, context)
+    {
         context.targetPlayer = await CombatSkillCasting.placeSecondPlayer(secondPage, context);
         await GameplayE2eStateApi.setPlayerStats(
-            gameConfig,
+            context.gameConfig,
             context.roomName,
             context.targetPlayer.playerName,
             CombatSkillCasting.BALANCED_ENEMY_STATS
         );
         await CombatSkillCasting.targetPlayer(page, context.targetPlayer.sessionId);
-        return context;
     }
 
     static async loadSkillRow(gameConfig, entityKey, skillKey)

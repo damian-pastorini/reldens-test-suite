@@ -157,14 +157,16 @@ class TestEnemyBattleEnd
         let revivedBody = await RoomMovementApi.fetchPlayer(gameConfig, context.roomName, context.playerName);
         let enemyAtRevive = await CombatSkillCasting.fetchEnemySnapshot(context);
         expect(
-            [revivedPlayer.x, revivedPlayer.y],
-            'Revived where it died (velocity and contacts of the revived body, then x, y and contacts of the enemy on the'
-                +' death and on the revive): '+sc.toJsonString([
+            Math.max(Math.abs(revivedPlayer.x - deadPlayer.x), Math.abs(revivedPlayer.y - deadPlayer.y)),
+            'Revived where it died (the death and the revive positions, velocity and contacts of the revived body, then'
+                +' x, y and contacts of the enemy on the death and on the revive): '+sc.toJsonString([
+                    [deadPlayer.x, deadPlayer.y],
+                    [revivedPlayer.x, revivedPlayer.y],
                     [revivedBody.velocityX, revivedBody.velocityY, revivedBody.contacts],
                     [enemyAtDeath.x, enemyAtDeath.y, enemyAtDeath.contacts],
                     [enemyAtRevive.x, enemyAtRevive.y, enemyAtRevive.contacts]
                 ])
-        ).toEqual([deadPlayer.x, deadPlayer.y]);
+        ).toBeLessThanOrEqual(RoomMovementApi.REST_POSITION_TOLERANCE);
         await EnemyAggressionSteps.expectNoBattle(page, context, 'The enemy waits until the revived player hits it');
         expect((await TestEnemyBattleEnd.fetchPlayer(context)).life, 'No hit on the revived player').toBe(
             revivedPlayer.totalLife

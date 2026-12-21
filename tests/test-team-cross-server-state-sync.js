@@ -22,8 +22,9 @@ const { TeamLeave } = projectRequire('./lib/teams/server/message-actions/team-le
 const { TeamsConst } = projectRequire('./lib/teams/constants');
 const { FetchStubRouteDispatcher } = require('./fixtures/fetch-stub-route-dispatcher');
 const { ServerMessengerPropsBuilder } = require('./fixtures/server-messenger-props-builder');
+const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
 const { ScheduledTimeouts } = require('./fixtures/scheduled-timeouts');
-const { Logger, sc } = projectRequire('@reldens/utils');
+const { sc } = projectRequire('@reldens/utils');
 
 class TestTeamCrossServerStateSync extends BaseTest
 {
@@ -256,14 +257,13 @@ class TestTeamCrossServerStateSync extends BaseTest
         await this.test('a team leave that a server does not answer is logged and answers false, an answered one true', async () => {
             let teamSetup = await this.moveMemberAndJoin(this.createServersWithTeam());
             let serversSync = teamSetup.servers.first.teamCrossServerStateSync;
-            let loggerWarning = Logger.warning;
             let loggedWarnings = [];
-            Logger.warning = (...logArguments) => loggedWarnings.push(logArguments);
             let isNotAnsweredSent = true;
-            await FetchStubRouteDispatcher.withServers({}, async () => {
-                isNotAnsweredSent = await serversSync.sendLeave([this.secondServerUrl], 2, 1);
+            await LoggerOutputCapture.recordCalls(['warning'], loggedWarnings, async () => {
+                await FetchStubRouteDispatcher.withServers({}, async () => {
+                    isNotAnsweredSent = await serversSync.sendLeave([this.secondServerUrl], 2, 1);
+                });
             });
-            Logger.warning = loggerWarning;
             let isAnsweredSent = false;
             await this.withServersFetch(teamSetup.servers, async () => {
                 isAnsweredSent = await serversSync.sendLeave([this.secondServerUrl], 2, '');

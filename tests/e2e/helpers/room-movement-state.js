@@ -7,7 +7,8 @@
  * walkable and blocked tiles of the room path finder grid around a tile, and the object body actions the specs need to
  * build each case on the exact tiles they choose: the path set on the body (with or without the random movement area
  * grid), the move to a tile, the move back to the original tile, the placement on a tile that keeps the original tile
- * and the random movement switch, so a scenario is never changed by a random move in the middle of it, and the player
+ * and the random movement switch (off in every room since the players reset, RoomEnemiesReset), so only the object a
+ * scenario tests moves by itself, and the player
  * placement on the room default return point, so a scenario always starts on the same tile, or on any given position
  * (like a platform or the air of a gravity room).
  *
@@ -182,29 +183,6 @@ class RoomMovementState
                 y: returnPoint[RoomsConst.RETURN_POINT_KEYS.Y]
             })).pop()
         );
-    }
-
-    static restoreRandomMovement(roomsManager, roomsNames = false)
-    {
-        let restoredCount = 0;
-        for(let room of RoomObjectsState.fetchRooms(roomsManager, roomsNames)){
-            restoredCount += RoomMovementState.restoreRoomRandomMovement(room);
-        }
-        return restoredCount;
-    }
-
-    static restoreRoomRandomMovement(room)
-    {
-        let restoredCount = 0;
-        for(let roomObject of RoomObjectsState.fetchObjectsWithState(room)){
-            let randomMovement = sc.get(roomObject, 'randomMovementBehavior', false);
-            if(!randomMovement || false !== randomMovement.movementTimer){
-                continue;
-            }
-            randomMovement.scheduleNextMove();
-            restoredCount++;
-        }
-        return restoredCount;
     }
 
     static registerQueryEndpoint(serverManager, path, roomAction)

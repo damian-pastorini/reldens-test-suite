@@ -55,7 +55,9 @@ Flags accepted by `tests/e2e/run-tests.js`:
   already captured for the context video; the recorded cursor dot hides after 1.5 seconds without moving; a canvas click
   on a sprite right after a placement waits for the same still camera in every run (the camera follows the player with
   a slow interpolation, so a click computed while it pans misses the sprite)
-- `--filter=<text>` - passed to Playwright as a quoted `--grep`, so a filter with spaces works (`"--filter=Combat System"`),
+- `--filter=<text>` - passed to Playwright as a quoted `--grep`, so a filter with spaces works (`"--filter=Combat System"`)
+  and a single test case runs alone with its title
+  (`"--filter=logout saves the state and the next login restores it"`),
   with `--no-deps`, so filtering a spec of the exclusive group does not run the other groups first, and with
   `--workers=1`, so a filter that matches specs of several groups runs them one at a time and the exclusive specs,
   which reset and disable the enemies of every room, never run at the same time as another group
@@ -275,20 +277,34 @@ panel login limiter allows 10 times `RELDENS_ADMIN_LOGIN_MAX_ATTEMPTS`; the limi
 
 ## Deterministic room setup
 
+Every room starts every test still and peaceful. `RoomEnemiesReset.restoreRoom` runs on the group rooms by the players
+reset before every test, and on every room created later (a room a test enters after its start, a room disposed and
+created again, the rooms of every numbered instance) by a `reldens.sceneRoomOnCreate` listener:
+
+- every object with random movement (NPCs, traders, enemies) stands on its original tile with its movement stopped, it
+  stays active and visible (the disabled state hides the sprite, so it is never used for this)
+- an aggressive enemy never starts a battle by itself; it still fights back when a player attacks or touches it, and a
+  battle started from the server (`enemy-attack`, `startEnemyBattle`) runs as usual
+- the battle turns and the late activation timers left by the previous test are cancelled
+- every respawn object (enemies, mining rocks) has its own respawn tile, the same one on every restore and respawn
+
+Only the spec that tests a movement or an aggression switches it on, for the exact objects it tests:
+`RoomMovementApi.switchRandomMovement(gameConfig, roomName, objectKey, true)` and
+`RoomObjectsApi.releaseEnemyAggression` (through `EnemyAggressionSteps.placeForAggression`). The next reset holds them
+again. The isolation is always the same in the normal and in the long run, never inside an `if(longRun)`, and it is
+always done before `LongRunShowcase.startGameplayRecording`.
+
 Every spec that needs a player next to an object builds that state on the server after the login, instead of walking
-the player to wherever the random movement left the objects: the rooms are created with the objects in random places,
-the spec sends one setup request that stops the random movement of the object it needs and places the bodies on exact
-positions, and the case starts from known values. Never chase a moving object across the map in a spec: a path through
+the player to the object: the spec sends one setup request that places the bodies on exact positions, and the case
+starts from known values. Never chase a moving object across the map in a spec: a path through
 a body the path finder grid does not know (a tree, another object) blocks the player and the case fails by chance.
 
 - `POST /api/e2e/room-objects/place-enemy` (`{roomName, sessionId, enemyKey, enemyLife}`,
-  `tests/e2e/helpers/room-enemy-placement.js`) - holds every moving object of the room that is not an enemy on its
-  original tile until the next reset (`RoomEnemyPlacement.holdMovingObjects`: the forest quest NPC walks over the tiles
-  next to the forest entrance and pushed the placed enemies away by chance), restores the first enemy of that key or
+  `tests/e2e/helpers/room-enemy-placement.js`) - restores the first enemy of that key or
   asset key, stops its random movement, places it on the first walkable position around the player (40px right, left, down and up, then the 40px
   diagonals, then 32px right, left, down and up: all inside the 50px `attackShort` range) where its body does not
   overlap any colliding body of the room, the player body included
-  (`RoomObjectsState.findAttackPosition`: the enemies restored on random respawn tiles, the trees, the walls), since an
+  (`RoomObjectsState.findAttackPosition`: the other enemies, the trees, the walls), since an
   overlapped body is pushed off the placed position and the exact position targeting never matches, and, with
   `enemyLife`, sets its life so a single hit kills it; it returns the
   enemy key, its body state key (`bodyKey`, the client `objectsAnimations` and `room.state.bodies` key), the exact
@@ -351,8 +367,8 @@ room holds a player of that group (`PlayerStateReset.waitForTestPlayersToLeave`:
 leaves, the room saves the player and removes it), so no previous session stays in a room the next test uses or
 overwrites the restored state; then it restores the stats, the inventory, the scores and score details (back to the
 rows captured on the setup, so a kill of an earlier test never leaves a score row) and the state of the group players
-(placed on the default return point of the group start room), and the enemies, the random movement stopped by a setup
-request and the drops left by the tests (`RoomEnemiesReset.restoreAll`, `RoomMovementState.restoreRandomMovement`,
+(placed on the default return point of the group start room), and it restores the enemies, holds every moving object
+(see the room state above) and removes the drops left by the tests (`RoomEnemiesReset.restoreAll`,
 `DropsProbe.clearRoomsDrops`) only in the group rooms.
 
 ## Parallel spec groups
@@ -414,7 +430,7 @@ fishing specs: enter the forest with its enemies disabled, place the player next
 `TimingObjectSession.pinRespawnOutOfReach` (`POST /api/e2e/timing-objects/pin-respawn-out-of-reach`, `{roomName, group,
 objectKey, playerName}`, `TimingObjectsProbe.pinRespawnOutOfReach`) overrides the respawn tile of that object until the
 group reset: the free respawn tile closest to its old place among the tiles out of the interaction reach of the player
-(interaction area plus half a tile from the player position), falling back to the random tile, so the mined rock of
+(interaction area plus half a tile from the player position), falling back to its own respawn tile, so the mined rock of
 `test-interactive-objects-rocks.spec.js` never respawns next to the miner.
 
 The game data (`collect-game-data.js`) collects the objects of the rooms the specs use (`SPECS_ROOMS_NAMES`: the town
@@ -423,10 +439,11 @@ and the forest level 1), keyed by room name, whatever room the players were save
 `respawnAreas` list (class type 7), read through `BaseE2eTest.loadGameData`, `BaseE2eTest.loadRoomObjects(roomName)`
 and `BaseE2eTest.loadRoomEntries(roomName, listsKeys, onlyMoving)`:
 
-- `test-npc.spec.js` - the town NPCs wander inside their area (synced bodies sampled with
+- `test-npc.spec.js` - the town NPCs, whose random movement the test switches on, wander inside their area (synced bodies sampled with
   `PhaserRange.collectPositionRanges` and checked with `PhaserRange.summarizeMovement`), and a moving NPC still opens
   its dialogue after it was placed on a tile away from its spawn tile
-- `test-objects-movement.spec.js` - the aggressive and the passive forest enemies wander inside their own area: the
+- `test-objects-movement.spec.js` - the aggressive and the passive forest enemies, whose random movement the test
+  switches on, wander inside their own area: the
   server snapshots are sampled every 250ms for 30 seconds (`EnemiesWanderSummary`,
   `tests/e2e/helpers/enemies-wander-summary.js`), the enemies that were in battle at any sample are left out, and for
   the others every destination tile must be at most `maxTiles` columns and rows from the original tile, a rest outside
@@ -504,6 +521,13 @@ The client scene interpolation (`SceneDynamic.processPlayersPositionInterpolatio
   moved by the scene update; the long run steps are in `SceneInterpolationShowcase` and
   `SceneInterpolationBranchesShowcase`, the probe entries run first and the video replays them slowed with one caption
   per group of branches
+- `test-client-engine-frames.spec.js` (exclusive) - the time and the drawing of the client frames in the town: with the
+  default `client/gameEngine/fps/smoothStep`, with and without its config row, every engine step gets the even time of
+  `SteadyTime`, and the camera is not rounded (`client/general/engine/cameraRoundPixels` has no config row); with both
+  options changed every step gets the received time with the Phaser averaged delta and the camera draws on whole
+  pixels. The calculation of the even times is covered by the unit tests `test-steady-time.js` (frames) and
+  `test-steady-patches-time.js` (server patches), `InterpolationFramesRecorder` compares the sprites with the positions
+  time the scene update used
 
 ## Gameplay features specs
 

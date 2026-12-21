@@ -19,14 +19,14 @@ class TestInstallationProcess extends InstallationBaseTest
     async testInstallerDefaultsToTheKnexStorageDriver()
     {
         await this.test('the installer defaults to the knex storage driver and lists every driver', async () => {
-            let previousEnvironment = EnvironmentValuesRestorer.capture(['RELDENS_STORAGE_DRIVER', 'RELDENS_DB_CLIENT']);
-            delete process.env.RELDENS_STORAGE_DRIVER;
-            delete process.env.RELDENS_DB_CLIENT;
             let installer = this.createInstaller();
-            let defaults = installer.fetchDefaults();
+            let defaults = {};
+            let dbConfig = {};
+            await EnvironmentValuesRestorer.runWith({RELDENS_STORAGE_DRIVER: false, RELDENS_DB_CLIENT: false}, () => {
+                defaults = installer.fetchDefaults();
+                dbConfig = DataServerConfig.prepareDbConfig({user: this.config.dbUser, database: this.config.dbName});
+            });
             let options = installer.storageDriversOptions(defaults['db-storage-driver']);
-            let dbConfig = DataServerConfig.prepareDbConfig({user: this.config.dbUser, database: this.config.dbName});
-            EnvironmentValuesRestorer.restore(previousEnvironment);
             FileHandler.remove(this.installProjectRoot);
             let availableKeys = StorageDriversResolver.available(this.installProjectRoot, installer.prismaAdapter)
                 .map(driver => driver.key);
@@ -112,18 +112,18 @@ class TestInstallationProcess extends InstallationBaseTest
     async testTheFirstLaunchServesTheInstallerFormWithTheEnvironmentDefaults()
     {
         await this.test('the first launch serves the installer form with the defaults from the environment', async () => {
-            let previousEnvironment = EnvironmentValuesRestorer.capture(['RELDENS_DB_HOST']);
-            process.env.RELDENS_DB_HOST = 'installer-env-db-host';
             let installer = this.createInstaller();
             installer.themeManager.installerPathIndex = FileHandler.joinPaths(this.projectRoot, 'install', 'index.html');
             let sentPages = [];
             let nextCalls = [];
-            await installer.executeForEveryRequest(
-                () => nextCalls.push('next'),
-                {path: '/', session: {}},
-                {send: (page) => sentPages.push(page)}
+            await EnvironmentValuesRestorer.runWith(
+                {RELDENS_DB_HOST: 'installer-env-db-host'},
+                async () => await installer.executeForEveryRequest(
+                    () => nextCalls.push('next'),
+                    {path: '/', session: {}},
+                    {send: (page) => sentPages.push(page)}
+                )
             );
-            EnvironmentValuesRestorer.restore(previousEnvironment);
             FileHandler.remove(this.installProjectRoot);
             this.assert.deepStrictEqual(
                 [sentPages.length, nextCalls, sentPages.join('').includes('value="installer-env-db-host"')],

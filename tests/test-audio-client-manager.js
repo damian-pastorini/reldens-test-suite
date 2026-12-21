@@ -6,7 +6,8 @@
  * again plays its music and stores enabled 1, an unchecked multi track category stops every playing audio, a locked
  * mute state refuses a toggle, the ad start mutes and locks every category, the ad end restores the muted categories,
  * a missing audio file is skipped, the audio update message, the audio delete message with the audios keyed by id, the
- * room change stopping the previous audios, the messages
+ * all audios loaded event sent once (the failed or missing audios never hold it, a room already left never sends it),
+ * the room change stopping the previous audios, the messages
  * received before the scene is ready queued and applied, and the settings rows and their toggle.
  *
  */
@@ -168,10 +169,107 @@ class TestAudioClientManager extends BaseTest
                 );
             });
             await this.builder.completeLoad(scene, scene.loaders[0]);
+            await this.builder.endLoad(scene);
             let loadedAudio = audioManager.roomsAudios[this.builder.townSceneKey]['town-night'];
             this.assert.deepStrictEqual(
                 [scene.loaders[0].files, Object.keys(loadedAudio.audioInstance.markers), scene.emittedEvents],
                 [[AudioConst.AUDIO_BUCKET+'/town-night.mp3'], ['TownNight'], ['reldens.audioLoaded', 'reldens.allAudiosLoaded']]
+            );
+        });
+    }
+
+    async loadRoomAudios(audios, completeLoads)
+    {
+        let audioManager = this.builder.createAudioManager({});
+        let scene = this.builder.createScene(this.builder.townSceneKey);
+        scene.gameManager.events.emit = async (eventName, manager, loadedAudios, loadedScene, audio) => {
+            scene.emittedEvents.push([eventName.replace('reldens.', ''), audio.audio_key]);
+        };
+        await GlobalFetchStub.withFetch(async (url) => ({status: -1 === url.indexOf('missing') ? 200 : 404}), async () => {
+            await audioManager.loadAudiosInScene(audios, scene);
+        });
+        await completeLoads(scene);
+        await this.builder.endLoad(scene);
+        return scene.emittedEvents;
+    }
+
+    async completeEveryLoad(scene)
+    {
+        for(let loader of scene.loaders){
+            await this.builder.completeLoad(scene, loader);
+        }
+    }
+
+    async testTheAllAudiosEventIsSentOnceAtTheEnd()
+    {
+        await this.test('the all audios loaded event is sent once after the last audio, with the audios by id or in a list', async () => {
+            let town = {audio_key: 'town', files_name: 'town.mp3'};
+            let night = {audio_key: 'night', files_name: 'night.mp3'};
+            for(let audios of [{4: town, 9: night}, [town, night]]){
+                this.assert.deepStrictEqual(
+                    await this.loadRoomAudios(audios, (scene) => this.completeEveryLoad(scene)),
+                    [['audioLoaded', 'town'], ['audioLoaded', 'night'], ['allAudiosLoaded', 'night']]
+                );
+            }
+        });
+    }
+
+    async testAFailedOrMissingAudioNeverHoldsTheAllAudiosEvent()
+    {
+        await this.test('an audio that fails or has no file never holds the event, and it is not sent without any audio', async () => {
+            let town = {audio_key: 'town', files_name: 'town.mp3'};
+            let night = {audio_key: 'night', files_name: 'night.mp3'};
+            let gone = {audio_key: 'gone', files_name: 'missing.mp3'};
+            let completeFirst = async (scene) => {
+                this.builder.failLoad(scene.loaders[1]);
+                await this.builder.completeLoad(scene, scene.loaders[0]);
+            };
+            let failEvery = async (scene) => scene.loaders.map(loader => this.builder.failLoad(loader));
+            this.assert.deepStrictEqual(
+                [
+                    await this.loadRoomAudios({1: town, 2: night}, completeFirst),
+                    await this.loadRoomAudios({1: town, 2: gone}, (scene) => this.completeEveryLoad(scene)),
+                    await this.loadRoomAudios({1: town, 2: night}, failEvery),
+                    await this.loadRoomAudios({1: gone}, failEvery),
+                    await this.loadRoomAudios({}, failEvery)
+                ],
+                [
+                    [['audioLoaded', 'town'], ['allAudiosLoaded', 'town']],
+                    [['audioLoaded', 'town'], ['allAudiosLoaded', 'town']],
+                    [],
+                    [],
+                    []
+                ]
+            );
+        });
+    }
+
+    async testTheAudiosOfARoomAlreadyLeftSendNoAllAudiosEvent()
+    {
+        await this.test('the audios that end loading after the player left the room send no all audios loaded event', async () => {
+            this.assert.deepStrictEqual(
+                await this.loadRoomAudios({1: {audio_key: 'town', files_name: 'town.mp3'}}, async (scene) => {
+                    await this.completeEveryLoad(scene);
+                    scene.gameManager.getActiveScene = () => this.builder.createScene('reldens-forest');
+                }),
+                [['audioLoaded', 'town']]
+            );
+        });
+    }
+
+    async testTheAudiosLoadedDuringTheLoopSendTheEventToo()
+    {
+        await this.test('the audios that end loading before the last one is checked still send the event once', async () => {
+            let audioManager = this.builder.createAudioManager({});
+            let scene = this.builder.createScene(this.builder.townSceneKey);
+            let audios = {1: {audio_key: 'town', files_name: 'town.mp3'}, 2: {audio_key: 'gone', files_name: 'missing.mp3'}};
+            await GlobalFetchStub.withFetch(async (url) => {
+                await this.completeEveryLoad(scene);
+                return {status: -1 === url.indexOf('missing') ? 200 : 404};
+            }, async () => await audioManager.loadAudiosInScene(audios, scene));
+            this.assert.deepStrictEqual(
+                [scene.emittedEvents, scene.completeCallbacks],
+                [['reldens.audioLoaded', 'reldens.allAudiosLoaded'], []]
             );
         });
     }

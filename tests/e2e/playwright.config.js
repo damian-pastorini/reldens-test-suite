@@ -3,8 +3,10 @@
  * Reldens - Playwright Config
  *
  * Configures the Playwright test runner: browser, base URL, workers, retries, and lifecycle hooks. Every parallel spec
- * group (ParallelSpecGroups) is a project with one worker, the groups run at the same time and the exclusive group
- * runs after them; the run stops when a spec does not belong to any group, since it would never run.
+ * group (ParallelSpecGroups) of the executed tests kinds (complete by default) is a project, and a single worker runs all
+ * of them one test at a time: the reset before every test restores the whole database, so two tests can never share a
+ * server (several runs at the same time use one isolated instance each, E2eInstance); the run stops when a spec does not
+ * belong to any group, since it would never run.
  *
  */
 
@@ -35,7 +37,7 @@ module.exports = defineConfig({
     globalTeardown: './server-teardown.js',
     testDir: '.',
     outputDir: testResultsDir,
-    workers: Object.keys(ParallelSpecGroups.GROUPS).length - 1,
+    workers: 1,
     projects: ParallelSpecGroups.buildProjects(),
     maxFailures: maxFailures,
     retries: 0,

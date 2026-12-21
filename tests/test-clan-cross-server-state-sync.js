@@ -22,8 +22,8 @@ const { ClanDisconnect } = projectRequire('./lib/teams/server/message-actions/cl
 const { TeamsConst } = projectRequire('./lib/teams/constants');
 const { ClanServersBuilder } = require('./fixtures/clan-servers-builder');
 const { FetchStubRouteDispatcher } = require('./fixtures/fetch-stub-route-dispatcher');
+const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
 const { ScheduledTimeouts } = require('./fixtures/scheduled-timeouts');
-const { Logger } = projectRequire('@reldens/utils');
 
 class TestClanCrossServerStateSync extends BaseTest
 {
@@ -179,17 +179,16 @@ class TestClanCrossServerStateSync extends BaseTest
         await this.test('a server that does not answer an update gets its members dropped and logged, its next update adds them again', async () => {
             let servers = await this.clanServers.createServersWithTheMemberOnline();
             let firstClan = servers.firstClan.clan;
-            let loggerWarning = Logger.warning;
             let loggedWarnings = [];
-            Logger.warning = (...logArguments) => loggedWarnings.push(logArguments);
             let isAnswered = true;
-            await FetchStubRouteDispatcher.withServers(
-                {[this.clanServers.firstServerUrl]: servers.first.clanCrossServerStateSync},
-                async () => {
-                    isAnswered = await firstClan.serversSync.sendUpdate(firstClan, 10);
-                }
-            );
-            Logger.warning = loggerWarning;
+            await LoggerOutputCapture.recordCalls(['warning'], loggedWarnings, async () => {
+                await FetchStubRouteDispatcher.withServers(
+                    {[this.clanServers.firstServerUrl]: servers.first.clanCrossServerStateSync},
+                    async () => {
+                        isAnswered = await firstClan.serversSync.sendUpdate(firstClan, 10);
+                    }
+                );
+            });
             let afterFailedUpdate = [
                 isAnswered,
                 Object.keys(firstClan.remotePlayers),

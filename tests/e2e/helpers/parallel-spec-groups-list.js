@@ -4,7 +4,9 @@
  *
  * The specs of every e2e parallel group, with its test users set, the room its players start in and whether its players
  * reset restores every room (read by ParallelSpecGroups, which documents the groups rules). A new spec is added to the
- * group that matches the state it changes.
+ * group that matches the state it changes. The tests kind marks the group tests as complete (everything alive in the
+ * game rooms) or isolated (only what each test needs is in the room). The groups that restore every room are the last
+ * ones, each one runs after every group listed before it.
  *
  */
 
@@ -12,6 +14,7 @@ const { Login } = require('./login');
 
 module.exports.ParallelSpecGroupsList = {
     world: {
+        testsKind: 'complete',
         usersSet: 0,
         startRoomName: Login.TOWN_ROOM_NAME,
         resetsEveryRoom: false,
@@ -28,6 +31,7 @@ module.exports.ParallelSpecGroupsList = {
         ]
     },
     forest: {
+        testsKind: 'complete',
         usersSet: 1,
         startRoomName: Login.FOREST_ROOM_NAME,
         resetsEveryRoom: false,
@@ -66,6 +70,7 @@ module.exports.ParallelSpecGroupsList = {
         ]
     },
     social: {
+        testsKind: 'complete',
         usersSet: 2,
         startRoomName: 'reldens-new-age-town-house-01',
         resetsEveryRoom: false,
@@ -83,6 +88,7 @@ module.exports.ParallelSpecGroupsList = {
         ]
     },
     exclusive: {
+        testsKind: 'complete',
         usersSet: 0,
         startRoomName: Login.TOWN_ROOM_NAME,
         resetsEveryRoom: true,
@@ -99,7 +105,6 @@ module.exports.ParallelSpecGroupsList = {
             'test-admin-entity-sections.spec.js',
             'test-admin-maps-wizard-file-names.spec.js',
             'test-admin-skills-import.spec.js',
-            'test-admin-items-groups-hot-plug.spec.js',
             'test-admin-tileset-upload.spec.js',
             'test-admin-rooms-link.spec.js',
             'test-rooms-server-validation.spec.js',
@@ -182,8 +187,17 @@ module.exports.ParallelSpecGroupsList = {
             'test-scene-tileset-animations.spec.js',
             'test-scene-interpolation-entries.spec.js',
             'test-player-walk-animations.spec.js',
+            'test-player-skill-animations.spec.js',
+            'test-player-cast-walk-animations.spec.js',
+            'test-player-idle-animations.spec.js',
+            'test-player-life-animations.spec.js',
+            'test-objects-own-animations.spec.js',
+            'test-enemy-own-animations.spec.js',
+            'test-skill-sprites-rows.spec.js',
+            'test-scene-audios-loaded.spec.js',
             'test-player-name-sprites.spec.js',
             'test-scene-interpolation-branches.spec.js',
+            'test-client-engine-frames.spec.js',
             'test-teleport-npc.spec.js',
             'test-teleport-npc-destinations.spec.js',
             'test-teleport-npc-relocations.spec.js',

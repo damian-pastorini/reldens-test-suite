@@ -4,9 +4,11 @@
  *
  * Tests the state patches sent after the world steps: the room patch rate is turned off and one patch is sent every
  * patch rate divided by the step time (rounded, one step at least), nothing changes with patchOnWorldStep off or with a
- * null or zero room rate, and a rate set later in the room holds the patches until it is turned off again. It also tests
- * the source of the movement options (patchRate, patchOnWorldStep, stepTimeCorrection and stopOnWallSurface): the room
- * custom data, then the world config, then the defaults, with false, zero and null values kept.
+ * null or zero room rate, and a rate set later in the room holds the patches until it is turned off again. The time
+ * between patches is set in the world config only when they are sent after fixed steps with their time corrected. It
+ * also tests the source of the movement options (patchRate, patchOnWorldStep, stepTimeCorrection, stopOnWallSurface and
+ * worldPositionPrecision): the room custom data, then the world config, then the defaults, with false, zero and null
+ * values kept, and the positions of a room with gravity on whole pixels unless the room sets its own precision.
  *
  */
 
@@ -19,13 +21,13 @@ const { ConfigProcessor } = projectRequire('./lib/config/processor');
 class TestScenePatchesOnWorldStep extends BaseTest
 {
 
-    createRoom(patchRate, timeStep, patchOnWorldStep = true)
+    createRoom(patchRate, timeStep, patchOnWorldStep = true, stepOptions = {})
     {
         let room = Object.create(RoomScene.prototype, {patchRate: {value: patchRate, writable: true}});
         Object.assign(room, {
             patchesCount: 0,
             worldConfig: {patchOnWorldStep},
-            roomWorld: {timeStep},
+            roomWorld: Object.assign({timeStep}, stepOptions),
             broadcastPatch: () => room.patchesCount++
         });
         return room;
@@ -96,27 +98,83 @@ class TestScenePatchesOnWorldStep extends BaseTest
         });
     }
 
-    fetchMovementOptions(globalWorldConfig, customData)
+    async testThePatchTimeIsSetWithCorrectedFixedSteps()
+    {
+        await this.test('the time between patches is set when they follow corrected fixed steps', async () => {
+            let correctedSteps = {useFixedWorldStep: true, stepTimeCorrection: true};
+            let timeCases = [
+                {patchRate: 50, timeStep: 0.04, patchTime: 40},
+                {patchRate: 80, timeStep: 0.04, patchTime: 80},
+                {patchRate: 120, timeStep: 0.04, patchTime: 120},
+                {patchRate: 10, timeStep: 0.04, patchTime: 40},
+                {patchRate: 60, timeStep: 0.02, patchTime: 60}
+            ];
+            for(let timeCase of timeCases){
+                let room = this.createRoom(timeCase.patchRate, timeCase.timeStep, true, correctedSteps);
+                room.createPatchCallbacks();
+                this.assert.deepStrictEqual(
+                    room.worldConfig,
+                    {patchOnWorldStep: true, patchTime: timeCase.patchTime},
+                    'Patch time for the rate '+timeCase.patchRate+' and the step '+timeCase.timeStep
+                );
+            }
+        });
+    }
+
+    async testThePatchTimeIsNotSetWhenItCanChange()
+    {
+        await this.test('the time between patches is not set when it can change', async () => {
+            let unsetCases = [
+                {patchRate: 50, patchOnWorldStep: true, useFixedWorldStep: false, stepTimeCorrection: true},
+                {patchRate: 50, patchOnWorldStep: true, useFixedWorldStep: true, stepTimeCorrection: false},
+                {patchRate: 50, patchOnWorldStep: true, useFixedWorldStep: false, stepTimeCorrection: false},
+                {patchRate: 50, patchOnWorldStep: false, useFixedWorldStep: true, stepTimeCorrection: true},
+                {patchRate: null, patchOnWorldStep: true, useFixedWorldStep: true, stepTimeCorrection: true},
+                {patchRate: 0, patchOnWorldStep: true, useFixedWorldStep: true, stepTimeCorrection: true}
+            ];
+            for(let unsetCase of unsetCases){
+                let room = this.createRoom(
+                    unsetCase.patchRate,
+                    0.04,
+                    unsetCase.patchOnWorldStep,
+                    {useFixedWorldStep: unsetCase.useFixedWorldStep, stepTimeCorrection: unsetCase.stepTimeCorrection}
+                );
+                room.createPatchCallbacks();
+                this.assert.deepStrictEqual(room.worldConfig, {patchOnWorldStep: unsetCase.patchOnWorldStep});
+            }
+        });
+    }
+
+    createWorldConfig(globalWorldConfig, customData)
     {
         let room = {customData};
         WorldConfig.mapWorldConfigValues(room, Object.assign(new ConfigProcessor(), {
             avoidLog: true,
             server: {rooms: {world: globalWorldConfig}}
         }));
+        return room.worldConfig;
+    }
+
+    fetchMovementOptions(globalWorldConfig, customData)
+    {
+        let worldConfig = this.createWorldConfig(globalWorldConfig, customData);
         return [
-            room.worldConfig.patchRate,
-            room.worldConfig.patchOnWorldStep,
-            room.worldConfig.stepTimeCorrection,
-            room.worldConfig.stopOnWallSurface
+            worldConfig.patchRate,
+            worldConfig.patchOnWorldStep,
+            worldConfig.stepTimeCorrection,
+            worldConfig.stopOnWallSurface,
+            worldConfig.worldPositionPrecision
         ];
     }
 
     async testTheMovementOptionsComeFromTheRoomThenTheWorldConfig()
     {
         await this.test('the movement options come from the room custom data, then the world config, then the defaults', async () => {
-            let worldOff = {patchRate: 40, patchOnWorldStep: false, stepTimeCorrection: false, stopOnWallSurface: false};
-            let roomOn = {patchRate: 30, patchOnWorldStep: true, stepTimeCorrection: true, stopOnWallSurface: true};
-            let roomOff = {patchRate: 0, patchOnWorldStep: false, stepTimeCorrection: false, stopOnWallSurface: false};
+            let optionsOff = {patchOnWorldStep: false, stepTimeCorrection: false, stopOnWallSurface: false};
+            let optionsOn = {patchOnWorldStep: true, stepTimeCorrection: true, stopOnWallSurface: true};
+            let worldOff = Object.assign({patchRate: 40, worldPositionPrecision: 3}, optionsOff);
+            let roomOn = Object.assign({patchRate: 30, worldPositionPrecision: 1}, optionsOn);
+            let roomOff = Object.assign({patchRate: 0, worldPositionPrecision: 0}, optionsOff);
             this.assert.deepStrictEqual(
                 [
                     this.fetchMovementOptions({}, {}),
@@ -126,12 +184,31 @@ class TestScenePatchesOnWorldStep extends BaseTest
                     this.fetchMovementOptions(worldOff, {stopOnWallSurface: true})
                 ],
                 [
-                    [null, true, true, true],
-                    [40, false, false, false],
-                    [30, true, true, true],
-                    [0, false, false, false],
-                    [40, false, false, true]
+                    [null, true, true, true, 2],
+                    [40, false, false, false, 3],
+                    [30, true, true, true, 1],
+                    [0, false, false, false, 0],
+                    [40, false, false, true, 3]
                 ]
+            );
+        });
+    }
+
+    async testTheGravityPositionsAreWholePixelsUnlessTheRoomSetsThem()
+    {
+        await this.test('the positions with gravity are whole pixels unless the room sets them', async () => {
+            let precisionCases = [
+                {world: {applyGravity: true}, room: {}, precision: 0},
+                {world: {applyGravity: true, worldPositionPrecision: 3}, room: {}, precision: 0},
+                {world: {worldPositionPrecision: 3}, room: {applyGravity: true}, precision: 0},
+                {world: {applyGravity: true}, room: {worldPositionPrecision: 3}, precision: 3},
+                {world: {applyGravity: true}, room: {applyGravity: false}, precision: 2}
+            ];
+            this.assert.deepStrictEqual(
+                precisionCases.map((precisionCase) => {
+                    return this.createWorldConfig(precisionCase.world, precisionCase.room).worldPositionPrecision;
+                }),
+                precisionCases.map((precisionCase) => precisionCase.precision)
             );
         });
     }
