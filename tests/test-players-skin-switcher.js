@@ -2,18 +2,28 @@
  *
  * Reldens - Test Players Skin Switcher
  *
+ * Tests the skin change of the players sprites: the own player also changes its engine avatar, another player only its
+ * sprite, a missing sprite, the same avatar or a skin without image changes nothing, and a sprite added after the
+ * change gets it. The new skin is shown on the direction the player was looking at, a walking player or one playing a
+ * skill animation continues it.
+ *
  */
 
 const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
+const { CharacterSpriteBuilder } = require('./fixtures/character-sprite-builder');
 const { PlayersSkinSwitcher } = projectRequire('./lib/users/client/players-skin-switcher');
+const { GameConst } = projectRequire('./lib/game/constants');
 
 class TestPlayersSkinSwitcher extends BaseTest
 {
 
     createPlayerSprite(avatarKey)
     {
-        let playerSprite = {avatarKey, textures: []};
+        let playerSprite = CharacterSpriteBuilder.createCharacter(
+            {journeyman_fireball_atk: {}},
+            {direction: GameConst.LEFT, spriteProps: {avatarKey, textures: []}}
+        );
         playerSprite.setTexture = (textureKey) => playerSprite.textures.push(textureKey);
         return playerSprite;
     }
@@ -56,6 +66,23 @@ class TestPlayersSkinSwitcher extends BaseTest
             this.assert.deepStrictEqual(playerEngine.players['session-8'].textures, ['warlock']);
             this.assert.deepStrictEqual(playerEngine.players['session-7'].textures, []);
             this.assert.strictEqual(playerEngine.avatarKey, 'journeyman');
+        });
+    }
+
+    async testTheNewSkinKeepsWhatThePlayerWasDoing()
+    {
+        await this.test('a standing player keeps its direction with the new skin, a walk or a skill animation continues', async () => {
+            let playersAvatars = {'session-7': 'journeyman', 'session-8': 'journeyman', 'session-9': 'journeyman'};
+            let playerEngine = this.createPlayerEngine('session-7', playersAvatars);
+            playerEngine.players['session-8'].characterAnimations.walk('journeyman_right', GameConst.RIGHT);
+            playerEngine.players['session-9'].characterAnimations.playState(['fireball_atk']);
+            for(let playerKey of Object.keys(playersAvatars)){
+                this.createSwitcher().switchSkin(playerEngine, playerKey, 'warlock');
+            }
+            this.assert.deepStrictEqual(
+                Object.keys(playersAvatars).map(playerKey => playerEngine.players[playerKey].playedAnimations),
+                [['still_left'], ['journeyman_right'], ['journeyman_fireball_atk']]
+            );
         });
     }
 
