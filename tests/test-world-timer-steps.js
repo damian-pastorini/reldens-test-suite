@@ -6,7 +6,9 @@
  * 100 seconds, so the time the test itself takes never changes a result: with the step time correction every step is
  * due one step time after the previous one, a late step is recovered with a shorter wait, more than one step of delay is
  * dropped with a single step run, and a timer cleared inside a step clears the next step too. The steps run on an
- * interval with the correction off or without fixed steps, and on the given clock instance. The tick callbacks run
+ * interval with the correction off or without fixed steps, and on the given clock instance. A world without fixed steps
+ * (the gravity rooms) runs one physics step per step time from the timer start, on a real p2 world with a fake clock
+ * that moves a bit more than one step time between the calls. The tick callbacks run
  * after the step callbacks, also while the world is paused, when the step, its callbacks and the steps count do not.
  *
  */
@@ -15,6 +17,7 @@ const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ScheduledTimeouts } = require('./fixtures/scheduled-timeouts');
 const { WorldTimer } = projectRequire('./lib/world/world-timer');
+const { World } = projectRequire('p2');
 
 class TestWorldTimerSteps extends BaseTest
 {
@@ -160,6 +163,31 @@ class TestWorldTimerSteps extends BaseTest
                 [setup.worldTimer.stepsCount, setup.worldTimer.currentTime],
                 [1, startedTime + this.stepTime]
             );
+        });
+    }
+
+    async testASubStepsWorldRunsOneStepPerStepTime()
+    {
+        await this.test('a world without fixed steps (gravity rooms) runs one physics step per step time from the timer start', async () => {
+            let world = Object.assign(
+                new World({gravity: [0, 0]}),
+                {timeStep: 0.012, useFixedWorldStep: false, maxSubSteps: 2}
+            );
+            let physicsSteps = 0;
+            world.on('postStep', () => physicsSteps++);
+            let systemNow = Date.now;
+            let clockMs = systemNow();
+            Date.now = () => clockMs;
+            try {
+                let worldTimer = new WorldTimer({});
+                for(let callIndex = 0; callIndex < 10; callIndex++){
+                    clockMs += 13;
+                    worldTimer.stepWorld(world);
+                }
+            } finally {
+                Date.now = systemNow;
+            }
+            this.assert.strictEqual(physicsSteps, 10);
         });
     }
 

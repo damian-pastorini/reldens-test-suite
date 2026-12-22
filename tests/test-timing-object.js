@@ -2,7 +2,8 @@
  *
  * Reldens - Test Timing Object
  *
- * Covers the timing cancel causes (the player death with every rule off too) and the completion (a player dead at the
+ * Covers the timing cancel causes (the player death with every rule off too, a move of one pixel on any axis while a
+ * position change under one pixel keeps the timing) and the completion (a player dead at the
  * end gets no reward), and checks the object stays busy while the reward is added and every timing end frees the
  * object and the player for the next timing. The timing timers are captured by the TimingObjectBuilder and run by the
  * test (one check after the player change, the end timer), so no case depends on the machine load (ISSUE #659).
@@ -165,11 +166,25 @@ class TestTimingObject extends BaseTest
 
     async testMoveCancelsTheTiming()
     {
-        await this.test('a player move cancels the timing with cancelOnMove', async () => {
+        await this.test('a player move of one pixel on any axis cancels the timing with cancelOnMove', async () => {
+            for(let [moveX, moveY] of [[1, 0], [0, -1]]){
+                let result = await this.timingBuilder.runTimingWithPlayerChange({cancelOnMove: true}, (playerSchema) => {
+                    playerSchema.state.x = playerSchema.state.x + moveX;
+                    playerSchema.state.y = playerSchema.state.y + moveY;
+                });
+                this.assert.deepStrictEqual(result, this.cancelledResult);
+            }
+        });
+    }
+
+    async testAPositionChangeUnderOnePixelKeepsTheTiming()
+    {
+        await this.test('a position change under one pixel (the stop rounding) keeps the timing with cancelOnMove', async () => {
             let result = await this.timingBuilder.runTimingWithPlayerChange({cancelOnMove: true}, (playerSchema) => {
-                playerSchema.state.x = playerSchema.state.x + 1;
+                playerSchema.state.x = playerSchema.state.x + 0.5;
+                playerSchema.state.y = playerSchema.state.y - 0.5;
             });
-            this.assert.deepStrictEqual(result, this.cancelledResult);
+            this.assert.deepStrictEqual(result, this.runningResult);
         });
     }
 
