@@ -5,9 +5,12 @@
  * Tests the on-screen controls of the game page (world group, the town moving objects paused, the player placed on the
  * town return point before every button and the movement messages recorded on the server; the sample opacityEffect and
  * disableContextMenu are on, and the joystick controller registered by default sends a stop on every document mouse
- * release or touch end): every arrow button pressed walks the player on its axis and sign with one direction message,
- * gets the opacity class while pressed and its release stops the player, the same with a touch held on every button
- * from a page with touch support (the touch start and end sent with the Chromium input domain, Playwright only taps);
+ * release, but on a touch end only for its own finger): every arrow button pressed walks the player on its axis and
+ * sign with one direction message, gets the opacity class while pressed and its release stops the player, the same with
+ * a touch held on every button from a page with touch support (the touch start and end sent with the Chromium input
+ * domain, Playwright only taps), and with a touch the browser cancels instead of ending it (the joystick touch drag
+ * too); the joystick dragged by a touch keeps walking when a second finger taps the minimap button and lifts (that
+ * second touch is dispatched in the page, the Chromium input domain cannot lift one of two fingers);
  * the mouse leaving a pressed button stops the player while the mouse is still down; the mouse passing over and out of
  * a button that was never pressed sends no stop, so a player walking with a held arrow key keeps walking; with both
  * joystick options off the plain arrow buttons walk and their release stops; a right click
@@ -15,6 +18,9 @@
  * joystick media width (resized after the login, the joystick scrolled into view) the joystick replaces the arrow
  * buttons and its thumb drag walks right, adds the down axis on a diagonal, stops inside the threshold, walks up and
  * stops on the release, and a drag from one direction straight to another stops the first one and walks only the new one.
+ * The window losing the focus (its mouse release never reaches the page) while an arrow button is pressed stops the
+ * player and takes the opacity class away, and while the joystick is dragged stops the player and releases the thumb,
+ * so the mouse moved later drags nothing.
  *
  */
 
@@ -52,6 +58,24 @@ class TestMovementControls
     static JOYSTICK_DIAGONAL = {offset: {x: TestMovementControls.JOYSTICK_DRAG, y: TestMovementControls.JOYSTICK_DRAG}, signs: [1, 1], message: 'The diagonal'};
     static JOYSTICK_INSIDE = {offset: {x: TestMovementControls.JOYSTICK_INSIDE_THRESHOLD, y: TestMovementControls.JOYSTICK_INSIDE_THRESHOLD}, signs: [0, 0], message: 'Inside stops'};
     static CONTROLS_PATH = 'client/ui/controls';
+    static TAP_SECOND_FINGER = (button, joystickFinger) => {
+        let buttonBox = button.getBoundingClientRect();
+        let heldTouch = new Touch({
+            identifier: joystickFinger.id,
+            target: document.querySelector('#joystick-thumb'),
+            clientX: joystickFinger.x,
+            clientY: joystickFinger.y
+        });
+        let secondTouch = new Touch({
+            identifier: joystickFinger.id + 1,
+            target: button,
+            clientX: buttonBox.x + buttonBox.width / 2,
+            clientY: buttonBox.y + buttonBox.height / 2
+        });
+        let touchProps = {bubbles: true, cancelable: true, changedTouches: [secondTouch]};
+        button.dispatchEvent(new TouchEvent('touchstart', Object.assign({touches: [heldTouch, secondTouch]}, touchProps)));
+        button.dispatchEvent(new TouchEvent('touchend', Object.assign({touches: [heldTouch]}, touchProps)));
+    };
     static MOUSE_INPUT = (page) => ({
         aim: async (button) => button.hover(),
         press: async () => page.mouse.down(),
@@ -61,14 +85,17 @@ class TestMovementControls
     static async createTouchInput(page)
     {
         let cdpSession = await page.context().newCDPSession(page);
-        return {
-            aim: async () => true,
-            press: async (button) => [await button.boundingBox()].map((box) => cdpSession.send('Input.dispatchTouchEvent', {
-                type: 'touchStart',
-                touchPoints: [{x: box.x + box.width / 2, y: box.y + box.height / 2}]
-            })).pop(),
-            release: async () => cdpSession.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []})
-        };
+        let touchInput = {aim: async () => true};
+        touchInput.touch = async (type, touchPoints = []) => cdpSession.send(
+            'Input.dispatchTouchEvent',
+            {type, touchPoints}
+        );
+        touchInput.press = async (button) => [await button.boundingBox()].map(
+            (box) => touchInput.touch('touchStart', [{x: box.x + box.width / 2, y: box.y + box.height / 2}])
+        ).pop();
+        touchInput.release = async () => touchInput.touch('touchEnd');
+        touchInput.cancel = async () => touchInput.touch('touchCancel');
+        return touchInput;
     }
 
     static async pressButton(context, walkContext, buttonCase, input)
@@ -87,7 +114,7 @@ class TestMovementControls
         return button;
     }
 
-    static async runButtonsTest(context, input)
+    static async runButtonsTest(context, input, releaseStops, message)
     {
         let walkContext = await MovementScenario.enterReadyRoom(context, Login.TOWN_ROOM_NAME);
         for(let buttonCase of TestMovementControls.BUTTONS){
@@ -96,8 +123,8 @@ class TestMovementControls
             await input.release();
             await MovementScenario.expectStillWithMessages(
                 walkContext,
-                [{dir: buttonCase.dir, act: ''}, TestMovementControls.STOP_MESSAGE, TestMovementControls.STOP_MESSAGE],
-                'The '+buttonCase.dir+' button sends its direction once, the button and the page release send the stop'
+                [{dir: buttonCase.dir, act: ''}, ...releaseStops],
+                'The '+buttonCase.dir+' button sends its direction once, '+message
             );
             await expect(button, 'The released button loses the opacity class').not.toHaveClass(
                 TestMovementControls.OPACITY_CLASS
@@ -105,16 +132,23 @@ class TestMovementControls
         }
     }
 
-    static async runMouseOutTest(context)
+    static async pressRightButtonWithMouse(context)
     {
         let walkContext = await MovementScenario.enterReadyRoom(context, Login.TOWN_ROOM_NAME);
         let buttonCase = TestMovementControls.BUTTONS[3];
-        let button = await TestMovementControls.pressButton(
+        let pressed = {walkContext, buttonCase};
+        pressed.button = await TestMovementControls.pressButton(
             context,
             walkContext,
             buttonCase,
             TestMovementControls.MOUSE_INPUT(context.page)
         );
+        return pressed;
+    }
+
+    static async runMouseOutTest(context)
+    {
+        let { walkContext, buttonCase, button } = await TestMovementControls.pressRightButtonWithMouse(context);
         await context.page.mouse.move(0, 0);
         await MovementScenario.expectStillWithMessages(
             walkContext,
@@ -125,6 +159,110 @@ class TestMovementControls
             TestMovementControls.OPACITY_CLASS
         );
         await context.page.mouse.up();
+    }
+
+    static async blurWindow(page)
+    {
+        await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+    }
+
+    static async runWindowBlurButtonTest(context)
+    {
+        let { walkContext, buttonCase, button } = await TestMovementControls.pressRightButtonWithMouse(context);
+        await TestMovementControls.blurWindow(context.page);
+        await MovementScenario.expectStillWithMessages(
+            walkContext,
+            [{dir: buttonCase.dir, act: ''}, TestMovementControls.STOP_MESSAGE],
+            'The window losing the focus while the arrow button is pressed sends the stop that stands the player still'
+        );
+        await expect(button, 'The button released by the window blur loses the opacity class').not.toHaveClass(
+            TestMovementControls.OPACITY_CLASS
+        );
+        await context.page.mouse.up();
+    }
+
+    static async runWindowBlurJoystickTest(context)
+    {
+        let walkContext = await TestMovementControls.enterLowResolution(context);
+        let drag = TestMovementControls.JOYSTICK_RIGHT;
+        await GameplayE2eStateApi.recordMovementMessages(context.gameConfig, walkContext.playerName);
+        await context.page.mouse.move(walkContext.joystickCenter.x, walkContext.joystickCenter.y);
+        await context.page.mouse.down();
+        await TestMovementControls.dragJoystick(context, walkContext, drag.offset, drag.signs, drag.message);
+        await TestMovementControls.blurWindow(context.page);
+        let expectedMessages = [{dir: GameConst.RIGHT, act: ''}, TestMovementControls.STOP_MESSAGE];
+        await MovementScenario.expectStillWithMessages(
+            walkContext,
+            expectedMessages,
+            'The window losing the focus while the joystick is dragged sends the stop that stands the player still'
+        );
+        await TestMovementControls.dragJoystick(
+            context,
+            walkContext,
+            TestMovementControls.JOYSTICK_UP.offset,
+            [0, 0],
+            'The mouse moved after the window blur drags nothing'
+        );
+        await context.page.waitForTimeout(TestMovementControls.HOLD_MS);
+        expect(
+            await GameplayE2eStateApi.fetchMovementMessages(context.gameConfig, walkContext.playerName),
+            'The joystick released by the window blur sends no direction'
+        ).toEqual(expectedMessages);
+        await context.page.mouse.up();
+    }
+
+    static async runJoystickTouchCancelTest(context)
+    {
+        let walkContext = await TestMovementControls.enterLowResolution(context);
+        let touchInput = await TestMovementControls.createTouchInput(context.page);
+        let center = walkContext.joystickCenter;
+        let drag = TestMovementControls.JOYSTICK_RIGHT;
+        await GameplayE2eStateApi.recordMovementMessages(context.gameConfig, walkContext.playerName);
+        await touchInput.touch('touchStart', [center]);
+        await touchInput.touch('touchMove', [{x: center.x + drag.offset.x, y: center.y + drag.offset.y}]);
+        await expect.poll(
+            async () => MovementScenario.fetchVelocitySigns(walkContext),
+            {message: 'The right touch drag walks right', timeout: TimeConstants.SERVER_RESPONSE}
+        ).toEqual(drag.signs);
+        await touchInput.cancel();
+        await MovementScenario.expectStillWithMessages(
+            walkContext,
+            [{dir: GameConst.RIGHT, act: ''}, TestMovementControls.STOP_MESSAGE],
+            'The cancelled touch of the joystick sends the stop that stands the player still'
+        );
+    }
+
+    static async runJoystickSecondTouchTest(context)
+    {
+        let walkContext = await TestMovementControls.enterLowResolution(context);
+        let touchInput = await TestMovementControls.createTouchInput(context.page);
+        let center = walkContext.joystickCenter;
+        let drag = TestMovementControls.JOYSTICK_RIGHT;
+        let joystickFinger = {x: center.x + drag.offset.x, y: center.y + drag.offset.y, id: 0};
+        let otherButton = context.page.locator(Selectors.hud.minimapOpen);
+        await expect(otherButton, 'The minimap open button is on the screen for the second finger').toBeInViewport();
+        await GameplayE2eStateApi.recordMovementMessages(context.gameConfig, walkContext.playerName);
+        await touchInput.touch('touchStart', [{x: center.x, y: center.y, id: 0}]);
+        await touchInput.touch('touchMove', [joystickFinger]);
+        await expect.poll(
+            async () => MovementScenario.fetchVelocitySigns(walkContext),
+            {message: 'The right touch drag walks right', timeout: TimeConstants.SERVER_RESPONSE}
+        ).toEqual(drag.signs);
+        await otherButton.evaluate(TestMovementControls.TAP_SECOND_FINGER, joystickFinger);
+        await context.page.waitForTimeout(TestMovementControls.HOLD_MS);
+        expect(
+            [
+                await GameplayE2eStateApi.fetchMovementMessages(context.gameConfig, walkContext.playerName),
+                await MovementScenario.fetchVelocitySigns(walkContext)
+            ],
+            'The second finger lifted from another button keeps the joystick finger walking right'
+        ).toEqual([[{dir: GameConst.RIGHT, act: ''}], drag.signs]);
+        await touchInput.release();
+        await MovementScenario.expectStillWithMessages(
+            walkContext,
+            [{dir: GameConst.RIGHT, act: ''}, TestMovementControls.STOP_MESSAGE],
+            'The joystick finger lifted stops the player'
+        );
     }
 
     static async runKeyHeldOverButtonTest(context)
@@ -299,18 +437,46 @@ class TestMovementControls
             test('every on-screen arrow button walks while pressed and its release stops the player', async ({ page, gameConfig, e2eGroup, longRun }) => {
                 await TestMovementControls.runButtonsTest(
                     {page, gameConfig, e2eGroup, longRun},
-                    TestMovementControls.MOUSE_INPUT(page)
+                    TestMovementControls.MOUSE_INPUT(page),
+                    [TestMovementControls.STOP_MESSAGE, TestMovementControls.STOP_MESSAGE],
+                    'the button and the page mouse release send the stop'
                 );
             });
             test('every on-screen arrow button held by a touch walks and its touch end stops the player', async ({ page, gameConfig, e2eGroup, longRun }) => {
                 let touchPage = (await Login.openClientPage(page, gameConfig, {hasTouch: true})).clientPage;
                 await TestMovementControls.runButtonsTest(
                     {page: touchPage, gameConfig, e2eGroup, longRun},
-                    await TestMovementControls.createTouchInput(touchPage)
+                    await TestMovementControls.createTouchInput(touchPage),
+                    [TestMovementControls.STOP_MESSAGE],
+                    'only the button touch end sends the stop (the joystick follows only its own finger)'
                 );
+            });
+            test('every on-screen arrow button held by a touch walks and its cancelled touch stops the player', async ({ page, gameConfig, e2eGroup, longRun }) => {
+                let touchPage = (await Login.openClientPage(page, gameConfig, {hasTouch: true})).clientPage;
+                let touchInput = await TestMovementControls.createTouchInput(touchPage);
+                await TestMovementControls.runButtonsTest(
+                    {page: touchPage, gameConfig, e2eGroup, longRun},
+                    Object.assign(touchInput, {release: touchInput.cancel}),
+                    [TestMovementControls.STOP_MESSAGE],
+                    'only the button cancelled touch sends the stop (the joystick follows only its own finger)'
+                );
+            });
+            test('the joystick dragged by a touch stops the player when the touch is cancelled', async ({ page, gameConfig, e2eGroup, longRun }) => {
+                let touchPage = (await Login.openClientPage(page, gameConfig, {hasTouch: true})).clientPage;
+                await TestMovementControls.runJoystickTouchCancelTest({page: touchPage, gameConfig, e2eGroup, longRun});
+            });
+            test('the joystick held by a touch keeps walking when a second finger taps another button', async ({ page, gameConfig, e2eGroup, longRun }) => {
+                let touchPage = (await Login.openClientPage(page, gameConfig, {hasTouch: true})).clientPage;
+                await TestMovementControls.runJoystickSecondTouchTest({page: touchPage, gameConfig, e2eGroup, longRun});
             });
             test('the mouse leaving a pressed arrow button stops the player', async ({ page, gameConfig, e2eGroup, longRun }) => {
                 await TestMovementControls.runMouseOutTest({page, gameConfig, e2eGroup, longRun});
+            });
+            test('the window losing the focus while an arrow button is pressed stops the player and releases the button', async ({ page, gameConfig, e2eGroup, longRun }) => {
+                await TestMovementControls.runWindowBlurButtonTest({page, gameConfig, e2eGroup, longRun});
+            });
+            test('the window losing the focus while the joystick is dragged stops the player and releases the thumb', async ({ page, gameConfig, e2eGroup, longRun }) => {
+                await TestMovementControls.runWindowBlurJoystickTest({page, gameConfig, e2eGroup, longRun});
             });
             test('the mouse passing over an arrow button never pressed keeps the held key walking', async ({ page, gameConfig, e2eGroup, longRun }) => {
                 await TestMovementControls.runKeyHeldOverButtonTest({page, gameConfig, e2eGroup, longRun});
