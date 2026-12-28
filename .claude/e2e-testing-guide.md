@@ -208,7 +208,10 @@ theme, `tests/config.json` `themeName`, outside its `assets` folder, changed aft
 missing tested theme folder, so a client or theme styles fix is always tested; in both
 cases the setup enables the bundler for that run, which adds about a minute before the first test. The served
 `dist/assets` get every tested theme asset whose contents differ (`ClientBundleCheck.syncDistAssets()`), since the
-bundler never copies them again, so a new template or sprite of the source theme reaches the client.
+bundler never copies them again, so a new template or sprite of the source theme reaches the client. The app
+`theme/admin` folder is synced from the checkout `theme/admin` and its `js` and `css` files are copied to `dist/js` and
+`dist/css` (`ClientBundleCheck.syncAdmin()`, what the `copyAdmin` and `copyAdminFiles` commands do), so the admin
+pages run the templates and scripts of the checkout.
 
 ## Security state between tests
 
@@ -677,6 +680,11 @@ placements wait for the client sprite on the placed position, not only for the s
   circle and the close button hides them; the player marker follows the player walk on the minimap image (polled
   until the marker offset is zero, the marker updates one frame before the sprite interpolation); a closed minimap
   stays hidden in the next room, and one left open is shown there in the same place, next to its close button
+- `test-minimap-npcs.spec.js` (exclusive) - the NPCs markers of the minimap, with the same options setup as the change
+  points (`MinimapOptionsSteps`): off by default and with no option; with `showNpcs` every NPC and trader object of the
+  town has its marker on its scaled position with its sprite visibility, below the player marker and only drawn by the
+  minimap camera, and the forest enemies never get one; the system color and radius and the default ones without their
+  config rows; the room options over the system ones
 - `test-minimap-change-points.spec.js` (exclusive) - the change points markers of the minimap, with the
   `client/ui/minimap` options overridden on the server and the rooms `customData` `minimap` options stored and the rooms
   reloaded before the login: every stored change point of the room has its marker on the center of its tile, below the

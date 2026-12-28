@@ -3,8 +3,9 @@
  * Reldens - Test Objects Animation Messages
  *
  * Tests the messages that play animations of the objects and the deaths: an animation message runs the one of its
- * object, the death sprite of the skill (or the default one, also by direction) plays on the dead position, retried
- * until it is loaded, and the own sprite of the dead character plays its own death. A dead object without own death
+ * object, the death sprite of the skill (or the default one, also by direction) plays on the dead position at the depth
+ * of the dead character (or of its own position and height without it, 64 as the default_death frame height of the
+ * basic config), retried until it is loaded, and the own sprite of the dead character plays its own death. A dead object without own death
  * keeps as it is until its body is inactive, with its own death it is hidden at the end only with the visibility option
  * on, and a dead player is always hidden: right away without own death and at its end with it.
  *
@@ -30,6 +31,7 @@ class TestObjectsAnimationMessages extends BaseTest
         this.attackKey = 'attackShort';
         this.deathMessage = {act: ActionsConst.BATTLE_ENDED, x: 320, y: 480, t: this.enemyKey, k: this.attackKey};
         this.retryProps = {missingSpritesTimeOut: 150, missingSpritesMaxRetries: 2};
+        this.deathFrameHeight = 64;
     }
 
     createAnimationScene(runAnimations)
@@ -68,7 +70,7 @@ class TestObjectsAnimationMessages extends BaseTest
 
     addDeathSprite(deathScene, x, y, key)
     {
-        let sprite = {x, y, key, depth: 0, listeners: {}, played: false, destroyed: false};
+        let sprite = {x, y, key, depth: 0, height: this.deathFrameHeight, listeners: {}, played: false, destroyed: false};
         sprite.setDepth = (depth) => Object.assign(sprite, {depth});
         sprite.destroy = () => Object.assign(sprite, {destroyed: true});
         sprite.anims = {play: () => Object.assign(sprite, {played: true}).anims};
@@ -102,10 +104,36 @@ class TestObjectsAnimationMessages extends BaseTest
             let deathSprite = deathScene.sprites[0];
             this.assert.deepStrictEqual(
                 [deathSprite.key, deathSprite.x, deathSprite.y, deathSprite.depth, deathSprite.played, deathSprite.destroyed],
-                ['default_death', this.deathMessage.x, this.deathMessage.y, 10500, true, false]
+                [
+                    'default_death',
+                    this.deathMessage.x,
+                    this.deathMessage.y,
+                    this.deathMessage.y + this.deathFrameHeight,
+                    true,
+                    false
+                ]
             );
             deathSprite.listeners.animationcomplete();
             this.assert.strictEqual(deathSprite.destroyed, true);
+        });
+    }
+
+    async testTheDeathSpriteIsDrawnAtTheDepthOfTheDeadCharacter()
+    {
+        await this.test('the death sprite is drawn at the depth of the dead player or object, or by its own position without them', async () => {
+            let depths = ['session-a', this.enemyKey, 'enemy_already_removed'].map((characterKey) => {
+                let deathScene = this.createDeathScene([true], {});
+                deathScene.player.players['session-a'] = CharacterSpriteBuilder.createCharacter({}, {spriteProps: {depth: 571}});
+                deathScene.objectsAnimations = {
+                    [this.enemyKey]: {sceneSprite: CharacterSpriteBuilder.createCharacter({}, {spriteProps: {depth: 523}})}
+                };
+                new ObjectBattleAnimation({}).objectBattleEndAnimation(
+                    Object.assign({}, this.deathMessage, {t: characterKey}),
+                    deathScene.gameManager
+                );
+                return deathScene.sprites[0].depth;
+            });
+            this.assert.deepStrictEqual(depths, [571, 523, this.deathMessage.y + this.deathFrameHeight]);
         });
     }
 

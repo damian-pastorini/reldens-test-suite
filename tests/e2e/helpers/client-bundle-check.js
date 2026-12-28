@@ -13,7 +13,9 @@
  * except the config.js the server generates for the theme, the files only the tested theme has are kept), so every run
  * tests the theme of the reldens source; a synced file makes the setup bundle the client again (the copy keeps the
  * source modification time, so it can be older than the bundle). The served dist assets get every tested theme asset
- * whose contents differ (a new template or sprite of the source theme), since the bundler never copies them again.
+ * whose contents differ (a new template or sprite of the source theme), since the bundler never copies them again. The
+ * app admin folder is synced from the checkout admin theme the same way, and its js and css files are copied to the
+ * served dist folders like the copyAdminFiles command does, so the admin pages run the scripts of the reldens source.
  *
  */
 
@@ -31,6 +33,8 @@ class ClientBundleCheck
     static SERVER_FOLDER = 'server';
     static ASSETS_FOLDER = 'assets';
     static DIST_FOLDER = 'dist';
+    static ADMIN_FOLDER = 'admin';
+    static ADMIN_DIST_FOLDERS = ['js', 'css'];
     static SOURCES_EXTENSION = '.js';
     static THEME_SOURCES_EXTENSIONS = ['.html', '.scss'];
     static INSTALLED_PACKAGES_LOCK = ['node_modules', '.package-lock.json'];
@@ -41,6 +45,26 @@ class ClientBundleCheck
             FileHandler.joinPaths(checkoutPath, ClientBundleCheck.THEME_FOLDER, ClientBundleCheck.SOURCE_THEME_FOLDER),
             FileHandler.joinPaths(serverPath, ClientBundleCheck.THEME_FOLDER, themeName)
         );
+    }
+
+    static syncAdmin(checkoutPath, serverPath)
+    {
+        let adminPath = FileHandler.joinPaths(
+            serverPath,
+            ClientBundleCheck.THEME_FOLDER,
+            ClientBundleCheck.ADMIN_FOLDER
+        );
+        let syncedFiles = ClientBundleCheck.syncChangedFiles(
+            FileHandler.joinPaths(checkoutPath, ClientBundleCheck.THEME_FOLDER, ClientBundleCheck.ADMIN_FOLDER),
+            adminPath
+        );
+        for(let distFolder of ClientBundleCheck.ADMIN_DIST_FOLDERS){
+            syncedFiles.push(...ClientBundleCheck.syncChangedFiles(
+                FileHandler.joinPaths(adminPath, distFolder),
+                FileHandler.joinPaths(serverPath, ClientBundleCheck.DIST_FOLDER, distFolder)
+            ));
+        }
+        return syncedFiles;
     }
 
     static syncDistAssets(serverPath, themeName)

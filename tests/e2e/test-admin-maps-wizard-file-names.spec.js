@@ -12,6 +12,7 @@
 const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { AdminPanelSession } = require('./helpers/admin-panel-session');
+const { MapsWizardGenerateSteps } = require('./helpers/maps-wizard-generate-steps');
 const { TimeConstants } = require('./helpers/time-constants');
 const { ServerPathResolver } = require('../server-path-resolver');
 const { FileHandler } = projectRequire('@reldens/server-utils');
@@ -25,35 +26,12 @@ class TestAdminMapsWizardFileNames
     static MAP_NAME = 'e2e-generated-folder-map';
     static OUTSIDE_FOLDER = 'e2e-outside-folder';
     static PARENT_FOLDER = '..';
-    static EXAMPLES_PATH = FileHandler.joinPaths(
-        process.cwd(),
-        'node_modules',
-        '@reldens',
-        'tile-map-generator',
-        'examples'
-    );
 
     static fetchExampleData(examplesFolder, fileName)
     {
-        let exampleData = FileHandler.fetchFileJson(
-            FileHandler.joinPaths(TestAdminMapsWizardFileNames.EXAMPLES_PATH, examplesFolder, fileName)
-        );
+        let exampleData = MapsWizardGenerateSteps.fetchExampleData(examplesFolder, fileName);
         expect(exampleData, 'The generator example data must be loaded: '+fileName).toBeTruthy();
         return exampleData;
-    }
-
-    static async postGenerate(page, gameConfig, longRun, mapsWizardAction, generatorData)
-    {
-        return await page.request.post(AdminPanelSession.adminPath(gameConfig)+'/maps-wizard', {
-            multipart: {
-                _csrf: await AdminPanelSession.fetchCsrfToken(page),
-                mainAction: 'generate',
-                mapsWizardAction,
-                generatorData: sc.toJsonString(generatorData)
-            },
-            maxRedirects: 0,
-            timeout: TimeConstants.forLongRun(TimeConstants.MAPS_GENERATION, longRun)
-        });
     }
 
     static async postImport(page, gameConfig, mapKey)
@@ -70,15 +48,6 @@ class TestAdminMapsWizardFileNames
             },
             maxRedirects: 0
         });
-    }
-
-    static removeGeneratedMapFiles(generatedPath)
-    {
-        for(let fileName of FileHandler.readFolder(generatedPath)){
-            if(0 === fileName.indexOf(TestAdminMapsWizardFileNames.MAP_NAME)){
-                FileHandler.remove(FileHandler.joinPaths(generatedPath, fileName));
-            }
-        }
     }
 
     static async runGeneratedFolderTest(page, screenshots, gameConfig, longRun)
@@ -98,7 +67,7 @@ class TestAdminMapsWizardFileNames
         );
         generatorData.mapName = TestAdminMapsWizardFileNames.MAP_NAME;
         generatorData.generatedFolder = outsideFolder;
-        let response = await TestAdminMapsWizardFileNames.postGenerate(
+        let response = await MapsWizardGenerateSteps.postGenerate(
             page,
             gameConfig,
             longRun,
@@ -115,7 +84,10 @@ class TestAdminMapsWizardFileNames
         expect(outsideMapResponse.status(), 'Nothing must be written in the folder sent in the request').toBe(404);
         await page.setContent(await response.text());
         await screenshots.capture(page, 'maps-generated-in-generated-folder');
-        TestAdminMapsWizardFileNames.removeGeneratedMapFiles(FileHandler.joinPaths(generateDataPath, 'generated'));
+        MapsWizardGenerateSteps.removeGeneratedMapFiles(
+            FileHandler.joinPaths(generateDataPath, 'generated'),
+            TestAdminMapsWizardFileNames.MAP_NAME
+        );
     }
 
     static buildFolderNamesCases()
@@ -157,7 +129,7 @@ class TestAdminMapsWizardFileNames
         let expectedLocation = adminPath+'/maps-wizard?result=mapsWizardInvalidFileNameError';
         await AdminPanelSession.loginAsAdmin(page, gameConfig, longRun);
         for(let folderNameCase of TestAdminMapsWizardFileNames.buildFolderNamesCases()){
-            let response = await TestAdminMapsWizardFileNames.postGenerate(
+            let response = await MapsWizardGenerateSteps.postGenerate(
                 page,
                 gameConfig,
                 longRun,

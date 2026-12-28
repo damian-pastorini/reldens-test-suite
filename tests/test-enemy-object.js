@@ -11,6 +11,7 @@ const { EnemyObjectBuilder } = require('./fixtures/enemy-object-builder');
 const { EnemyObject } = projectRequire('./lib/objects/server/object/type/enemy-object');
 const { Pve } = projectRequire('./lib/actions/server/pve');
 const { GameConst } = projectRequire('./lib/game/constants');
+const { ObjectsConst } = projectRequire('./lib/objects/constants');
 const { LoggerOutputCapture } = require('./fixtures/logger-output-capture');
 const { Logger } = projectRequire('@reldens/utils');
 
@@ -46,6 +47,13 @@ class TestEnemyObject extends BaseTest
                 ]),
                 [[20000, false, 0], [5000, true, 3000]]
             );
+        });
+    }
+
+    async testTheEnemySendsItsOwnClientType()
+    {
+        await this.test('an enemy sends its own client type, so the client never takes it for an NPC', async () => {
+            this.assert.strictEqual(EnemyObjectBuilder.createEnemy({}).clientParams.type, ObjectsConst.TYPE_ENEMY);
         });
     }
 

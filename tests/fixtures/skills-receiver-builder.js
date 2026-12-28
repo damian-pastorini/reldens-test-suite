@@ -3,7 +3,9 @@
  * Reldens - SkillsReceiverBuilder
  *
  * Builds the real client ReceiverWrapper over a scene with one player ("session-a"), a second player ("session-b") and
- * an enemy ("enemy_forest_1"), each one with its real CharacterAnimations over the given own animations. The skills
+ * an enemy ("enemy_forest_1"), each one with its real CharacterAnimations over the given own animations, and the players
+ * size offsets of the scene player at 0 (the players sprites are drawn at their position minus those offsets), the enemy
+ * object animation on the position of its sprite (an object without positionFix). The skills
  * animations are given by key: each one is a row of the skills animations config, unless it is a direction of another
  * one, and the directional ones are listed apart like the preloader does. The sprites created by the scene are kept in
  * order, and the events, the level contents and the appended skills are recorded.
@@ -63,8 +65,14 @@ class SkillsReceiverBuilder
     static createCharacters(characterAnimations)
     {
         return {
-            player: CharacterSpriteBuilder.createCharacter(characterAnimations, {spriteProps: {x: 100, y: 100, depth: 10}}),
-            otherPlayer: CharacterSpriteBuilder.createCharacter(characterAnimations, {spriteProps: {x: 100, y: 10, depth: 20}}),
+            player: CharacterSpriteBuilder.createCharacter(
+                characterAnimations,
+                {spriteProps: {x: 100, y: 100, depth: 10, playerId: this.PLAYER}}
+            ),
+            otherPlayer: CharacterSpriteBuilder.createCharacter(
+                characterAnimations,
+                {spriteProps: {x: 100, y: 10, depth: 20, playerId: this.OTHER_PLAYER}}
+            ),
             enemy: CharacterSpriteBuilder.createCharacter(
                 characterAnimations,
                 {characterKeys: [this.ENEMY, 'ground_5'], spriteProps: {x: 10, y: 100, depth: 30}}
@@ -83,9 +91,11 @@ class SkillsReceiverBuilder
         let scene = {
             player: {
                 playerId: this.PLAYER,
-                players: {[this.PLAYER]: characters.player, [this.OTHER_PLAYER]: characters.otherPlayer}
+                players: {[this.PLAYER]: characters.player, [this.OTHER_PLAYER]: characters.otherPlayer},
+                leftOff: 0,
+                topOff: 0
             },
-            objectsAnimations: {[this.ENEMY]: {sceneSprite: characters.enemy}},
+            objectsAnimations: {[this.ENEMY]: {sceneSprite: characters.enemy, x: characters.enemy.x, y: characters.enemy.y}},
             getAnimationByKey: (animationKey) => sc.get(skillsAnimations, animationKey, false),
             physics: {add: {}}
         };

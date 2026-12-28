@@ -11,23 +11,18 @@
  *
  */
 
-const { projectRequire } = require('../project-require');
 const { BaseE2eTest } = require('./base-e2e-test');
 const { ChangePointsSteps } = require('./helpers/change-points-steps');
-const { E2eSeedAndRestoreApi } = require('./helpers/e2e-seed-and-restore-api');
-const { InitialClientConfig } = require('./helpers/initial-client-config');
 const { Login } = require('./helpers/login');
-const { SecurityApi } = require('./helpers/security-api');
+const { MinimapOptionsSteps } = require('./helpers/minimap-options-steps');
 const { TimeConstants } = require('./helpers/time-constants');
-const { sc } = projectRequire('@reldens/utils');
 let test = BaseE2eTest.test;
 let expect = BaseE2eTest.expect;
 
 class TestMinimapChangePoints
 {
 
-    static OPTIONS_PATH = 'client/ui/minimap';
-    static REMOVED = null;
+    static REMOVED = MinimapOptionsSteps.REMOVED;
     static HIDDEN = false;
     static DEFAULT_LOOK = {color: 0xffcc00, radius: 3};
     static CASES = [
@@ -114,51 +109,6 @@ class TestMinimapChangePoints
         }))
     })).pop();
 
-    static async storeSystemOptions(context, options)
-    {
-        await InitialClientConfig.merge(
-            context.page,
-            TestMinimapChangePoints.OPTIONS_PATH,
-            {},
-            Object.keys(options).filter((optionKey) => TestMinimapChangePoints.REMOVED === options[optionKey])
-        );
-        for(let optionKey of Object.keys(options)){
-            let optionPath = TestMinimapChangePoints.OPTIONS_PATH+'/'+optionKey;
-            if(TestMinimapChangePoints.REMOVED === options[optionKey]){
-                await E2eSeedAndRestoreApi.removeConfig(context.gameConfig, context.e2eGroup, optionPath);
-                continue;
-            }
-            await E2eSeedAndRestoreApi.overrideConfig(
-                context.gameConfig,
-                context.e2eGroup,
-                optionPath,
-                options[optionKey]
-            );
-        }
-    }
-
-    static async storeRoomsOptions(context, roomsOptions)
-    {
-        for(let roomName of Object.keys(roomsOptions)){
-            let roomRow = [...await E2eSeedAndRestoreApi.loadRows(context.gameConfig, 'rooms', {name: roomName})].shift();
-            await E2eSeedAndRestoreApi.updateWithPreserve(
-                context.gameConfig,
-                context.e2eGroup,
-                'rooms',
-                {name: roomName},
-                {
-                    customData: sc.toJsonString(
-                        Object.assign(sc.toJson(roomRow.customData, {}), {minimap: roomsOptions[roomName]})
-                    )
-                }
-            );
-        }
-        await SecurityApi.request(context.gameConfig, 'POST', '/api/e2e/data/reload-rooms', {
-            group: context.e2eGroup,
-            roomsNames: Object.keys(roomsOptions)
-        });
-    }
-
     static sortMarkers(markers)
     {
         return markers.sort((markerA, markerB) => markerA.y - markerB.y || markerA.x - markerB.x);
@@ -204,8 +154,8 @@ class TestMinimapChangePoints
     {
         let pageErrors = [];
         context.page.on('pageerror', (error) => pageErrors.push(error.message));
-        await TestMinimapChangePoints.storeSystemOptions(context, testCase.system);
-        await TestMinimapChangePoints.storeRoomsOptions(context, testCase.rooms);
+        await MinimapOptionsSteps.storeSystemOptions(context, testCase.system);
+        await MinimapOptionsSteps.storeRoomsOptions(context, testCase.rooms);
         await Login.loginRootPlayer(context.page, context.gameConfig, context.longRun);
         await TestMinimapChangePoints.expectRoomMarkers(
             context,

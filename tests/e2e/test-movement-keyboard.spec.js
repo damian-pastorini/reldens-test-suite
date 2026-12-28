@@ -9,7 +9,9 @@
  * the stop), and once the input loses the focus the arrows move the player again; the arrows typed in the focused
  * quantity input of the trader buy tab move nobody the same way; the keys held while the scene
  * transition or the scene change flag is on send no direction; an NPC dialog open with no input focused keeps the
- * arrows working; and releasing one of two held keys stops every direction while the key still held is sent again.
+ * arrows working; releasing one of two held keys stops every direction while the key still held is sent again; and
+ * the window losing the focus while a key is held (Phaser resets its keys without a key up) stops the player, the late
+ * key release only sends another stop and the key pressed again moves the player again.
  *
  */
 
@@ -48,7 +50,7 @@ class TestMovementKeyboard
     static NPC_MINIMUM_TILES = 2;
     static TRADER_BUY = 'buy';
 
-    static async holdKeyAndRelease(context, walkContext, keyCase)
+    static async holdKey(context, walkContext, keyCase)
     {
         await MovementScenario.placePlayerOnReturnPoint(context.page, walkContext);
         let start = await walkContext.fetchPlayer();
@@ -58,6 +60,11 @@ class TestMovementKeyboard
             async () => Math.sign((await walkContext.fetchPlayer())[keyCase.axis] - start[keyCase.axis]),
             {message: 'The held '+keyCase.key+' moves on its axis and sign', timeout: TimeConstants.SERVER_RESPONSE}
         ).toBe(keyCase.sign);
+    }
+
+    static async holdKeyAndRelease(context, walkContext, keyCase)
+    {
+        await TestMovementKeyboard.holdKey(context, walkContext, keyCase);
         await context.page.waitForTimeout(TestMovementKeyboard.HOLD_MS);
         await TestMovementKeyboard.releaseAndExpectMessages(
             context,
@@ -234,9 +241,31 @@ class TestMovementKeyboard
         );
     }
 
+    static async runWindowBlurTest(context)
+    {
+        let walkContext = await MovementScenario.enterReadyRoom(context, Login.TOWN_ROOM_NAME);
+        let keyCase = TestMovementKeyboard.KEYS[0];
+        await TestMovementKeyboard.holdKey(context, walkContext, keyCase);
+        await context.page.evaluate(() => window.dispatchEvent(new Event('blur')));
+        await MovementScenario.expectStillWithMessages(
+            walkContext,
+            [{dir: keyCase.dir, act: ''}, TestMovementKeyboard.STOP_MESSAGE],
+            'The window losing the focus while the key is held sends the stop that stands the player still'
+        );
+        await context.page.keyboard.up(keyCase.key);
+        await expect.poll(
+            async () => GameplayE2eStateApi.fetchMovementMessages(context.gameConfig, walkContext.playerName),
+            {message: 'The late key release only sends another stop', timeout: TimeConstants.SERVER_RESPONSE}
+        ).toEqual([{dir: keyCase.dir, act: ''}, TestMovementKeyboard.STOP_MESSAGE, TestMovementKeyboard.STOP_MESSAGE]);
+        await TestMovementKeyboard.holdKeyAndRelease(context, walkContext, keyCase);
+    }
+
     static run()
     {
         test.describe('Movement Keyboard', () => {
+            test('a key held while the window loses the focus stops the player and moves it again once pressed again', async ({ page, gameConfig, e2eGroup, longRun }) => {
+                await TestMovementKeyboard.runWindowBlurTest({page, gameConfig, e2eGroup, longRun});
+            });
             test('every arrow and WASD key held moves the player once and its release stops it', async ({ page, gameConfig, e2eGroup, longRun }) => {
                 await TestMovementKeyboard.runKeysTest({page, gameConfig, e2eGroup, longRun});
             });

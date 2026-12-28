@@ -2,6 +2,10 @@
  *
  * Reldens - Test Animation Engine Sprites
  *
+ * Tests the sprites the AnimationEngine creates for an object: the load on demand, the frame size mismatch, the
+ * autoStart, destroyOnComplete and highlight options, the positionFix position and the depth, which comes from the
+ * drawn sprite (moved by the positionFix) plus its height when it is created and when it moves.
+ *
  */
 
 const { BaseTest } = require('./base-test');
@@ -163,6 +167,27 @@ class TestAnimationEngineSprites extends BaseTest
                 [[fixed.sprites[0].x, fixed.sprites[0].y], [plain.sprites[0].x, plain.sprites[0].y]],
                 [[this.doorProps.x, this.doorProps.y + this.doorProps.positionFix.y], [this.doorProps.x, this.doorProps.y]]
             );
+        });
+    }
+
+    async testTheDepthComesFromTheDrawnSprite()
+    {
+        await this.test('the depth of an object is the drawn sprite position plus its height, created and moved', async () => {
+            let frameHeight = 64;
+            let movedY = this.doorProps.y + 20;
+            let depths = [{}, {positionFix: false}].map((props) => {
+                let context = this.createDoorEngine({}, props);
+                context.engine.createAnimation();
+                context.sprites[0].height = frameHeight;
+                let createdDepth = context.sprites[0].depth;
+                context.engine.updateObjectAndSpritePositions(this.doorProps.x, movedY);
+                return [createdDepth, context.engine.updateObjectDepth(), context.sprites[0].depth];
+            });
+            let fixY = this.doorProps.positionFix.y;
+            this.assert.deepStrictEqual(depths, [
+                [this.doorProps.y + fixY + frameHeight, movedY + fixY + frameHeight, movedY + fixY + frameHeight],
+                [this.doorProps.y + frameHeight, movedY + frameHeight, movedY + frameHeight]
+            ]);
         });
     }
 
