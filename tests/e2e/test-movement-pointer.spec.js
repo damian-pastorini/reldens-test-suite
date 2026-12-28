@@ -5,10 +5,12 @@
  * Tests the real canvas clicks of the game page (world group, the town moving objects paused, the player placed on the
  * town return point, the camera settled before the click and the movement messages recorded on the server; the
  * sample primaryMove is off, so the secondary button moves, and the joystick controller registered by default sends a
- * stop on every mouse release): a click on a free tile sends one pointer move, walks the player to that tile and shows
- * the pointer arrow, and a primary button click moves nothing; with primaryMove switched on in the client config the
- * secondary button moves nothing and the primary one walks; a touch tap from a page with touch support walks the
- * player and its touch end sends the stop, and with allowPrimaryTouch off a tap moves nothing; a second click destroys the arrow of the first one
+ * stop on every mouse release, but on a touch end only for its own finger): a click on a free tile sends one pointer
+ * move, walks the player to that tile and shows the pointer arrow, and the window losing the focus during that walk
+ * (nothing held) sends no stop and the player reaches the tile; a primary button click moves nothing; with primaryMove
+ * switched on in the client config the secondary button moves nothing and the primary one walks; a touch tap from a
+ * page with touch support walks the player and sends no stop, and with allowPrimaryTouch off a tap sends nothing; a
+ * second click destroys the arrow of the first one
  * before its animation ends (the camera follow is stopped, so the second click lands on the tile while the player still
  * walks to it and not on the player sprite that stands there once the walk ends); a click while the chat input has the focus blurs the input and walks the player; a click
  * on an NPC sprite sends no pointer move; a disabled player keys and clicks send only stops and the player walks again
@@ -42,6 +44,7 @@ class TestMovementPointer
     static POINTER_MESSAGE = {dir: '', act: GameConst.POINTER};
     static STOP_MESSAGE = {dir: '', act: GameConst.STOP};
     static CLICK_MESSAGES = [TestMovementPointer.POINTER_MESSAGE, TestMovementPointer.STOP_MESSAGE];
+    static MOUSE_RELEASE_MESSAGES = [TestMovementPointer.STOP_MESSAGE];
     static QUIET_MS = 1000;
     static CAMERA_POLL_MS = 200;
     static NPC_MINIMUM_TILES = 2;
@@ -74,11 +77,14 @@ class TestMovementPointer
         ).toBe(true);
     }
 
-    static async clickAndWalk(context, target, button = TestMovementPointer.MOVE_BUTTON)
+    static async clickAndWalk(context, target, button = TestMovementPointer.MOVE_BUTTON, afterClick = async () => true)
     {
         let walk = await RoomMovementApi.collectRecordedTrail(
             target.walkContext,
-            async () => await TestMovementPointer.clickTile(context, target, button),
+            async () => {
+                await TestMovementPointer.clickTile(context, target, button);
+                await afterClick();
+            },
             target.walkContext.fetchPlayer,
             (player) => target.walkContext.isStill(player) && target.tile.join() === [player.currentCol, player.currentRow].join(),
             target.walkContext.navTimeout
@@ -111,6 +117,23 @@ class TestMovementPointer
         ).toHaveLength(1);
     }
 
+    static async runWindowBlurWalkTest(context)
+    {
+        let target = await TestMovementPointer.enterAndTarget(context);
+        await TestMovementPointer.clickAndWalk(
+            context,
+            target,
+            TestMovementPointer.MOVE_BUTTON,
+            async () => context.page.evaluate(() => window.dispatchEvent(new Event('blur')))
+        );
+        await TestMovementPointer.expectMessages(
+            context,
+            target.walkContext,
+            TestMovementPointer.CLICK_MESSAGES,
+            'The window losing the focus during a pointer walk with nothing held sends no stop'
+        );
+    }
+
     static async runPrimaryButtonTest(context)
     {
         let target = await TestMovementPointer.enterAndTarget(context);
@@ -120,17 +143,18 @@ class TestMovementPointer
             context,
             target.walkContext,
             start,
-            'The primary button sends no pointer move with primaryMove off'
+            'The primary button sends no pointer move with primaryMove off',
+            TestMovementPointer.MOUSE_RELEASE_MESSAGES
         );
         await TestMovementPointer.clickAndWalk(context, target);
     }
 
-    static async expectNoMoveWithControl(context, target, controlChange, button, message)
+    static async expectNoMoveWithControl(context, target, controlChange, button, message, expectedMessages)
     {
         let start = await target.walkContext.fetchPlayer();
         await context.page.evaluate((change) => Object.assign(window.reldens.config.client.ui.controls, change), controlChange);
         await TestMovementPointer.clickTile(context, target, button);
-        await TestMovementPointer.expectNoPointerMove(context, target.walkContext, start, message);
+        await TestMovementPointer.expectNoPointerMove(context, target.walkContext, start, message, expectedMessages);
     }
 
     static async runPrimaryMoveOnTest(context)
@@ -141,7 +165,8 @@ class TestMovementPointer
             target,
             {primaryMove: true},
             TestMovementPointer.MOVE_BUTTON,
-            'The secondary button sends no pointer move with primaryMove on'
+            'The secondary button sends no pointer move with primaryMove on',
+            TestMovementPointer.MOUSE_RELEASE_MESSAGES
         );
         await TestMovementPointer.clickAndWalk(context, target, TestMovementPointer.PRIMARY_BUTTON);
     }
@@ -161,7 +186,8 @@ class TestMovementPointer
             target,
             {allowPrimaryTouch: false},
             Navigation.TOUCH_BUTTON,
-            'A tap sends no pointer move with allowPrimaryTouch off, only the touch end stop'
+            'A tap sends no pointer move with allowPrimaryTouch off and no stop',
+            []
         );
     }
 
@@ -172,15 +198,15 @@ class TestMovementPointer
         await TestMovementPointer.expectMessages(
             target.context,
             target.walkContext,
-            TestMovementPointer.CLICK_MESSAGES,
-            'The tap sends one pointer move and its touch end the stop'
+            [TestMovementPointer.POINTER_MESSAGE],
+            'The tap sends one pointer move and no stop (the tap is not the joystick finger)'
         );
     }
 
-    static async expectNoPointerMove(context, walkContext, start, message)
+    static async expectNoPointerMove(context, walkContext, start, message, expectedMessages)
     {
         await context.page.waitForTimeout(TestMovementPointer.QUIET_MS);
-        await TestMovementPointer.expectMessages(context, walkContext, [TestMovementPointer.STOP_MESSAGE], message);
+        await TestMovementPointer.expectMessages(context, walkContext, expectedMessages, message);
         let end = await walkContext.fetchPlayer();
         expect([end.currentCol, end.currentRow], 'The player stays on its tile').toEqual([
             start.currentCol,
@@ -248,7 +274,8 @@ class TestMovementPointer
             context,
             walkContext,
             start,
-            'The click on the NPC sends no pointer move'
+            'The click on the NPC sends no pointer move',
+            TestMovementPointer.MOUSE_RELEASE_MESSAGES
         );
     }
 
@@ -314,7 +341,8 @@ class TestMovementPointer
             context,
             target.walkContext,
             start,
-            'The tap movement off sends no pointer move'
+            'The tap movement off sends no pointer move',
+            TestMovementPointer.MOUSE_RELEASE_MESSAGES
         );
     }
 
@@ -323,6 +351,9 @@ class TestMovementPointer
         test.describe('Movement Pointer', () => {
             test('a canvas click on a free tile walks the player there and shows the pointer arrow', async ({ page, gameConfig, e2eGroup, longRun }) => {
                 await TestMovementPointer.runClickWalkTest({page, gameConfig, e2eGroup, longRun});
+            });
+            test('the window losing the focus during a pointer walk sends no stop and the player reaches the tile', async ({ page, gameConfig, e2eGroup, longRun }) => {
+                await TestMovementPointer.runWindowBlurWalkTest({page, gameConfig, e2eGroup, longRun});
             });
             test('the primary button click does not move with primaryMove off and the secondary one does', async ({ page, gameConfig, e2eGroup, longRun }) => {
                 await TestMovementPointer.runPrimaryButtonTest({page, gameConfig, e2eGroup, longRun});
