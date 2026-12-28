@@ -67,13 +67,7 @@ class TestAdminMapsWizardFileNames
         );
         generatorData.mapName = TestAdminMapsWizardFileNames.MAP_NAME;
         generatorData.generatedFolder = outsideFolder;
-        let response = await MapsWizardGenerateSteps.postGenerate(
-            page,
-            gameConfig,
-            longRun,
-            'elements-composite-loader',
-            generatorData
-        );
+        let response = await MapsWizardGenerateSteps.postCompositeGenerate(page, gameConfig, longRun, generatorData);
         expect(response.status(), 'The maps must be generated: '+sc.get(response.headers(), 'location', '')).toBe(200);
         let generatedMapResponse = await page.request.get(adminPath+'/generated'+mapFile);
         expect(generatedMapResponse.status(), 'The map must be written in the generated folder').toBe(200);
