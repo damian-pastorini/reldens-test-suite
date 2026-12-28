@@ -5,7 +5,8 @@
  * Tests the animations of the NPCs, enemies and any other object on the client: the walk and stop animations by their
  * priority, the single body change event, the dead objects created hidden only with the visibility option on, the
  * animation speed of each object, the direction taken from its body, the idle of its direction when it is created and
- * when it stops, and the animation of a skill that plays to its end while the object moves.
+ * when it stops, the animation of a skill that plays to its end while the object moves, and the positionFix kept by the
+ * picture of a walking object, whose depth comes from that picture.
  *
  */
 
@@ -74,12 +75,13 @@ class TestObjectAnimationFactory extends BaseTest
     stopNpcWithAutoStart(autoStart)
     {
         let npcAnimation = this.createMovingNpcAnimation(autoStart);
-        let result = new ObjectAnimationFactory({emit: () => true}).updateObjectsAnimations(
+        let stopped = {playedAnimations: npcAnimation.sceneSprite.playedAnimations};
+        stopped.result = new ObjectAnimationFactory({emit: () => true}).updateObjectsAnimations(
             this.npcKey,
             this.stoppedNpcBody,
             this.createAnimationsScene([this.npcKey+'_down', this.npcKey], npcAnimation)
         );
-        return {result, playedAnimations: npcAnimation.sceneSprite.playedAnimations};
+        return stopped;
     }
 
     async createObjectInRoom(body, objectProps, animationsKeys, isVisibilityOn = true)
@@ -273,6 +275,34 @@ class TestObjectAnimationFactory extends BaseTest
                 CharacterSpriteBuilder.takePlayed(sprite),
                 [this.npcKey+'_down', CharacterSpriteBuilder.STOP]
             );
+        });
+    }
+
+    async testAWalkingObjectKeepsItsPositionFix()
+    {
+        await this.test('a walking object keeps its picture moved by its positionFix with the sprites over it, its position is the one of its body and its depth the one of its picture', async () => {
+            let body = {x: 100, y: 496, dir: GameConst.DOWN, mov: false, inState: GameConst.STATUS.ACTIVE};
+            let fixed = await this.createObjectInRoom(body, {positionFix: {y: -29}}, [this.npcKey+'_down']);
+            let plain = await this.createObjectInRoom(Object.assign({}, body), {}, [this.npcKey+'_down']);
+            let moved = [fixed, plain].map((context) => {
+                let sprite = context.animation.sceneSprite;
+                let hitSprite = CharacterSpriteBuilder.createSprite({});
+                context.animation.moveSprites.hit_1 = hitSprite;
+                sprite.height = 72;
+                let created = [sprite.x, sprite.y];
+                context.update({y: 616, mov: true});
+                return [
+                    created,
+                    [sprite.x, sprite.y],
+                    [hitSprite.x, hitSprite.y],
+                    [context.animation.x, context.animation.y],
+                    sprite.depth
+                ];
+            });
+            this.assert.deepStrictEqual(moved, [
+                [[100, 467], [100, 587], [100, 587], [100, 616], 659],
+                [[100, 496], [100, 616], [100, 616], [100, 616], 688]
+            ]);
         });
     }
 
