@@ -158,6 +158,36 @@ class TestPredictionPlayerEngine extends WallsWorldBaseTest
         });
     }
 
+    async testTheHeldKeysReleasedByAWindowBlur()
+    {
+        await this.test('the keys released by a window blur stop a held key, clear a superseded one and send nothing when none is held', async () => {
+            let results = [];
+            for(let engineClass of [PlayerEngine, PlayerEnginePrediction]){
+                let held = this.createEngine({}, false, engineClass);
+                held.engine.down();
+                held.engine.releaseHeldKeys();
+                held.engine.down();
+                let superseded = this.createEngine({}, false, engineClass);
+                Object.assign(superseded.engine, {leftOff: 0, topOff: 0});
+                superseded.engine.down();
+                superseded.engine.moveToPointer({worldColumn: 9, worldRow: 4, worldX: 160, worldY: 140});
+                superseded.engine.releaseHeldKeys();
+                let supersededKeyStates = Object.assign({}, superseded.engine.lastKeyState);
+                superseded.engine.down();
+                let idle = this.createEngine({}, false, engineClass);
+                idle.engine.releaseHeldKeys();
+                results.push([held.sentMessages, supersededKeyStates, superseded.sentMessages, idle.sentMessages]);
+            }
+            let expected = [
+                [{dir: GameConst.DOWN}, {act: GameConst.STOP}, {dir: GameConst.DOWN}],
+                {[GameConst.LEFT]: '', [GameConst.RIGHT]: '', [GameConst.UP]: '', [GameConst.DOWN]: ''},
+                [{dir: GameConst.DOWN}, {act: GameConst.POINTER, column: 9, row: 4, x: 160, y: 140}, {dir: GameConst.DOWN}],
+                []
+            ];
+            this.assert.deepStrictEqual(results, [expected, expected]);
+        });
+    }
+
     async testThePredictionWorldIsNotCreatedWithThePredictionOff()
     {
         await this.test('the prediction world is not created with the prediction config off', async () => {
