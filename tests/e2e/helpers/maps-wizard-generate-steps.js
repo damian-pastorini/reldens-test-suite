@@ -60,6 +60,24 @@ class MapsWizardGenerateSteps
     }
 
     /**
+     * @param {Object} page
+     * @param {Object} gameConfig
+     * @param {boolean} longRun
+     * @param {Object} generatorData
+     * @returns {Promise<Object>}
+     */
+    static async postCompositeGenerate(page, gameConfig, longRun, generatorData)
+    {
+        return await MapsWizardGenerateSteps.postGenerate(
+            page,
+            gameConfig,
+            longRun,
+            'elements-composite-loader',
+            generatorData
+        );
+    }
+
+    /**
      * @param {string} generatedPath
      * @param {string} mapName
      */
