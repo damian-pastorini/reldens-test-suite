@@ -385,6 +385,10 @@ class CollectGameData
         if(0 < syncedDistAssets.length){
             Logger.info('[collect-game-data] Dist assets synced from the tested theme "'+themeName+'".', syncedDistAssets);
         }
+        let syncedAdminFiles = ClientBundleCheck.syncAdmin(process.cwd(), serverPath);
+        if(0 < syncedAdminFiles.length){
+            Logger.info('[collect-game-data] Admin files synced from the checkout admin theme.', syncedAdminFiles);
+        }
         let bundleRequired = 0 < syncedThemeFiles.length
             || ClientBundleCheck.isMissing(serverPath)
             || ClientBundleCheck.isOutdated(serverPath, process.cwd(), themeName);
