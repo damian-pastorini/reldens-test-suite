@@ -9,8 +9,9 @@
  * sign with one direction message, gets the opacity class while pressed and its release stops the player, the same with
  * a touch held on every button from a page with touch support (the touch start and end sent with the Chromium input
  * domain, Playwright only taps), and with a touch the browser cancels instead of ending it (the joystick touch drag
- * too); the joystick dragged by a touch keeps walking when a second finger taps the minimap button and lifts (that
- * second touch is dispatched in the page, the Chromium input domain cannot lift one of two fingers);
+ * too); the joystick dragged by a touch keeps walking when a second finger taps the minimap button or the joystick thumb
+ * itself and lifts (that second touch is dispatched in the page, the Chromium input domain cannot lift one of two
+ * fingers);
  * the mouse leaving a pressed button stops the player while the mouse is still down; the mouse passing over and out of
  * a button that was never pressed sends no stop, so a player walking with a held arrow key keeps walking; with both
  * joystick options off the plain arrow buttons walk and their release stops; a right click
@@ -232,15 +233,15 @@ class TestMovementControls
         );
     }
 
-    static async runJoystickSecondTouchTest(context)
+    static async runJoystickSecondTouchTest(context, secondFingerSelector)
     {
         let walkContext = await TestMovementControls.enterLowResolution(context);
         let touchInput = await TestMovementControls.createTouchInput(context.page);
         let center = walkContext.joystickCenter;
         let drag = TestMovementControls.JOYSTICK_RIGHT;
         let joystickFinger = {x: center.x + drag.offset.x, y: center.y + drag.offset.y, id: 0};
-        let otherButton = context.page.locator(Selectors.hud.minimapOpen);
-        await expect(otherButton, 'The minimap open button is on the screen for the second finger').toBeInViewport();
+        let otherButton = context.page.locator(secondFingerSelector);
+        await expect(otherButton, 'The '+secondFingerSelector+' is on the screen for the second finger').toBeInViewport();
         await GameplayE2eStateApi.recordMovementMessages(context.gameConfig, walkContext.playerName);
         await touchInput.touch('touchStart', [{x: center.x, y: center.y, id: 0}]);
         await touchInput.touch('touchMove', [joystickFinger]);
@@ -255,7 +256,7 @@ class TestMovementControls
                 await GameplayE2eStateApi.fetchMovementMessages(context.gameConfig, walkContext.playerName),
                 await MovementScenario.fetchVelocitySigns(walkContext)
             ],
-            'The second finger lifted from another button keeps the joystick finger walking right'
+            'The second finger lifted from the '+secondFingerSelector+' keeps the joystick finger walking right'
         ).toEqual([[{dir: GameConst.RIGHT, act: ''}], drag.signs]);
         await touchInput.release();
         await MovementScenario.expectStillWithMessages(
@@ -401,6 +402,23 @@ class TestMovementControls
         await MovementScenario.expectStillWithMessages(walkContext, expectedMessages, message);
     }
 
+    static defineJoystickTouchTests()
+    {
+        test('the joystick dragged by a touch stops the player when the touch is cancelled', async ({ page, gameConfig, e2eGroup, longRun }) => {
+            let touchPage = (await Login.openClientPage(page, gameConfig, {hasTouch: true})).clientPage;
+            await TestMovementControls.runJoystickTouchCancelTest({page: touchPage, gameConfig, e2eGroup, longRun});
+        });
+        for(let secondFingerSelector of [Selectors.hud.minimapOpen, '#joystick-thumb']){
+            test('the joystick held by a touch keeps walking when a second finger taps the '+secondFingerSelector, async ({ page, gameConfig, e2eGroup, longRun }) => {
+                let touchPage = (await Login.openClientPage(page, gameConfig, {hasTouch: true})).clientPage;
+                await TestMovementControls.runJoystickSecondTouchTest(
+                    {page: touchPage, gameConfig, e2eGroup, longRun},
+                    secondFingerSelector
+                );
+            });
+        }
+    }
+
     static run()
     {
         test.describe('Movement Controls', () => {
@@ -461,14 +479,7 @@ class TestMovementControls
                     'only the button cancelled touch sends the stop (the joystick follows only its own finger)'
                 );
             });
-            test('the joystick dragged by a touch stops the player when the touch is cancelled', async ({ page, gameConfig, e2eGroup, longRun }) => {
-                let touchPage = (await Login.openClientPage(page, gameConfig, {hasTouch: true})).clientPage;
-                await TestMovementControls.runJoystickTouchCancelTest({page: touchPage, gameConfig, e2eGroup, longRun});
-            });
-            test('the joystick held by a touch keeps walking when a second finger taps another button', async ({ page, gameConfig, e2eGroup, longRun }) => {
-                let touchPage = (await Login.openClientPage(page, gameConfig, {hasTouch: true})).clientPage;
-                await TestMovementControls.runJoystickSecondTouchTest({page: touchPage, gameConfig, e2eGroup, longRun});
-            });
+            TestMovementControls.defineJoystickTouchTests();
             test('the mouse leaving a pressed arrow button stops the player', async ({ page, gameConfig, e2eGroup, longRun }) => {
                 await TestMovementControls.runMouseOutTest({page, gameConfig, e2eGroup, longRun});
             });
