@@ -6,13 +6,16 @@
  * the expired scene change record of the owner, its unclaimed or rejected pending arrival on a team copy, its failed
  * arrival to another server (the disband with its session reaches the destination that applied the arrival with a
  * lost answer), a received leave of the owner (an older membership is ignored), the owner removing its own ID, and the
- * owner accepting the invite of another team (its old team is disbanded and it joins the new one).
+ * owner accepting the invite of another team (its old team is disbanded and it joins the new one). Two members leaving
+ * at the same moment (the owner and the only member, or two members of a team of three) both leave with no error and
+ * nobody stays in the ended team.
  *
  */
 
 const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ClanFixturesBuilder } = require('./fixtures/clan-fixtures-builder');
+const { ChatMessageActions } = projectRequire('./lib/teams/server/message-actions/chat-message-actions');
 const { TeamLeave } = projectRequire('./lib/teams/server/message-actions/team-leave');
 const { TeamJoin } = projectRequire('./lib/teams/server/message-actions/team-join');
 const {
@@ -184,6 +187,58 @@ class TestTeamOwnerRemoval extends BaseTest
             this.assert.deepStrictEqual(
                 [removeResult, Object.keys(teamsPlugin.teams), memberMessages, sentRequests],
                 [true, [], [TeamsConst.ACTIONS.TEAM_LEFT], expectedDisbands]
+            );
+        });
+    }
+
+    async testTheOwnerAndTheOtherMemberLeavingTogetherEndTheTeam()
+    {
+        await this.test('the owner and the other member of a team leaving at the same moment both leave it with no error', async () => {
+            let team = this.createTeamWithLocalMember([], []);
+            delete team.remotePlayers[2];
+            delete team.remotePlayers[3];
+            let teamsPlugin = team.serversSync.teamsPlugin;
+            let leavingPlayers = [team.owner, team.players['4']];
+            let startedLeaves = leavingPlayers.map(
+                (playerSchema) => TeamLeave.execute({}, playerSchema, teamsPlugin).then(() => '').catch((error) => error.message)
+            );
+            let leaveErrors = [];
+            for(let startedLeave of startedLeaves){
+                leaveErrors.push(await startedLeave);
+            }
+            this.assert.deepStrictEqual(
+                [leaveErrors, Object.keys(teamsPlugin.teams), leavingPlayers.map(playerSchema => playerSchema.currentTeam)],
+                [['', ''], [], [false, false]]
+            );
+        });
+    }
+
+    async testAMemberClosingTheGameWhileTheLeaveLinesOfAnotherOneAreSaved()
+    {
+        await this.test('a member closing the game while the leave lines of another member are saved never stops that leave and the owner left alone leaves the ended team', async () => {
+            let listeners = {};
+            let ownerMessages = [];
+            let team = this.createTeamWithLocalMember([], []);
+            delete team.remotePlayers[2];
+            delete team.remotePlayers[3];
+            let closingMember = {player_id: '5', playerName: 'player5', sessionId: 's5', loginCount: 5, currentTeam: 1};
+            team.join(closingMember, {ref: {readyState: 3}, send: () => true}, 'm5');
+            team.clients['1'] = {ref: {readyState: 1}, send: (type, message) => ownerMessages.push(message.act)};
+            let players = [team.owner, team.players['4'], closingMember];
+            for(let playerSchema of players){
+                playerSchema.state = {room_id: 4};
+            }
+            let teamsPlugin = team.serversSync.teamsPlugin;
+            teamsPlugin.events.emit = async (eventName, props) => listeners[eventName] ? await listeners[eventName](props) : true;
+            let saveMessage = async () => await TeamLeave.execute({}, closingMember, teamsPlugin).then(() => true);
+            new ChatMessageActions({
+                events: {on: (eventName, callback) => listeners[eventName] = callback},
+                chatPlugin: {chatManager: {saveMessage}}
+            }).teamMemberLeaveEventListener();
+            await TeamLeave.execute({}, players[1], teamsPlugin, '4');
+            this.assert.deepStrictEqual(
+                [Object.keys(teamsPlugin.teams), players.map(playerSchema => playerSchema.currentTeam), ownerMessages.pop()],
+                [[], [false, false, false], TeamsConst.ACTIONS.TEAM_LEFT]
             );
         });
     }
