@@ -8,7 +8,9 @@
  * room keeps its live, shown and stored experience; in a team (ObserverSteps) with the rewards split in equal parts
  * (the rewards subscriber "splitExperience", read from the config once on start, changed on the live subscriber for
  * the group) each member gains the half, and split by the levels (the members on different class path levels, set for
- * the group before the login) each member gains the share of its level in the levels total.
+ * the group before the login) each member gains the share of its level in the levels total. A share that does not
+ * divide evenly is rounded up, so the experience each member sees, the live one and the stored one are the same whole
+ * number.
  *
  */
 
@@ -20,6 +22,7 @@ const { ForestEnemyKill } = require('./helpers/forest-enemy-kill');
 const { KillScoreSteps } = require('./helpers/kill-score-steps');
 const { PlayerLevelSteps } = require('./helpers/player-level-steps');
 const { GameplayE2eStateApi } = require('./helpers/gameplay-e2e-state-api');
+const { SecurityApi } = require('./helpers/security-api');
 const { Login } = require('./helpers/login');
 const { TimeConstants } = require('./helpers/time-constants');
 const { RewardsConst } = projectRequire('./lib/rewards/constants');
@@ -31,10 +34,9 @@ class TestKillExperience
 
     static REWARDS_SUBSCRIBER_PATH = 'rewards/package/rewardsSubscriber';
     static SPLIT_EXPERIENCE_PROPERTY = 'splitExperience';
-    static PERCENT_BASE = 100;
     static FIRST_MEMBER_LEVEL = 1;
     static SECOND_MEMBER_LEVEL = 5;
-    static EXPERIENCE_DIGITS = 5;
+    static UNEVEN_EXPERIENCE = 15;
 
     static async fetchExperience(gameConfig)
     {
@@ -108,15 +110,12 @@ class TestKillExperience
         await TestKillExperience.splitExperience(context, RewardsConst.SPLIT_EXPERIENCE.ALL);
         let secondBefore = await TestKillExperience.fetchExperience(secondContext.gameConfig);
         let killed = await TestKillExperience.killPlacedEnemy(context);
-        let share = killed.rewardExperience / 2;
-        expect(killed.experienceAfter, 'The killer gains the half').toBeCloseTo(
-            killed.experienceBefore + share,
-            TestKillExperience.EXPERIENCE_DIGITS
-        );
+        let share = Math.ceil(killed.rewardExperience / 2);
+        expect(killed.experienceAfter, 'The killer gains the half').toBe(killed.experienceBefore + share);
         await expect.poll(
             async () => await TestKillExperience.fetchExperience(secondContext.gameConfig),
             {message: 'The other member gains the half', timeout: TimeConstants.SERVER_RESPONSE}
-        ).toBeCloseTo(secondBefore + share, TestKillExperience.EXPERIENCE_DIGITS);
+        ).toBe(secondBefore + share);
     }
 
     static async setMemberLevel(context, gameConfig, level)
@@ -143,16 +142,55 @@ class TestKillExperience
         expect(second.level, 'The members are on different levels').not.toBe(firstLevel);
         let killed = await TestKillExperience.killPlacedEnemy(context);
         let levelsTotal = firstLevel + second.level;
-        let shareOf = (level) => level * TestKillExperience.PERCENT_BASE / levelsTotal
-            * killed.rewardExperience / TestKillExperience.PERCENT_BASE;
-        expect(killed.experienceAfter, 'The killer gains the share of its level').toBeCloseTo(
-            killed.experienceBefore + shareOf(firstLevel),
-            TestKillExperience.EXPERIENCE_DIGITS
+        let shareOf = (level) => Math.ceil(level * killed.rewardExperience / levelsTotal);
+        expect(killed.experienceAfter, 'The killer gains the share of its level').toBe(
+            killed.experienceBefore + shareOf(firstLevel)
         );
         await expect.poll(
             async () => await TestKillExperience.fetchExperience(secondContext.gameConfig),
             {message: 'The other member gains the share of its level', timeout: TimeConstants.SERVER_RESPONSE}
-        ).toBeCloseTo(second.experience + shareOf(second.level), TestKillExperience.EXPERIENCE_DIGITS);
+        ).toBe(second.experience + shareOf(second.level));
+        return secondContext;
+    }
+
+    static async expectWholeExperience(membersContexts)
+    {
+        let membersExperience = [];
+        for(let memberContext of membersContexts){
+            let live = await TestKillExperience.fetchExperience(memberContext.gameConfig);
+            expect(Number.isInteger(live), 'The member experience is a whole number: '+live).toBe(true);
+            await expect.poll(async () => ({
+                shown: (await PlayerLevelSteps.fetchShownLevel(memberContext.page)).experience,
+                stored: await TestKillExperience.fetchStoredExperience(memberContext.gameConfig)
+            }), {
+                message: 'The member sees and keeps the same experience',
+                timeout: TimeConstants.SERVER_RESPONSE
+            }).toEqual({
+                shown: PlayerLevelSteps.expectedShownLevel({experience: live}).experience,
+                stored: live
+            });
+            membersExperience.push(live);
+        }
+        return membersExperience;
+    }
+
+    static async runUnevenSplitTest(context)
+    {
+        let membersContexts = [context, await TestKillExperience.runProportionalSplitTest(context)];
+        let experienceBefore = await TestKillExperience.expectWholeExperience(membersContexts);
+        let rewarded = await SecurityApi.request(context.gameConfig, 'POST', ObserverSteps.REWARD_TARGETS_PATH, {
+            roomName: Login.FOREST_ROOM_NAME,
+            group: context.e2eGroup,
+            playerName: context.gameConfig.e2ePlayerName,
+            splitExperience: RewardsConst.SPLIT_EXPERIENCE.ALL,
+            experience: TestKillExperience.UNEVEN_EXPERIENCE
+        });
+        expect(rewarded.errors, 'The experience reward must be given: '+rewarded.error).toEqual([]);
+        let share = Math.ceil(TestKillExperience.UNEVEN_EXPERIENCE / membersContexts.length);
+        expect(
+            await TestKillExperience.expectWholeExperience(membersContexts),
+            'Each member gains the half rounded up'
+        ).toEqual(experienceBefore.map(experience => experience + share));
     }
 
     static run()
@@ -166,6 +204,9 @@ class TestKillExperience
             });
             test('team kill split by levels gives each member the share of its level', async ({ page, secondPage, screenshots, gameConfig, e2eGroup, longRun }) => {
                 await TestKillExperience.runProportionalSplitTest({page, secondPage, screenshots, gameConfig, e2eGroup, longRun});
+            });
+            test('team experience that does not divide evenly is shown and kept as whole numbers', async ({ page, secondPage, screenshots, gameConfig, e2eGroup, longRun }) => {
+                await TestKillExperience.runUnevenSplitTest({page, secondPage, screenshots, gameConfig, e2eGroup, longRun});
             });
         });
     }
