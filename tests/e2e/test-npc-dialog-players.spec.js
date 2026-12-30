@@ -34,7 +34,7 @@ class TestNpcDialogPlayers
     static HIDE_TARGET_PATH = 'client/ui/uiTarget/hideOnDialog';
     static HEALER_KEY = 'healer_1';
     static HEAL_HP_OPTION = '1';
-    static HEAL_HP_MESSAGE = 'Your HP points has been restored!';
+    static HEAL_HP_MESSAGE = 'Your HP points have been restored!';
     static CLICK_OFFSET = 8;
 
     static async runTwoPlayersTest(context)
