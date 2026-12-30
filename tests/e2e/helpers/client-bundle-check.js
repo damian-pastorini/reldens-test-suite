@@ -16,6 +16,8 @@
  * whose contents differ (a new template or sprite of the source theme), since the bundler never copies them again. The
  * app admin folder is synced from the checkout admin theme the same way, and its js and css files are copied to the
  * served dist folders like the copyAdminFiles command does, so the admin pages run the scripts of the reldens source.
+ * The app plugins folder is synced from the checkout plugins the same way before the server loads them, the plugins
+ * only the app has are kept.
  *
  */
 
@@ -44,6 +46,14 @@ class ClientBundleCheck
         return ClientBundleCheck.syncChangedFiles(
             FileHandler.joinPaths(checkoutPath, ClientBundleCheck.THEME_FOLDER, ClientBundleCheck.SOURCE_THEME_FOLDER),
             FileHandler.joinPaths(serverPath, ClientBundleCheck.THEME_FOLDER, themeName)
+        );
+    }
+
+    static syncPlugins(checkoutPath, serverPath)
+    {
+        return ClientBundleCheck.syncChangedFiles(
+            FileHandler.joinPaths(checkoutPath, ClientBundleCheck.THEME_FOLDER, ClientBundleCheck.PLUGINS_FOLDER),
+            FileHandler.joinPaths(serverPath, ClientBundleCheck.THEME_FOLDER, ClientBundleCheck.PLUGINS_FOLDER)
         );
     }
 
