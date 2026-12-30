@@ -211,7 +211,8 @@ cases the setup enables the bundler for that run, which adds about a minute befo
 bundler never copies them again, so a new template or sprite of the source theme reaches the client. The app
 `theme/admin` folder is synced from the checkout `theme/admin` and its `js` and `css` files are copied to `dist/js` and
 `dist/css` (`ClientBundleCheck.syncAdmin()`, what the `copyAdmin` and `copyAdminFiles` commands do), so the admin
-pages run the templates and scripts of the checkout.
+pages run the templates and scripts of the checkout. The app `theme/plugins` folder is synced from the checkout
+`theme/plugins` before the server loads it (`ClientBundleCheck.syncPlugins()`), the plugins only the app has are kept.
 
 ## Security state between tests
 

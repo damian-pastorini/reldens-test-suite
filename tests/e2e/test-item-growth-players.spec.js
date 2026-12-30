@@ -7,8 +7,8 @@
  * player grows only its sword and only its stat, the level reached message and one item growth message (ACTION_ITEM_GROWTH
  * with the reached level and its display data) reach only the owner,
  * and in a team (ObserverSteps) an experience reward given through the rewards subscriber grows each sword with the
- * share of its owner, split in equal parts or by the members levels; two sword instances of one player keep their own
- * level and modifier; and growing items equipped in two groups (the sword and the warlock robe, given a growth for the
+ * share of its owner, split in equal parts or by the members levels and rounded up to a whole number; two sword
+ * instances of one player keep their own level and modifier; and growing items equipped in two groups (the sword and the warlock robe, given a growth for the
  * group) both grow with the same experience.
  *
  */
@@ -38,7 +38,6 @@ class TestItemGrowthPlayers
     static THIRD_LEVEL = 3;
     static TEAM_REWARD_EXPERIENCE = 8;
     static PROPORTIONAL_REWARD_EXPERIENCE = 40;
-    static PERCENT_BASE = 100;
     static ROBE_KEY = 'skin_warlock_robe';
 
     static async enterBothWithSwords(context)
@@ -168,12 +167,11 @@ class TestItemGrowthPlayers
         );
         let levelsTotal = levels.reduce((total, level) => total + level, 0);
         for(let memberIndex of contexts.keys()){
-            let proportion = levels[memberIndex] * TestItemGrowthPlayers.PERCENT_BASE / levelsTotal;
             await ItemGrowthSteps.waitForStoredGrowth(
                 contexts[memberIndex],
                 TestItemGrowthPlayers.growthFor(
                     started.growth,
-                    proportion * rewardExperience / TestItemGrowthPlayers.PERCENT_BASE
+                    Math.ceil(levels[memberIndex] * rewardExperience / levelsTotal)
                 )
             );
         }

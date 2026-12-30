@@ -368,6 +368,10 @@ class CollectGameData
 
     static async startServer(serverPath, config)
     {
+        let syncedPlugins = ClientBundleCheck.syncPlugins(process.cwd(), serverPath);
+        if(0 < syncedPlugins.length){
+            Logger.info('[collect-game-data] Plugins synced from the checkout theme plugins.', syncedPlugins);
+        }
         let modules = CollectGameData.loadServerModules(serverPath);
         let serverConfig = { projectRoot: serverPath };
         if(config.themeName) {
@@ -390,6 +394,7 @@ class CollectGameData
             Logger.info('[collect-game-data] Admin files synced from the checkout admin theme.', syncedAdminFiles);
         }
         let bundleRequired = 0 < syncedThemeFiles.length
+            || syncedPlugins.some(ClientBundleCheck.isClientSource)
             || ClientBundleCheck.isMissing(serverPath)
             || ClientBundleCheck.isOutdated(serverPath, process.cwd(), themeName);
         if(bundleRequired){

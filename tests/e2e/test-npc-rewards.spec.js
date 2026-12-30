@@ -42,8 +42,8 @@ class TestNpcRewards
     static TOO_MANY_COINS = 10;
     static LOW_VALUE = 1;
     static ANSWERS = {
-        hp: 'Your HP points has been restored!',
-        mp: 'Your MP points has been restored!',
+        hp: 'Your HP points have been restored!',
+        mp: 'Your MP points have been restored!',
         potions: 'Then I will give you some items for later, you never know...',
         owned: 'You already have the item.',
         tooMany: 'You have too many already.',
@@ -181,7 +181,7 @@ class TestNpcRewards
             optionValue,
             0 < ownedQuantity
                 ? TestNpcRewards.ANSWERS.owned
-                : 'Do not forget to equip your new '+itemRow.label+' before go to the battle.'
+                : 'Do not forget to equip your new '+itemRow.label+' before going to the battle.'
         );
         await ItemsSteps.expectStoredQuantities(context, player, {[itemKey]: 1}, 'The player owns one '+itemKey);
     }

@@ -6,13 +6,16 @@
  * with its player and closed, a failed save keeps it, a server change closes it with the server change code, an
  * outdated session (its account logged in again on another server) ends without saving its player data, also when its
  * client leaves while the end waits for the remove listeners (ISSUE #526), a leave whose player removal throws still
- * removes its active session (ISSUE #535), and a session without player in the room is only closed.
+ * removes its active session (ISSUE #535), two players leaving at the same moment never dispose the room another player
+ * joined after them and dispose the room that stays empty only once, and a session without player in the room is only
+ * closed.
  *
  */
 
 const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { ActiveSessionsBuilder } = require('./fixtures/active-sessions-builder');
+const { ScheduledTimeouts } = require('./fixtures/scheduled-timeouts');
 const { SyncServerDriver } = projectRequire('./lib/sync/server/colyseus/sync-server-driver');
 const { GameConst } = projectRequire('./lib/game/constants');
 
@@ -22,6 +25,7 @@ class TestSceneSessionEnd extends BaseTest
     constructor(config)
     {
         super(config);
+        this.disposeTimeoutMs = 30;
         this.userModel = ActiveSessionsBuilder.createUserModel(1, 'root', 'ImRoot');
         this.consentedCode = SyncServerDriver.CloseCode.CONSENTED;
     }
@@ -139,6 +143,56 @@ class TestSceneSessionEnd extends BaseTest
                 results.push(ActiveSessionsBuilder.fetchUserSessions(setup, 1));
             }
             this.assert.deepStrictEqual(results, [[], []]);
+        });
+    }
+
+    async leaveTogether(isRoomJoinedAfter)
+    {
+        let setup = ActiveSessionsBuilder.createSetup();
+        let firstClient = this.prepareSceneDisconnection(setup, true);
+        let secondUser = ActiveSessionsBuilder.createUserModel(2, 'root2', 'ImRoot2');
+        let secondClient = ActiveSessionsBuilder.joinRoom(setup, setup.sceneRoom, 'second-scene', secondUser);
+        let disposedWithClients = [];
+        Object.assign(setup.sceneRoom, {
+            clients: [],
+            disposeTimeoutMs: this.disposeTimeoutMs,
+            disposeTimeoutTimer: false,
+            validateRoomData: false,
+            playersLastStateTimers: {},
+            playerBySessionIdFromState: (sessionId) => ({sessionId, player_id: sessionId}),
+            createPlayerOnScene: async () => true,
+            disconnect: () => disposedWithClients.push(setup.sceneRoom.clients.length)
+        });
+        setup.sceneRoom.loginManager.isGuestUser = () => false;
+        let scheduledTimeouts = new ScheduledTimeouts();
+        await scheduledTimeouts.capture(async () => {
+            let firstLeave = setup.sceneRoom.onLeave(firstClient, true);
+            await setup.sceneRoom.onLeave(secondClient, true);
+            await firstLeave;
+            if(isRoomJoinedAfter){
+                let thirdUser = ActiveSessionsBuilder.createUserModel(3, 'root3', 'ImRoot3');
+                let thirdClient = ActiveSessionsBuilder.createClient(setup, 'third-scene');
+                setup.sceneRoom.clients.push(thirdClient);
+                await setup.sceneRoom.onJoin(thirdClient, {}, thirdUser);
+            }
+        });
+        return {pendingDelays: scheduledTimeouts.runAll(), disposedWithClients};
+    }
+
+    async testTwoPlayersLeavingTogetherNeverDisposeTheRoomJoinedAfter()
+    {
+        await this.test('two players leaving together never dispose the room another player joined after them', async () => {
+            this.assert.deepStrictEqual(await this.leaveTogether(true), {pendingDelays: [], disposedWithClients: []});
+        });
+    }
+
+    async testTwoPlayersLeavingTogetherDisposeTheEmptyRoomOnce()
+    {
+        await this.test('two players leaving together dispose the room that stays empty only once', async () => {
+            this.assert.deepStrictEqual(
+                await this.leaveTogether(false),
+                {pendingDelays: [this.disposeTimeoutMs], disposedWithClients: [0]}
+            );
         });
     }
 
