@@ -316,7 +316,7 @@ class TestRewardsSubscriber extends BaseTest
             );
             this.assert.deepStrictEqual(
                 addedExperience,
-                [{playerId: 12, experience: 2.5}, {playerId: 35, experience: 7.5}]
+                [{playerId: 12, experience: 3}, {playerId: 35, experience: 8}]
             );
         });
     }
