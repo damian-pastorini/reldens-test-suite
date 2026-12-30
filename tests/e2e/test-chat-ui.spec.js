@@ -11,8 +11,10 @@
  * the chat closed an incoming message shows the notification balloon, an error adds the critical class and opening the
  * chat hides it, and with the balloon off none is shown; the overhead text over the sender is seen by both clients, cut
  * at characterLimitOverhead and removed after its time out, is not shown for a sender alone in the room or with the
- * overhead chat off; the typing indicator shows while typing and not with isTyping off; and the own joined line
- * received before the chat box exists is shown once it is created.
+ * overhead chat off; the typing indicator shows while typing and not with isTyping off; the own joined line
+ * received before the chat box exists is shown once it is created; and with more messages than the box fits the
+ * messages never open the chat, which is scrolled to the newest one when the player opens it and when another message
+ * arrives with it open, with the tabs on (the general and the private tab) and off.
  *
  */
 
@@ -35,6 +37,8 @@ class TestChatUi
     static CHAT_BOX = '#chat-ui';
     static CHAT_CLOSE = '#chat-close';
     static BALLOON = '#notification-balloon';
+    static TABS_PANEL = '.tabs-contents';
+    static OVERFLOW_MESSAGES = 20;
     static UI_PATH = 'client/ui/chat/';
     static MESSAGES_PATH = 'client/chat/messages/';
     static OVERHEAD_LIMIT_PATH = 'client/chat/messages/characterLimitOverhead';
@@ -199,6 +203,80 @@ class TestChatUi
             .toBe(expectedText);
     }
 
+    static async sendOverflowMessages(page, texts, recipientName = '')
+    {
+        let isPrivate = '' !== recipientName;
+        for(let i = 0; i < TestChatUi.OVERFLOW_MESSAGES; i++){
+            let text = 'e2e-newest-'+texts.length;
+            texts.push(text);
+            await ChatSteps.sendRaw(
+                page,
+                {[ChatConst.MESSAGE.KEY]: isPrivate ? '@'+recipientName+' '+text : text, [ChatConst.CHAT_TO]: recipientName},
+                isPrivate
+            );
+        }
+    }
+
+    static async expectReceivedTexts(page, chatType, texts)
+    {
+        await expect.poll(
+            async () => await ChatSteps.fetchTexts(page, chatType),
+            {message: 'The client received every message', timeout: TimeConstants.SERVER_RESPONSE}
+        ).toEqual(texts);
+    }
+
+    static async measureOpenChatScroll(client, texts, scrolls, isChatOpen)
+    {
+        await TestChatUi.expectReceivedTexts(client.page, ChatConst.TYPES.MESSAGE, texts);
+        expect(await client.page.locator(TestChatUi.CHAT_BOX).isVisible(), 'The messages never open the chat, '+client.label)
+            .toBe(isChatOpen);
+        await ChatSteps.openChat(client.page);
+        await TestChatUi.measureScroll(client, scrolls, isChatOpen ? 'open when the messages arrive' : 'opened after the messages');
+    }
+
+    static async measureScroll(client, scrolls, state)
+    {
+        let measured = await client.page.locator(client.panelSelector).evaluate(panel => ({
+            shown: Math.round(panel.scrollTop),
+            newest: panel.scrollHeight - panel.clientHeight
+        }));
+        let scrollKey = client.label+', '+state;
+        expect(measured.newest, 'The messages do not fit in the box, '+scrollKey).toBeGreaterThan(0);
+        scrolls.shown[scrollKey] = measured.shown;
+        scrolls.newest[scrollKey] = measured.newest;
+    }
+
+    static async runNewestMessageTest(context)
+    {
+        await TestChatUi.enter(context, {[ChatSteps.COOLDOWN_PATH]: 0}, false);
+        await E2eSeedAndRestoreApi.overrideConfigs(
+            context.gameConfig,
+            context.e2eGroup,
+            {[TestChatUi.UI_PATH+'showTabs']: false}
+        );
+        await Login.loginRootPlayer(context.secondPage, context.gameConfig, context.longRun, '2');
+        await ChatSteps.recordChat(context.secondPage);
+        let tabsOnClient = {page: context.page, panelSelector: TestChatUi.TABS_PANEL, label: 'tabs on'};
+        let tabsOffClient = {
+            page: context.secondPage,
+            panelSelector: ChatConst.SELECTORS.CHAT_MESSAGES,
+            label: 'tabs off'
+        };
+        let texts = [];
+        let scrolls = {shown: {}, newest: {}};
+        for(let isChatOpen of [false, true]){
+            await TestChatUi.sendOverflowMessages(context.page, texts);
+            await TestChatUi.measureOpenChatScroll(tabsOnClient, texts, scrolls, isChatOpen);
+            await TestChatUi.measureOpenChatScroll(tabsOffClient, texts, scrolls, isChatOpen);
+        }
+        await context.page.locator(Selectors.chat.tabLabelById(ChatConst.TYPES.PRIVATE)).dispatchEvent('click');
+        let privateTexts = [];
+        await TestChatUi.sendOverflowMessages(context.page, privateTexts, context.gameConfig.e2ePlayerName2);
+        await TestChatUi.expectReceivedTexts(context.page, ChatConst.TYPES.PRIVATE, privateTexts);
+        await TestChatUi.measureScroll(tabsOnClient, scrolls, 'private tab when its messages arrive');
+        expect(scrolls.shown, 'The chat is scrolled to the newest message').toEqual(scrolls.newest);
+    }
+
     static async runQueuedJoinLineTest(context)
     {
         await TestChatUi.enter(context, {}, false);
@@ -259,6 +337,9 @@ class TestChatUi
             });
             test('typing indicator off shows nothing', async ({ page, screenshots, gameConfig, e2eGroup, longRun }) => {
                 await TestChatUi.runTypingTest({page, screenshots, gameConfig, e2eGroup, longRun}, false, '');
+            });
+            test('chat shows the newest message when it opens and while it is open, tabs on and off', async ({ page, secondPage, screenshots, gameConfig, e2eGroup, longRun }) => {
+                await TestChatUi.runNewestMessageTest({page, secondPage, screenshots, gameConfig, e2eGroup, longRun});
             });
             test('own joined line received before the chat box is shown', async ({ page, screenshots, gameConfig, e2eGroup, longRun }) => {
                 await TestChatUi.runQueuedJoinLineTest({page, screenshots, gameConfig, e2eGroup, longRun});
