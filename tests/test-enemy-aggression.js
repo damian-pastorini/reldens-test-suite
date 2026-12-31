@@ -21,6 +21,7 @@ class TestEnemyAggression extends BaseTest
         this.interactionRadio = 170;
         this.respawnTileIndex = this.respawnTile.currentRow * this.worldWidth + this.respawnTile.currentCol;
         this.respawnAreas = {[this.respawnLayer]: {respawnTilesData: {[this.respawnTileIndex]: true}}};
+        this.enemyRoom = this.createRoom();
     }
 
     createPlayerBody(position)
@@ -42,16 +43,33 @@ class TestEnemyAggression extends BaseTest
             getInBattlePlayers: () => inBattlePlayers,
             getRespawnLayer: () => this.respawnLayer,
             getInteractionRadio: () => interactionRadio,
-            getObjectBody: () => ({position: this.enemyPosition}),
+            getObjectBody: () => ({position: this.enemyPosition, world: this.enemyRoom.roomWorld}),
             startBattle: (props) => startedBattles.push(props.bodyA.playerId)
         });
     }
 
+    createRoom()
+    {
+        let room = {listeners: [], roomWorld: {}};
+        room.roomWorld.on = (eventName, listener) => room.listeners.push(listener);
+        return room;
+    }
+
     attachListener(aggression)
     {
-        let listeners = [];
-        aggression.attachBehaviorEvent({roomWorld: {on: (eventName, listener) => listeners.push(listener)}});
-        return listeners.shift();
+        aggression.attachBehaviorEvent(this.enemyRoom);
+        return this.enemyRoom.listeners.pop();
+    }
+
+    async testEnemyOnlyLooksForPlayersInItsOwnRoom()
+    {
+        await this.test('an aggressive enemy looks for players only in its own room, never in the other created rooms', async () => {
+            let otherRoom = this.createRoom();
+            let aggression = this.createAggression({}, this.interactionRadio, []);
+            aggression.attachBehaviorEvent(otherRoom);
+            aggression.attachBehaviorEvent(this.enemyRoom);
+            this.assert.deepStrictEqual([otherRoom.listeners.length, aggression.postBroadPhaseListeners.length], [0, 1]);
+        });
     }
 
     async testEnemyInBattleStartsNoOtherBattle()
