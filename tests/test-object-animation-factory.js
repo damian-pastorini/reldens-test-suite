@@ -6,7 +6,7 @@
  * priority, the single body change event, the dead objects created hidden only with the visibility option on, the
  * animation speed of each object, the direction taken from its body, the idle of its direction when it is created and
  * when it stops, the animation of a skill that plays to its end while the object moves, and the positionFix kept by the
- * picture of a walking object, whose depth comes from that picture.
+ * picture of a walking object, whose depth is the bottom of its body.
  *
  */
 
@@ -280,7 +280,7 @@ class TestObjectAnimationFactory extends BaseTest
 
     async testAWalkingObjectKeepsItsPositionFix()
     {
-        await this.test('a walking object keeps its picture moved by its positionFix with the sprites over it, its position is the one of its body and its depth the one of its picture', async () => {
+        await this.test('a walking object keeps its picture moved by its positionFix with the sprites over it, its position and its depth are the ones of its body', async () => {
             let body = {x: 100, y: 496, dir: GameConst.DOWN, mov: false, inState: GameConst.STATUS.ACTIVE};
             let fixed = await this.createObjectInRoom(body, {positionFix: {y: -29}}, [this.npcKey+'_down']);
             let plain = await this.createObjectInRoom(Object.assign({}, body), {}, [this.npcKey+'_down']);
@@ -300,8 +300,8 @@ class TestObjectAnimationFactory extends BaseTest
                 ];
             });
             this.assert.deepStrictEqual(moved, [
-                [[100, 467], [100, 587], [100, 587], [100, 616], 659],
-                [[100, 496], [100, 616], [100, 616], [100, 616], 688]
+                [[100, 467], [100, 587], [100, 587], [100, 616], 632],
+                [[100, 496], [100, 616], [100, 616], [100, 616], 632]
             ]);
         });
     }
