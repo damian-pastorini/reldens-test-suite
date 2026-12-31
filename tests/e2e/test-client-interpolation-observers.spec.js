@@ -155,6 +155,7 @@ class TestClientInterpolationObservers
             {interpolationMaxDistance: Navigation.TILE_SIZE - 1}
         );
         await Login.loginRootPlayer(context.secondPage, context.gameConfig, context.longRun);
+        await MovementScenario.waitForReadyScene(context.secondPage);
         let npc = await walkContext.fetchNpc();
         expect(npc, 'The e2eNpcKey object must be in the town room').toBeTruthy();
         expect(
