@@ -21,6 +21,8 @@ const { sc } = projectRequire('@reldens/utils');
 class ObjectAnimationsBuilder
 {
 
+    static TILE_HEIGHT = 32;
+
     /**
      * @param {Object} objectProps
      * @param {Object} animations
@@ -117,7 +119,12 @@ class ObjectAnimationsBuilder
             events: {emitSync: () => true},
             activeRoomEvents: {getActiveScene: () => context.scene, roomData: {preloadAssets: sc.get(options, 'preloadAssets', {})}}
         };
-        context.preloader = {objectsAnimations: {}, anims: {textureManager: {list: {}}}, load: {}};
+        context.preloader = {
+            objectsAnimations: {},
+            anims: {textureManager: {list: {}}},
+            load: {},
+            map: {tileHeight: ObjectAnimationsBuilder.TILE_HEIGHT}
+        };
         for(let textureKey of sc.get(options, 'textureKeys', [])){
             context.preloader.anims.textureManager.list[textureKey] = true;
         }
