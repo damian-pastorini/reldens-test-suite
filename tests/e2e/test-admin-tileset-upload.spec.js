@@ -5,7 +5,8 @@
  * Tests the administration Tileset Analyzer upload on the running server (the e2e servers run the analyzer with skipAi):
  * the sample gravity tileset is picked in the page with the tile size, spacing and margin of its map, the analysis ends
  * with the columns, rows and image size of that map tileset, the session is saved and listed with its state, its process
- * log and its uploaded image, the reloaded page lists it, and the session deleted with its id leaves the list.
+ * log and its uploaded image, the reloaded page lists it, and the session deleted with its id leaves the list. A session
+ * with two pictures saved with another map name and title for the first one shows both when it is loaded.
  *
  */
 
@@ -23,6 +24,9 @@ class TestAdminTilesetUpload
 
     static MAPS_PATH = FileHandler.joinPaths(process.cwd(), 'theme', 'default', 'assets', 'maps');
     static MAP_NAME = 'reldens-gravity';
+    static SECOND_MAP_NAME = 'reldens-house-1-2d-floor';
+    static SAVED_MAP_NAME = 'forest-level-20';
+    static SAVED_MAP_TITLE = 'Forest Level 20';
     static DONE_EVENT = 'event: done';
 
     static tilesetPath(gameConfig)
@@ -61,6 +65,11 @@ class TestAdminTilesetUpload
         await page.fill('.param-tile-height', String(mapTileset.tileheight));
         await page.fill('.param-spacing', String(mapTileset.spacing));
         await page.fill('.param-margin', String(mapTileset.margin));
+        return await TestAdminTilesetUpload.analyzePictures(page, longRun);
+    }
+
+    static async analyzePictures(page, longRun)
+    {
         let responseTimeout = {timeout: TimeConstants.forLongRun(TimeConstants.SERVER_RESPONSE, longRun)};
         let uploadResponse = page.waitForResponse(
             (response) => 'POST' === response.request().method() && response.url().endsWith('/upload'),
@@ -124,12 +133,56 @@ class TestAdminTilesetUpload
             'The reloaded page lists the session'
         ).toHaveCount(1, {timeout: TimeConstants.forLongRun(TimeConstants.SERVER_RESPONSE, longRun)});
         await screenshots.capture(page, 'tileset-upload-session-listed');
+        await TestAdminTilesetUpload.deleteSession(page, gameConfig, sessionId);
+        let remainingIds = (await TestAdminTilesetUpload.fetchSessions(page, gameConfig)).map(session => session.sessionId);
+        expect(remainingIds, 'The deleted session leaves the list').not.toContain(sessionId);
+    }
+
+    static async deleteSession(page, gameConfig, sessionId)
+    {
         let deleteResponse = await page.request.delete(TestAdminTilesetUpload.tilesetPath(gameConfig)+'/sessions/'+sessionId, {
             headers: {'x-csrf-token': await AdminPanelSession.fetchCsrfToken(page)}
         });
         expect(deleteResponse.status(), 'The session is deleted').toBe(200);
-        let remainingIds = (await TestAdminTilesetUpload.fetchSessions(page, gameConfig)).map(session => session.sessionId);
-        expect(remainingIds, 'The deleted session leaves the list').not.toContain(sessionId);
+    }
+
+    static async runSavedMapNamesTest(page, gameConfig, longRun)
+    {
+        await AdminPanelSession.loginAsAdmin(page, gameConfig, longRun);
+        await page.goto(TestAdminTilesetUpload.tilesetPath(gameConfig)+'/');
+        await page.setInputFiles('#file-input', [
+            FileHandler.joinPaths(TestAdminTilesetUpload.MAPS_PATH, TestAdminTilesetUpload.MAP_NAME+'.png'),
+            FileHandler.joinPaths(TestAdminTilesetUpload.MAPS_PATH, TestAdminTilesetUpload.SECOND_MAP_NAME+'.png')
+        ]);
+        let sessionId = (await TestAdminTilesetUpload.analyzePictures(page, longRun)).doneData.sessionId;
+        let responseTimeout = {timeout: TimeConstants.forLongRun(TimeConstants.SERVER_RESPONSE, longRun)};
+        let mapNames = page.locator('.tilesets-container .tileset-map-name');
+        let mapTitles = page.locator('.tilesets-container .tileset-map-title');
+        await expect(mapNames, 'The two uploaded pictures are in the editor').toHaveCount(2, responseTimeout);
+        await expect(mapNames.first(), 'A new upload takes the map name from its picture').toHaveValue(
+            TestAdminTilesetUpload.MAP_NAME
+        );
+        await page.locator('.tilesets-container .tileset-map-config-toggle').first().dispatchEvent('click');
+        await mapNames.first().fill(TestAdminTilesetUpload.SAVED_MAP_NAME);
+        await mapTitles.first().fill(TestAdminTilesetUpload.SAVED_MAP_TITLE);
+        await page.click('.save-session-btn');
+        await page.click('.confirm-modal-ok');
+        await expect(page.locator('.generate-status')).toHaveText('Session saved successfully', responseTimeout);
+        await page.reload();
+        await page.locator(
+            '.generated-files-list [data-session-id="'+sessionId+'"] .generated-file-load-btn'
+        ).click(responseTimeout);
+        await page.click('.confirm-modal-ok');
+        await expect(page.locator('.generate-status')).toHaveText('Session loaded successfully', responseTimeout);
+        expect(
+            await mapNames.evaluateAll(fields => fields.map(field => field.value)),
+            'The loaded session shows the saved map name and the name of the picture nobody renamed'
+        ).toEqual([TestAdminTilesetUpload.SAVED_MAP_NAME, TestAdminTilesetUpload.SECOND_MAP_NAME]);
+        expect(
+            await mapTitles.evaluateAll(fields => fields.map(field => field.value)),
+            'The loaded session shows the saved map title and the title of the picture nobody renamed'
+        ).toEqual([TestAdminTilesetUpload.SAVED_MAP_TITLE, TestAdminTilesetUpload.SECOND_MAP_NAME]);
+        await TestAdminTilesetUpload.deleteSession(page, gameConfig, sessionId);
     }
 
     static run()
@@ -137,6 +190,9 @@ class TestAdminTilesetUpload
         test.describe('Admin Tileset Upload', () => {
             test('tileset uploaded from the Tileset Analyzer is analyzed with the map tile size, saved and listed as a session', async ({ page, screenshots, gameConfig, longRun }) => {
                 await TestAdminTilesetUpload.runUploadTest(page, screenshots, gameConfig, longRun);
+            });
+            test('loaded session shows the map name and title it was saved with', async ({ page, gameConfig, longRun }) => {
+                await TestAdminTilesetUpload.runSavedMapNamesTest(page, gameConfig, longRun);
             });
         });
     }
