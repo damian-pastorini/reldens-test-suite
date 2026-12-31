@@ -9,8 +9,9 @@
  * another sprite (not a room object, like the fishing spot) is broadcast as a remove but the other clients keep that
  * sprite, since only the drops sprites are removed; a pick up of a room object
  * with no item id gives nothing; a player that joins the room after the drop was created sees it and picks it up; the
- * room enables its auto dispose again when its last drop is removed; and a drop stays in the room while the player is
- * in another scene and is shown again when it comes back.
+ * room still waits for its dispose timeout when its last drop is picked up; the empty room with a drop stays open after
+ * that timeout and is closed with its last drop; and a drop stays in the room while the player is in another scene and
+ * is shown again when it comes back.
  *
  */
 
@@ -23,6 +24,7 @@ const { TradeSteps } = require('./helpers/trade-steps');
 const { RoomMessagesRecorder } = require('./helpers/room-messages-recorder');
 const { GameplayE2eStateApi } = require('./helpers/gameplay-e2e-state-api');
 const { E2eSeedAndRestoreApi } = require('./helpers/e2e-seed-and-restore-api');
+const { SecurityApi } = require('./helpers/security-api');
 const { Login } = require('./helpers/login');
 const { TimeConstants } = require('./helpers/time-constants');
 const { AdsConst } = projectRequire('./lib/ads/constants');
@@ -35,6 +37,7 @@ class TestRewardsDropsRules
 {
 
     static SAMPLE_AD_KEY = 'crazy-games-sample-video';
+    static DISPOSE_TIMEOUT_MS = 1000;
 
     static async fetchClientAnimation(page, animationKey)
     {
@@ -163,9 +166,45 @@ class TestRewardsDropsRules
         expect(dropsState.autoDispose, 'Disabled with a drop').toBe(false);
         await RoomMessagesRecorder.sendMessage(context.page, dropsKill.pickUp);
         await expect.poll(
-            async () => (await KillRewardsSteps.fetchDropsState(context.gameConfig)).autoDispose,
-            {message: 'Enabled again with the last drop removed', timeout: TimeConstants.SERVER_RESPONSE}
+            async () => (await KillRewardsSteps.fetchDropsState(context.gameConfig)).drops.length,
+            {message: 'The last drop is removed', timeout: TimeConstants.SERVER_RESPONSE}
+        ).toBe(0);
+        expect(
+            (await KillRewardsSteps.fetchDropsState(context.gameConfig)).autoDispose,
+            'The room still waits for its dispose timeout'
+        ).toBe(false);
+    }
+
+    static async runEmptyRoomTest(context)
+    {
+        let gameConfig = context.gameConfig;
+        let placement = await KillRewardsSteps.enterWithPlacedEnemy(context);
+        await KillRewardsSteps.changeEnemyReward(context, {dropQuantity: 1});
+        let drop = [...await KillRewardsSteps.killForDrops(context, placement)].shift();
+        let changed = await GameplayE2eStateApi.changeRoomProperty(
+            gameConfig,
+            context.e2eGroup,
+            Login.FOREST_ROOM_NAME,
+            'disposeTimeoutMs',
+            TestRewardsDropsRules.DISPOSE_TIMEOUT_MS
+        );
+        expect(changed.value, 'The empty forest closes soon: '+changed.error).toBe(TestRewardsDropsRules.DISPOSE_TIMEOUT_MS);
+        await Login.moveThroughChangePoint(context.page, gameConfig, Login.FOREST_ROOM_NAME, Login.TOWN_ROOM_NAME);
+        await expect.poll(
+            async () => (await KillRewardsSteps.fetchDropsState(gameConfig)).isDisposeWaitingForDrops,
+            {message: 'The empty forest passed its timeout and is still open', timeout: TimeConstants.SERVER_RESPONSE}
         ).toBe(true);
+        expect(
+            (await KillRewardsSteps.fetchDropsState(gameConfig)).drops.map(roomDrop => roomDrop.id),
+            'The drop is still on the ground'
+        ).toContain(drop.id);
+        let cleared = await SecurityApi.request(gameConfig, 'POST', '/api/e2e/drops/clear', {roomName: Login.FOREST_ROOM_NAME});
+        expect(cleared.removed, 'The drops of the empty forest are gone').toBeGreaterThan(0);
+        await expect.poll(
+            async () => Boolean((await KillRewardsSteps.fetchDropsState(gameConfig)).error),
+            {message: 'The empty forest is closed with its last drop', timeout: TimeConstants.SERVER_RESPONSE}
+        ).toBe(true);
+        await Login.moveThroughChangePoint(context.page, gameConfig, Login.TOWN_ROOM_NAME, Login.FOREST_ROOM_NAME);
     }
 
     static async runSceneChangeTest(context)
@@ -206,8 +245,11 @@ class TestRewardsDropsRules
             test('player joining after the drop sees it and picks it up', async ({ page, secondPage, screenshots, gameConfig, e2eGroup, longRun }) => {
                 await TestRewardsDropsRules.runJoinedLaterTest({page, secondPage, screenshots, gameConfig, e2eGroup, longRun});
             });
-            test('room enables its auto dispose when the last drop is removed', async ({ page, secondPage, screenshots, gameConfig, e2eGroup, longRun }) => {
+            test('room keeps waiting for its dispose timeout when the last drop is picked up', async ({ page, secondPage, screenshots, gameConfig, e2eGroup, longRun }) => {
                 await TestRewardsDropsRules.runAutoDisposeTest({page, secondPage, screenshots, gameConfig, e2eGroup, longRun});
+            });
+            test('empty room with a drop stays open after its dispose timeout and closes with the last drop', async ({ page, secondPage, screenshots, gameConfig, e2eGroup, longRun }) => {
+                await TestRewardsDropsRules.runEmptyRoomTest({page, secondPage, screenshots, gameConfig, e2eGroup, longRun});
             });
             test('drop stays in the room while the player is in another scene', async ({ page, secondPage, screenshots, gameConfig, e2eGroup, longRun }) => {
                 await TestRewardsDropsRules.runSceneChangeTest({page, secondPage, screenshots, gameConfig, e2eGroup, longRun});

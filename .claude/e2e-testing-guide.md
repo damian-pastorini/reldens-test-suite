@@ -676,7 +676,7 @@ placements wait for the client sprite on the placed position, not only for the s
 - `test-player-walk-animations.spec.js` (exclusive) - the walker alone on the town return point (`WalkObserverSetup`)
   walks a clear line while both clients record its sprite every frame: the moving frames play the walk animation of
   the line direction (the last move places the sprite on the stopped state and stops it), the name sprite keeps its
-  relative position and the depth is the sprite Y plus its body height
+  relative position and the depth is the bottom of the player body
 - `test-minimap.spec.js` (exclusive) - the sample round minimap: the open button shows the minimap camera and its
   circle and the close button hides them; the player marker follows the player walk on the minimap image (polled
   until the marker offset is zero, the marker updates one frame before the sprite interpolation); a closed minimap

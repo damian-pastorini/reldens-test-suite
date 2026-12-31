@@ -22,7 +22,7 @@ class AdminPanelSession
 
     static adminPath(gameConfig)
     {
-        return gameConfig.adminPath || '/reldens-admin';
+        return process.env.RELDENS_ADMIN_ROUTE_PATH || gameConfig.adminPath || '/reldens-admin';
     }
 
     static async openLogin(page, gameConfig, longRun)

@@ -12,7 +12,8 @@
  * time it was received. A stopped state stops the walk animation, unless the sprite is still on its way to the received
  * position. The camera follows the player on its exact position, on whole pixels only when its option is on. A player
  * with other animations plays its idle when it is added and when it stops, keeps walking under the animation of a skill
- * until it ends (or stops it with the walk option on), and the ones of its new skin after changing it.
+ * until it ends (or stops it with the walk option on), and the ones of its new skin after changing it. The depth of a
+ * player is the bottom of its body when it is added and when it moves, whatever the size offsets.
  *
  */
 
@@ -128,6 +129,24 @@ class TestPlayerEngineAnimations extends BaseTest
                     []
                 ]
             );
+        });
+    }
+
+    async testTheDepthIsTheBottomOfThePlayerBody()
+    {
+        await this.test('the depth of a player is the bottom of its body, added and moved, with any top offset', async () => {
+            let depths = [20, 32].map((topOffset) => {
+                let engine = this.createEngine({
+                    'client/players/size/topOffset': topOffset,
+                    'client/players/size/leftOffset': 0,
+                    'client/players/physicalBody/height': 25
+                });
+                let sprite = this.addPlayer(engine, GameConst.DOWN);
+                let addedDepth = sprite.depth;
+                engine.updatePlayer('session-a', {state: {x: 100, y: 140, dir: GameConst.DOWN, mov: true}});
+                return [addedDepth, sprite.depth];
+            });
+            this.assert.deepStrictEqual(depths, [[112.5, 152.5], [112.5, 152.5]]);
         });
     }
 

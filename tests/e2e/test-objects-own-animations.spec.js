@@ -6,7 +6,7 @@
  * object loaded again like on a restart, CharacterAnimationsSteps): a town NPC with an idle for each direction in its
  * client params plays one while it stands and, once it walked to another tile, the one of its last direction on both
  * clients; the same NPC with a positionFix in its client params draws its picture moved by it on every frame of its
- * walk on both clients, with the depth of that moved picture; every forest enemy of an object with one idle in its
+ * walk on both clients, with the depth of its body; every forest enemy of an object with one idle in its
  * animations rows (found by its layer name and id) plays
  * it, while the enemies of an object without idle keep their stored animation; and an object with its own "frameRate"
  * in its client params plays at that speed, while an object without it plays at the configured one.
@@ -99,7 +99,7 @@ class TestObjectsOwnAnimations
                 position: [objectAnimation.x, objectAnimation.y],
                 spritePosition: [objectAnimation.sceneSprite.x, objectAnimation.sceneSprite.y],
                 depth: objectAnimation.sceneSprite.depth,
-                height: objectAnimation.sceneSprite.height
+                tileHeight: window.reldens.getActiveScene().map.tileHeight
             }));
         }, objectKey);
     }
@@ -135,9 +135,9 @@ class TestObjectsOwnAnimations
                 frames.filter(
                     frame => frame.position[0] + positionFix.x !== frame.spritePosition[0]
                         || frame.position[1] + positionFix.y !== frame.spritePosition[1]
-                        || frame.spritePosition[1] + frame.height !== frame.depth
+                        || frame.position[1] + frame.tileHeight / 2 !== frame.depth
                 ),
-                'Every NPC frame draws its picture moved by its positionFix, with the depth of that picture'
+                'Every NPC frame draws its picture moved by its positionFix, with the depth of its body'
             ).toEqual([]);
         }
         await context.screenshots.capture(context.page, 'npc-position-fix-after-the-walk');
@@ -264,7 +264,7 @@ class TestObjectsOwnAnimations
             test('NPC plays the idle of its direction while it stands and its walk while it moves', async ({ page, secondPage, screenshots, gameConfig, e2eGroup, longRun }) => {
                 await TestObjectsOwnAnimations.runNpcIdleTest({page, secondPage, screenshots, gameConfig, e2eGroup, longRun});
             });
-            test('walking NPC keeps its picture moved by its positionFix and the depth of that picture on both clients', async ({ page, secondPage, screenshots, gameConfig, e2eGroup, longRun }) => {
+            test('walking NPC keeps its picture moved by its positionFix and the depth of its body on both clients', async ({ page, secondPage, screenshots, gameConfig, e2eGroup, longRun }) => {
                 await TestObjectsOwnAnimations.runNpcPositionFixTest({page, secondPage, screenshots, gameConfig, e2eGroup, longRun});
             });
             test('enemies with an idle play it and the ones without it keep their stored animation', async ({ page, screenshots, gameConfig, e2eGroup, longRun }) => {

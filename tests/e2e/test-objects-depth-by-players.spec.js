@@ -6,8 +6,8 @@
  * restart, CharacterAnimationsSteps): the NPC picture is moved up by the players top offset in its positionFix, like
  * the players sprites, its random movement is stopped on its original tile, and the player walks into its body from
  * below and from its right side with its body a bit lower or a bit higher; the player is drawn over the NPC only when
- * the bottom of its picture is under the NPC one (it stands in front of it), since both depths come from their drawn
- * pictures.
+ * the bottom of its picture is under the NPC one (it stands in front of it), since both depths come from the bottom of
+ * their bodies.
  *
  */
 
