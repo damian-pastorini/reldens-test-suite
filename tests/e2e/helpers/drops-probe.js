@@ -4,9 +4,10 @@
  *
  * Server side e2e endpoint for the drops specs: the drop objects of a room (the room objects of the pick up type) with
  * their object id, the id of the item they give, their position and their interaction limits, including the drops the
- * clients never received, with the room auto dispose flag; and the drops of a room removed (like the room removes a
- * picked drop, so the clients get the remove and the room enables its auto dispose again), also for every room the
- * players reset restores, so a drop left by a test never reaches the next one.
+ * clients never received, with the room auto dispose flag and if the empty room is only waiting for its drops to close;
+ * and the drops of a room removed (like the room removes a picked drop, so the clients get the remove and an empty room
+ * waiting for them is closed), also for every room the players reset restores, so a drop left by a test never reaches
+ * the next one.
  *
  */
 
@@ -30,6 +31,7 @@ class DropsProbe
     {
         return {
             autoDispose: room.autoDispose,
+            isDisposeWaitingForDrops: room.isDisposeWaitingForDrops,
             drops: DropsProbe.fetchDropObjects(room).map(drop => ({
                 id: drop.id,
                 itemId: drop.dropObject.itemId,
