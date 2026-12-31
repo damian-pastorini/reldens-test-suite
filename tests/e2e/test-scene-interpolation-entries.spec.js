@@ -83,7 +83,10 @@ class TestSceneInterpolationEntries
                 y: crafted.start.y,
                 key: objectKey,
                 autoStart: false,
-                sceneSprite: {anims: {play: () => true, stop: () => stopCalls.push(objectKey)}},
+                sceneSprite: {
+                    anims: {play: () => true, stop: () => stopCalls.push(objectKey)},
+                    characterAnimations: {stand: () => false}
+                },
                 updateObjectDepth: () => 0,
                 updateObjectAndSpritePositions: function(x, y){
                     this.x = x;
