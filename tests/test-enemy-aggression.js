@@ -50,7 +50,7 @@ class TestEnemyAggression extends BaseTest
 
     createRoom()
     {
-        let room = {listeners: [], roomWorld: {}};
+        let room = {listeners: [], roomWorld: {}, state: {players: new Map()}};
         room.roomWorld.on = (eventName, listener) => room.listeners.push(listener);
         return room;
     }
@@ -78,12 +78,35 @@ class TestEnemyAggression extends BaseTest
             let inBattlePlayers = {'session-1': true};
             let startedBattles = [];
             let listener = this.attachListener(this.createAggression(inBattlePlayers, this.interactionRadio, startedBattles));
-            let worldEvent = {target: {bodies: [this.createPlayerBody([110, 110])]}};
-            listener(worldEvent);
+            this.enemyRoom.state.players = new Map([['session-2', {physicalBody: this.createPlayerBody([110, 110])}]]);
+            listener({target: {bodies: []}});
             this.assert.deepStrictEqual(startedBattles, []);
             delete inBattlePlayers['session-1'];
-            listener(worldEvent);
+            listener({target: {bodies: []}});
             this.assert.deepStrictEqual(startedBattles, ['session-2']);
+        });
+    }
+
+    async testEnemyReadsOnlyThePlayersOfItsRoom()
+    {
+        await this.test('an aggressive enemy reads the players list of its room, never the walls or a player without body', async () => {
+            let startedBattles = [];
+            let wallReads = [];
+            let wall = {
+                get playerId()
+                {
+                    wallReads.push('playerId');
+                    return false;
+                }
+            };
+            let removedBody = Object.assign(this.createPlayerBody([110, 110]), {playerId: 'session-3', world: null});
+            this.enemyRoom.state.players = new Map([
+                ['session-3', {physicalBody: removedBody}],
+                ['session-4', {physicalBody: false}],
+                ['session-2', {physicalBody: this.createPlayerBody([110, 110])}]
+            ]);
+            this.attachListener(this.createAggression({}, this.interactionRadio, startedBattles))({target: {bodies: [wall]}});
+            this.assert.deepStrictEqual([startedBattles, wallReads], [['session-2'], []]);
         });
     }
 
@@ -91,14 +114,11 @@ class TestEnemyAggression extends BaseTest
     {
         await this.test('an aggressive enemy with interaction radio 0 starts the battle anywhere on its respawn area', async () => {
             let farPosition = [this.enemyPosition[0] + 10 * this.interactionRadio, this.enemyPosition[1]];
+            this.enemyRoom.state.players = new Map([['session-2', {physicalBody: this.createPlayerBody(farPosition)}]]);
             let radioBattles = [];
-            this.attachListener(this.createAggression({}, this.interactionRadio, radioBattles))(
-                {target: {bodies: [this.createPlayerBody(farPosition)]}}
-            );
+            this.attachListener(this.createAggression({}, this.interactionRadio, radioBattles))({target: {bodies: []}});
             let zeroRadioBattles = [];
-            this.attachListener(this.createAggression({}, 0, zeroRadioBattles))(
-                {target: {bodies: [this.createPlayerBody(farPosition)]}}
-            );
+            this.attachListener(this.createAggression({}, 0, zeroRadioBattles))({target: {bodies: []}});
             this.assert.deepStrictEqual([radioBattles, zeroRadioBattles], [[], ['session-2']]);
         });
     }
