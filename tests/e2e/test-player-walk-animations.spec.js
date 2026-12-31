@@ -10,7 +10,7 @@
  * animation picked by the sprite position against the state position less the size offsets; the last move places the
  * sprite on the stopped state and stops it in the same frame), the stopped sprite ends with its animation stopped, the
  * name sprite keeps
- * the same position relative to the player sprite on every frame and the sprite depth is its Y plus its body height,
+ * the same position relative to the player sprite on every frame and the sprite depth is the bottom of its body,
  * and the walker own camera moves in the walk direction. With the interpolation time 0 and the speed 1 on both clients every moving
  * frame lands the sprite on its state target, so the stopped state arrives on a sprite already on its target and still
  * stops its walk animation on every client (ISSUE #465).
@@ -65,7 +65,7 @@ class TestPlayerWalkAnimations
                 nameOffset: sprite.nameSprite
                     ? [Math.round(sprite.nameSprite.x - sprite.x), Math.round(sprite.nameSprite.y - sprite.y)]
                     : false,
-                isDepthByY: sprite.depth === sprite.y + sprite.body.height,
+                isDepthByY: sprite.depth === sprite.y + scene.player.topOff + scene.player.bodyHeight / 2,
                 cameraCenter: [scene.cameras.main.worldView.centerX, scene.cameras.main.worldView.centerY]
             });
         };
@@ -145,7 +145,7 @@ class TestPlayerWalkAnimations
             [...new Set(frames.map((frame) => sc.toJsonString(frame.nameOffset)))].length,
             'The name sprite keeps its position relative to the player sprite'
         ).toBe(1);
-        expect(frames.every((frame) => frame.isDepthByY), 'The sprite depth is its Y plus its body height').toBe(true);
+        expect(frames.every((frame) => frame.isDepthByY), 'The sprite depth is the bottom of its body').toBe(true);
     }
 
     static async runWalkAnimationTest(context, configPath, configValues)
