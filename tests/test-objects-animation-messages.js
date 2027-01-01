@@ -4,8 +4,8 @@
  *
  * Tests the messages that play animations of the objects and the deaths: an animation message runs the one of its
  * object, the death sprite of the skill (or the default one, also by direction) plays on the dead position at the depth
- * of the dead character (or of the bottom of its body without it, half a tile under its position), retried until it is
- * loaded, and the own sprite of the dead character plays its own death. A dead object without own death
+ * of the dead character (or without it the one the scene gives to the bottom of its body, half a tile under its
+ * position), retried until it is loaded, and the own sprite of the dead character plays its own death. A dead object without own death
  * keeps as it is until its body is inactive, with its own death it is hidden at the end only with the visibility option
  * on, and a dead player is always hidden: right away without own death and at its end with it.
  *
@@ -14,6 +14,7 @@
 const { projectRequire } = require('./project-require');
 const { BaseTest } = require('./base-test');
 const { CharacterSpriteBuilder } = require('./fixtures/character-sprite-builder');
+const { ObjectAnimationsBuilder } = require('./fixtures/object-animations-builder');
 const { ObjectsPlugin } = projectRequire('./lib/objects/client/plugin');
 const { ObjectBattleAnimation } = projectRequire('./lib/objects/client/object-battle-animation');
 const { ObjectsConst } = projectRequire('./lib/objects/constants');
@@ -48,8 +49,14 @@ class TestObjectsAnimationMessages extends BaseTest
             clearedTargets: 0,
             player: {currentTarget: false, players: {}},
             physics: {add: {}},
-            map: {tileHeight: this.tileHeight}
+            map: {tileHeight: this.tileHeight},
+            depthPositions: []
         };
+        deathScene.fetchCharacterDepth = (x, bodyBottom) => ObjectAnimationsBuilder.recordDepthPosition(
+            deathScene.depthPositions,
+            x,
+            bodyBottom
+        );
         deathScene.getAnimationByKey = () => availableChecks.shift();
         deathScene.physics.add.sprite = (x, y, key) => this.addDeathSprite(deathScene, x, y, key);
         deathScene.gameManager = {
@@ -137,9 +144,13 @@ class TestObjectsAnimationMessages extends BaseTest
                     Object.assign({}, this.deathMessage, {t: characterKey}),
                     deathScene.gameManager
                 );
-                return deathScene.sprites[0].depth;
+                return [deathScene.sprites[0].depth, deathScene.depthPositions];
             });
-            this.assert.deepStrictEqual(depths, [571, 523, this.deathMessage.y + this.tileHeight / 2]);
+            let bodyBottom = this.deathMessage.y + this.tileHeight / 2;
+            this.assert.deepStrictEqual(
+                depths,
+                [[571, []], [523, []], [bodyBottom, [[this.deathMessage.x, bodyBottom]]]]
+            );
         });
     }
 
