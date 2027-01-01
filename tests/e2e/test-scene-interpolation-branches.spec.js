@@ -9,13 +9,15 @@
  * is used; 2 decimals and the players size offsets for
  * the players, integers for the objects and bullets), a stopped entry places the sprite on the state position, the
  * disabled client interpolation and the missing player engine move nothing. It also checks the depth the scene gives
- * to every town map layer: the below player and change points depths from the config and the over player depth from
- * the layer position, and that with the client interpolation disabled (overridden for the group, restored by the next
+ * to every town map layer: the below player and change points depths from the config, and the over player layers hidden
+ * with each one of their tiles drawn once at the depth where its column ends, only inside the camera. With the client
+ * interpolation disabled (overridden for the group, restored by the next
  * players reset) every state change places the walking player sprite directly on its state position. The forest map
  * layers get the same depths, and the live registerLayers called on crafted maps registers nothing for a map without
- * layers, skips a layer that fails its creation while the next layers keep registering and gives an over player layer
- * at index 0 half the map height in pixels (every over player layer gets that half plus its position, so it is drawn
- * over the players standing on its tiles). The long run
+ * layers, skips a layer that fails its creation while the next layers keep registering and draws by columns an over
+ * player layer at any index. The live mapOverPlayerEndRows on CraftedOverPlayerMaps gives the row where every tile ends:
+ * a round tree, a tree that touches longer ones, a single tile, several layers, a gap in a column, the map borders and a
+ * map without over player tiles. The long run
  * videos start in gameplay and explain each check on screen (SceneInterpolationShowcase and
  * SceneInterpolationBranchesShowcase), the normal run keeps its walk and the checks are the same in both runs.
  *
@@ -32,6 +34,7 @@ const { InitialClientConfig } = require('./helpers/initial-client-config');
 const { InterpolationFramesRecorder } = require('./helpers/interpolation-frames-recorder');
 const { InterpolatedFrameExpectation } = require('./helpers/interpolated-frame-expectation');
 const { SceneInterpolationProbe } = require('./helpers/scene-interpolation-probe');
+const { CraftedOverPlayerMaps } = require('./helpers/crafted-over-player-maps');
 const { LongRunShowcase } = require('./helpers/long-run-showcase');
 const { ClientInterpolationShowcase } = require('./helpers/client-interpolation-showcase');
 const { SceneInterpolationShowcase } = require('./helpers/scene-interpolation-showcase');
@@ -46,41 +49,25 @@ class TestSceneInterpolationBranches
     static PROBE_BULLET_KEY = 'e2e-interpolation-bullet';
     static CLIENT_INTERPOLATION_PATH = 'client/general/engine/clientInterpolation';
     static WALK_MS = 1500;
-    static CRAFTED_MAP = {height: 10, tileHeight: 32};
-    static REGISTER_CRAFTED_LAYERS = (crafted) => crafted.layersNamesList.map((layersNames) => [{
-        configManager: window.reldens.getActiveScene().configManager,
-        generatedTilesets: [],
-        layers: {},
-        key: 'e2e-crafted-map',
-        map: {
-            heightInPixels: crafted.mapSize.height * crafted.mapSize.tileHeight,
-            layers: layersNames.map((name) => ({name})),
-            createLayer: (name) => 'e2e-failing-layer' === name ? null : {
-                layer: {name},
-                depth: 0,
-                setDepth: function(depth){
-                    this.depth = depth;
-                }
-            }
-        }
-    }].map((craftedScene) => ({
-        registered: window.reldens.getActiveScene().registerLayers.call(craftedScene),
-        layers: Object.keys(craftedScene.layers).map((layerIndex) => ({
-            name: craftedScene.layers[layerIndex].layer.name,
-            depth: craftedScene.layers[layerIndex].depth
-        }))
-    })).pop());
 
     static expectLayersDepths(layersData, mapLabel)
     {
         expect(layersData.layers.length, 'Every '+mapLabel+' map layer is created').toBe(layersData.mapLayersCount);
         expect(
-            layersData.layers.map(layer => ({name: layer.name, depth: layer.depth})),
-            'Every '+mapLabel+' layer gets the depth of its name and position'
+            layersData.layers.map(layer => ({name: layer.name, depth: layer.depth, isVisible: layer.isVisible})),
+            'Every '+mapLabel+' layer gets the depth of its name and only the over player ones are hidden'
         ).toEqual(layersData.layers.map(layer => ({
             name: layer.name,
-            depth: SceneInterpolationProbe.expectedLayerDepth(layer, layersData)
+            depth: SceneInterpolationProbe.expectedLayerDepth(layer, layersData),
+            isVisible: !layer.name.includes('over-player')
         })));
+        expect(layersData.overPlayerTiles.length, 'The '+mapLabel+' has over player tiles').toBeGreaterThan(0);
+        expect(layersData.drawnTiles, 'Every '+mapLabel+' over player tile is drawn once, at the end of its column')
+            .toEqual(layersData.overPlayerTiles);
+        expect(layersData.drawnCameraTiles, 'The '+mapLabel+' draws only the over player tiles inside the camera')
+            .toEqual(layersData.cameraTiles);
+        expect(layersData.cameraTiles.length, 'The '+mapLabel+' has over player tiles out of the camera')
+            .toBeLessThan(layersData.overPlayerTiles.length);
     }
 
     static expectPlayersBranches(results)
@@ -225,21 +212,22 @@ class TestSceneInterpolationBranches
     {
         await Login.loginAndEnterForest(page, gameConfig, longRun);
         TestSceneInterpolationBranches.expectLayersDepths(await SceneInterpolationProbe.readLayersDepths(page), 'forest');
-        let craftedMap = TestSceneInterpolationBranches.CRAFTED_MAP;
-        let crafted = await page.evaluate(TestSceneInterpolationBranches.REGISTER_CRAFTED_LAYERS, {
-            mapSize: craftedMap,
-            layersNamesList: [[], ['ground', 'e2e-failing-layer', 'over-player-last'], ['over-player-first', 'ground']]
-        });
-        let halfMapHeight = craftedMap.height * craftedMap.tileHeight / 2;
+        let crafted = await page.evaluate(CraftedOverPlayerMaps.REGISTER_LAYERS, CraftedOverPlayerMaps.LAYERS_NAMES);
         expect(crafted[0], 'A map with zero layers registers nothing').toEqual({registered: false, layers: []});
         expect(crafted[1], 'A failed layer is skipped and the next layers keep registering').toEqual({
             registered: true,
-            layers: [{name: 'ground', depth: 0}, {name: 'over-player-last', depth: halfMapHeight + 1}]
+            layers: [{name: 'ground', endRows: false}, {name: 'over-player-last', endRows: 'e2e-end-rows'}]
         });
-        expect(crafted[2], 'An over player layer at index 0 gets half the map height').toEqual({
+        expect(crafted[2], 'An over player layer at index 0 is drawn by the end of its tiles too').toEqual({
             registered: true,
-            layers: [{name: 'over-player-first', depth: halfMapHeight}, {name: 'ground', depth: 0}]
+            layers: [{name: 'over-player-first', endRows: 'e2e-end-rows'}, {name: 'ground', endRows: false}]
         });
+        expect(
+            await CraftedOverPlayerMaps.mapEndRows(page),
+            'The row where the column of every crafted over player tile ends'
+        ).toEqual(CraftedOverPlayerMaps.END_ROWS.map(
+            (craftedMap) => ({description: craftedMap.description, endRows: craftedMap.endRows})
+        ));
     }
 
     static async runDisabledInterpolationTest(page, screenshots, gameConfig, e2eGroup, longRun)
@@ -313,10 +301,10 @@ class TestSceneInterpolationBranches
             test('scene interpolation skips the missing bodies, ends the entries in place and stops when disabled', async ({ page, screenshots, gameConfig, e2eGroup, longRun }) => {
                 await TestSceneInterpolationBranches.runBranchesTest(page, screenshots, gameConfig, e2eGroup, longRun);
             });
-            test('scene map layers get the depth of their layer name and position', async ({ page, screenshots, gameConfig, e2eGroup, longRun }) => {
+            test('scene map layers get the depth of their layer name and the over player tiles the end of their column', async ({ page, screenshots, gameConfig, e2eGroup, longRun }) => {
                 await TestSceneInterpolationBranches.runLayersDepthTest(page, screenshots, gameConfig, e2eGroup, longRun);
             });
-            test('the forest layers and crafted maps get the depth of their layer name and position', async ({ page, gameConfig, longRun }) => {
+            test('the forest layers and crafted maps get the depth of their layer name and the end of their columns', async ({ page, gameConfig, longRun }) => {
                 await TestSceneInterpolationBranches.runOtherMapLayersTest(page, gameConfig, longRun);
             });
         });
