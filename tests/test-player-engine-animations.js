@@ -13,8 +13,7 @@
  * position. The camera follows the player on its exact position, on whole pixels only when its option is on. A player
  * with other animations plays its idle when it is added and when it stops, keeps walking under the animation of a skill
  * until it ends (or stops it with the walk option on), and the ones of its new skin after changing it. The depth of a
- * player is the one the scene gives to the bottom of its body when it is added and when it moves, whatever the size
- * offsets.
+ * player is the bottom of its body when it is added and when it moves, whatever the size offsets.
  *
  */
 
@@ -41,13 +40,7 @@ class TestPlayerEngineAnimations extends BaseTest
             physics: {add: {}},
             clientInterpolation: false,
             interpolatePlayersPosition: {},
-            depthPositions: [],
-            getAnimationByKey: (animationKey) => sc.get(animations, animationKey, false),
-            fetchCharacterDepth: (x, bodyBottom) => ObjectAnimationsBuilder.recordDepthPosition(
-                scene.depthPositions,
-                x,
-                bodyBottom
-            )
+            getAnimationByKey: (animationKey) => sc.get(animations, animationKey, false)
         };
         scene.physics.add.sprite = (x, y, textureKey) => {
             let sprite = ObjectAnimationsBuilder.createSprite(x, y, textureKey);
@@ -141,7 +134,7 @@ class TestPlayerEngineAnimations extends BaseTest
 
     async testTheDepthIsTheBottomOfThePlayerBody()
     {
-        await this.test('the depth of a player is the scene one for the bottom of its body, added and moved, with any offsets', async () => {
+        await this.test('the depth of a player is the bottom of its body, added and moved, with any offsets', async () => {
             let depths = [{top: 20, left: 0}, {top: 32, left: 8}].map((offsets) => {
                 let engine = this.createEngine({
                     'client/players/size/topOffset': offsets.top,
@@ -151,10 +144,9 @@ class TestPlayerEngineAnimations extends BaseTest
                 let sprite = this.addPlayer(engine, GameConst.DOWN);
                 let addedDepth = sprite.depth;
                 engine.updatePlayer('session-a', {state: {x: 130, y: 140, dir: GameConst.DOWN, mov: true}});
-                return [addedDepth, sprite.depth, engine.scene.depthPositions];
+                return [addedDepth, sprite.depth];
             });
-            let expected = [112.5, 152.5, [[100, 112.5], [130, 152.5]]];
-            this.assert.deepStrictEqual(depths, [expected, expected]);
+            this.assert.deepStrictEqual(depths, [[112.5, 152.5], [112.5, 152.5]]);
         });
     }
 
