@@ -65,10 +65,7 @@ class TestPlayerWalkAnimations
                 nameOffset: sprite.nameSprite
                     ? [Math.round(sprite.nameSprite.x - sprite.x), Math.round(sprite.nameSprite.y - sprite.y)]
                     : false,
-                isDepthByY: sprite.depth === scene.fetchCharacterDepth(
-                    sprite.x + scene.player.leftOff,
-                    sprite.y + scene.player.topOff + scene.player.bodyHeight / 2
-                ),
+                isDepthByY: sprite.depth === sprite.y + scene.player.topOff + scene.player.bodyHeight / 2,
                 cameraCenter: [scene.cameras.main.worldView.centerX, scene.cameras.main.worldView.centerY]
             });
         };

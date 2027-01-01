@@ -144,8 +144,7 @@ class SceneInterpolationShowcase
         );
         await MovementScenario.movePlayer(page, context, walkArea.downTile, context.navTimeout);
         let coverWalk = {walkStartTile: walkArea.downTile, coveredTile, coverDepth: coverLayer.depth};
-        coverWalk.firstCaption = coverLayer.name+' depth: '+layersData.mapHeight+' x '+layersData.tileHeight
-            +' / 2 + '+coverLayer.layerIndex+' = '+coverLayer.depth
+        coverWalk.firstCaption = coverLayer.name+' depth, the end of the roof: '+coverLayer.depth
             +', player depth: '+(await SceneInterpolationProbe.readPlayerDepths(page)).player;
         return coverWalk;
     }

@@ -2,12 +2,12 @@
  *
  * Reldens - Test Characters Behind Over Player Tiles
  *
- * Tests the draw order of the characters and the "over-player" layers next to a tree of the default town (exclusive
- * group): a player and an NPC are drawn under the leaves only when their feet are on one of the leaves tiles, and over
- * them beside the trunk, always with leaves over their picture. The player is also drawn over them in front of the trunk
- * and one pixel out of the tile, on its own client and on another one. Two players next to the tree are ordered by the
- * bottom of their bodies, one in front is drawn over one behind, and the positions out of the map have no leaves. A
- * player and an NPC
+ * Tests the draw order of the characters and the "over-player" tiles next to a tree of the default town (exclusive
+ * group), read from the objects list the scene draws in order: a player and an NPC are drawn under every column of leaves
+ * that ends below their feet and over the ones that end above them: on the first and last leaves rows, on the last pixel
+ * of a leaves tile and one below it, one pixel beside it, beside the trunk and in front of it, on the player own client
+ * and on another one. Two players next to the tree are always ordered by the bottom of their bodies: the one in front is
+ * drawn over the one behind, also when only the one in front stands on a leaves tile. A player and an NPC
  * that stay still are drawn right on a client that joins later, and again when that client comes back to the town from
  * the forest, where its own player is also covered only behind the tree.
  *
@@ -27,16 +27,66 @@ class TestCharactersBehindOverPlayerTiles
 {
 
     static PLACES = {
-        behind: {name: 'behind the tree', tile: [7, 31], offset: [0, 0], isBehind: true},
-        behindOtherSide: {name: 'behind the other side of the tree', tile: [4, 31], offset: [0, 0], isBehind: true},
-        lastRowPixel: {name: 'on the last pixel of the leaves tile', tile: [7, 31], offset: [0, 4], isBehind: true},
-        belowTile: {name: 'one pixel below the leaves tile', tile: [7, 31], offset: [0, 5], isBehind: false},
-        lastColumnPixel: {name: 'on the last column of the leaves tile', tile: [7, 31], offset: [15, 0], isBehind: true},
-        besideTile: {name: 'one pixel at the right of the leaves tile', tile: [7, 31], offset: [16, 0], isBehind: false},
-        besideTrunk: {name: 'beside the trunk', tile: [7, 32], offset: [0, 0], isBehind: false},
-        inFront: {name: 'in front of the trunk', tile: [5, 33], offset: [0, 0], isBehind: false}
+        aboveLeaves: {name: 'above the leaves', tile: [5, 26], offset: [0, 0], over: [], under: []},
+        firstLeavesRow: {
+            name: 'on the first row of the leaves',
+            tile: [5, 27],
+            offset: [0, 0],
+            over: [4, 5, 6],
+            under: []
+        },
+        behind: {name: 'behind the tree', tile: [7, 31], offset: [0, 0], over: [6, 7], under: [8]},
+        behindOtherSide: {
+            name: 'behind the other side of the tree',
+            tile: [4, 31],
+            offset: [0, 0],
+            over: [4, 5],
+            under: [3]
+        },
+        lastRowPixel: {
+            name: 'on the last pixel of the leaves tile',
+            tile: [7, 31],
+            offset: [0, 4],
+            over: [6, 7],
+            under: [8]
+        },
+        belowTile: {
+            name: 'one pixel below the leaves tile',
+            tile: [7, 31],
+            offset: [0, 5],
+            over: [],
+            under: [6, 7, 8]
+        },
+        lastColumnPixel: {
+            name: 'on the last column of the leaves tile',
+            tile: [7, 31],
+            offset: [15, 0],
+            over: [7],
+            under: [8]
+        },
+        besideTile: {
+            name: 'one pixel at the right of the leaves tile',
+            tile: [7, 31],
+            offset: [16, 0],
+            over: [7],
+            under: [8]
+        },
+        besideLeaves: {
+            name: 'one body at the right of the leaves',
+            tile: [7, 31],
+            offset: [26, 0],
+            over: [7],
+            under: [8]
+        },
+        besideTree: {name: 'beside the tree above its end', tile: [2, 30], offset: [0, 0], over: [3], under: []},
+        belowSide: {name: 'beside the tree below its end', tile: [2, 31], offset: [0, 0], over: [], under: [3]},
+        besideTrunk: {name: 'beside the trunk', tile: [7, 32], offset: [0, 0], over: [], under: [6, 7, 8]},
+        inFront: {name: 'in front of the trunk', tile: [5, 33], offset: [0, 0], over: [], under: [4, 5, 6]}
     };
+    static NPC_BESIDE_TRUNK = Object.assign({}, this.PLACES.besideTrunk, {under: [6, 7]});
     static FIRST_DRAWN_OVER_SECOND = [
+        ['firstLeavesRow', 'aboveLeaves'],
+        ['lastRowPixel', 'besideLeaves'],
         ['lastRowPixel', 'behindOtherSide'],
         ['inFront', 'besideTrunk'],
         ['inFront', 'behindOtherSide']
@@ -51,36 +101,21 @@ class TestCharactersBehindOverPlayerTiles
             ? scene.objectsAnimations[character.npcKey].sceneSprite
             : scene.player.players[character.sessionId];
         let bounds = sprite.getBounds();
-        let leaves = {depth: sprite.depth, tiles: 0, layers: 0, layersOver: 0, layersUnder: 0};
-        for(let layerIndex of Object.keys(scene.layers)){
-            let mapLayer = scene.layers[layerIndex];
-            if(-1 === mapLayer.layer.name.indexOf('over-player')){
+        let wholeMapCamera = {worldView: {x: 0, y: 0, right: scene.map.widthInPixels, bottom: scene.map.heightInPixels}};
+        scene.children.depthSort();
+        let spriteOrder = scene.children.list.indexOf(sprite);
+        let leaves = {spriteOrder, over: [], under: []};
+        for(let drawOrder of scene.children.list.keys()){
+            let mapLayer = scene.children.list[drawOrder];
+            if('TilemapLayer' !== mapLayer.type || !mapLayer.visible || !mapLayer.layer.name.includes('over-player')){
                 continue;
             }
-            leaves.tiles += mapLayer.getTilesWithinWorldXY(
-                bounds.x,
-                bounds.y,
-                bounds.width,
-                bounds.height,
-                {isNotEmpty: true}
-            ).length;
-            leaves.layers++;
-            leaves.layersOver += sprite.depth < mapLayer.depth ? 1 : 0;
-            leaves.layersUnder += sprite.depth > mapLayer.depth ? 1 : 0;
+            leaves[spriteOrder < drawOrder ? 'over' : 'under'].push(...mapLayer.cull(wholeMapCamera).filter(
+                tile => tile.pixelX < bounds.right && tile.pixelX + tile.width > bounds.left
+                    && tile.pixelY < bounds.bottom && tile.pixelY + tile.height > bounds.top
+            ).map(tile => tile.x));
         }
         return leaves;
-    };
-    static READ_DEPTHS_OUT_OF_THE_MAP = () => {
-        let scene = window.reldens.getActiveScene();
-        return [
-            [-1, scene.map.tileHeight],
-            [scene.map.widthInPixels, scene.map.tileHeight],
-            [scene.map.tileWidth, 0],
-            [scene.map.tileWidth, scene.map.heightInPixels + 1]
-        ].map(position => Object.keys(scene.layers).some(
-            layerIndex => -1 !== scene.layers[layerIndex].layer.name.indexOf('over-player')
-                && scene.layers[layerIndex].depth >= scene.fetchCharacterDepth(position[0], position[1])
-        ));
     };
 
     static fetchPosition(place)
@@ -132,12 +167,12 @@ class TestCharactersBehindOverPlayerTiles
             'The client shows the '+description
         ).toBe(true);
         let leaves = await page.evaluate(TestCharactersBehindOverPlayerTiles.READ_LEAVES, character);
-        expect(leaves.tiles, 'There are leaves over the picture of the '+description).toBeGreaterThan(0);
+        expect(leaves.spriteOrder, 'The scene draws the '+description).toBeGreaterThan(-1);
         expect(
-            [leaves.layersOver, leaves.layersUnder],
-            'The leaves layers drawn over and under the '+description
-        ).toEqual(place.isBehind ? [leaves.layers, 0] : [0, leaves.layers]);
-        return leaves.depth;
+            [leaves.over, leaves.under].map(columns => [...new Set(columns)].sort()),
+            'The columns of leaves drawn over and under the '+description
+        ).toEqual([place.over, place.under]);
+        return leaves.spriteOrder;
     }
 
     static async expectPlayerOnClients(context, players, place)
@@ -172,6 +207,10 @@ class TestCharactersBehindOverPlayerTiles
                 places[1]
             ));
         }
+        await context.screenshots.capture(
+            context.page,
+            'player-'+places[0].name.replaceAll(' ', '-')+'-over-the-one-'+places[1].name.replaceAll(' ', '-')
+        );
     }
 
     static async runPlayersTest(context)
@@ -189,10 +228,6 @@ class TestCharactersBehindOverPlayerTiles
         for(let placesKeys of TestCharactersBehindOverPlayerTiles.FIRST_DRAWN_OVER_SECOND){
             await TestCharactersBehindOverPlayerTiles.expectFirstDrawnOverSecond(context, players, placesKeys);
         }
-        expect(
-            await context.page.evaluate(TestCharactersBehindOverPlayerTiles.READ_DEPTHS_OUT_OF_THE_MAP),
-            'No leaves cover the left, right, top and bottom positions out of the map'
-        ).toEqual([false, false, false, false]);
         expect(pagesErrors, 'The clients do not throw').toEqual([[], []]);
     }
 
@@ -202,8 +237,9 @@ class TestCharactersBehindOverPlayerTiles
         await TeamSteps.enterPlayers(context, 1);
         await TestCharactersBehindOverPlayerTiles.waitForShownLayers(context.page);
         let npc = await RoomMovementApi.fetchObject(context.gameConfig, Login.TOWN_ROOM_NAME, npcKey);
-        for(let placeKey of ['behind', 'behindOtherSide', 'besideTrunk']){
-            let place = TestCharactersBehindOverPlayerTiles.PLACES[placeKey];
+        let places = TestCharactersBehindOverPlayerTiles.PLACES;
+        let npcBesideTrunk = TestCharactersBehindOverPlayerTiles.NPC_BESIDE_TRUNK;
+        for(let place of [places.behind, places.behindOtherSide, npcBesideTrunk]){
             await TestCharactersBehindOverPlayerTiles.placeStillNpc(context, place);
             await TestCharactersBehindOverPlayerTiles.expectShown(context.page, {npcKey}, place);
             await context.screenshots.capture(context.page, 'npc-'+place.name.replaceAll(' ', '-'));
@@ -228,7 +264,7 @@ class TestCharactersBehindOverPlayerTiles
         await TestCharactersBehindOverPlayerTiles.expectShown(
             context.secondPage,
             {npcKey: context.gameConfig.e2eNpcKey},
-            places.besideTrunk
+            TestCharactersBehindOverPlayerTiles.NPC_BESIDE_TRUNK
         );
     }
 
@@ -258,7 +294,7 @@ class TestCharactersBehindOverPlayerTiles
     {
         test.describe('Characters Behind Over Player Tiles', () => {
             test(
-                'the leaves of a tree cover a player only when its feet are on their tiles',
+                'the leaves of a tree cover a player only when its feet are above their end',
                 async ({ page, secondPage, screenshots, gameConfig, e2eGroup, longRun }) => {
                     await TestCharactersBehindOverPlayerTiles.runPlayersTest(
                         {page, secondPage, screenshots, gameConfig, e2eGroup, longRun}
@@ -266,7 +302,7 @@ class TestCharactersBehindOverPlayerTiles
                 }
             );
             test(
-                'the leaves of a tree cover an NPC only when its feet are on their tiles',
+                'the leaves of a tree cover an NPC only when its feet are above their end',
                 async ({ page, screenshots, gameConfig, e2eGroup, longRun }) => {
                     await TestCharactersBehindOverPlayerTiles.runNpcTest(
                         {page, screenshots, gameConfig, e2eGroup, longRun}

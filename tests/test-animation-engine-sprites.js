@@ -3,9 +3,8 @@
  * Reldens - Test Animation Engine Sprites
  *
  * Tests the sprites the AnimationEngine creates for an object: the load on demand, the frame size mismatch, the
- * autoStart, destroyOnComplete and highlight options, the positionFix position and the depth, which is the one the scene
- * gives to the bottom of the object body (one tile high) when it is created and when it moves, whatever its positionFix
- * and picture height.
+ * autoStart, destroyOnComplete and highlight options, the positionFix position and the depth, which is the bottom of
+ * the object body (one tile high) when it is created and when it moves, whatever its positionFix and picture height.
  *
  */
 
@@ -181,20 +180,10 @@ class TestAnimationEngineSprites extends BaseTest
                 context.engine.createAnimation();
                 let createdDepth = context.sprites[0].depth;
                 context.engine.updateObjectAndSpritePositions(movedX, movedY);
-                return [
-                    createdDepth,
-                    context.engine.updateObjectDepth(),
-                    context.sprites[0].depth,
-                    context.depthPositions
-                ];
+                return [createdDepth, context.engine.updateObjectDepth(), context.sprites[0].depth];
             });
             let halfBody = ObjectAnimationsBuilder.TILE_HEIGHT / 2;
-            let expected = [
-                this.doorProps.y + halfBody,
-                movedY + halfBody,
-                movedY + halfBody,
-                [[this.doorProps.x, this.doorProps.y + halfBody], [movedX, movedY + halfBody]]
-            ];
+            let expected = [this.doorProps.y + halfBody, movedY + halfBody, movedY + halfBody];
             this.assert.deepStrictEqual(depths, [expected, expected]);
         });
     }

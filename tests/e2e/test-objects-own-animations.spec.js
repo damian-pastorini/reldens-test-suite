@@ -100,7 +100,7 @@ class TestObjectsOwnAnimations
                 position: [objectAnimation.x, objectAnimation.y],
                 spritePosition: [objectAnimation.sceneSprite.x, objectAnimation.sceneSprite.y],
                 depth: objectAnimation.sceneSprite.depth,
-                bodyDepth: scene.fetchCharacterDepth(objectAnimation.x, objectAnimation.y + scene.map.tileHeight / 2)
+                bodyDepth: objectAnimation.y + scene.map.tileHeight / 2
             }));
         }, objectKey);
     }

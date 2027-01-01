@@ -9,8 +9,8 @@
  * the position and the entry state calculated by InterpolatedFrameExpectation. Every frame also keeps the texture its
  * sprite renders while it is visible, so a bullet flying with a missing texture or hidden fails the spec, the
  * animation its sprite is playing (collected in the summary, so a bullet that never plays its animation fails), and for
- * the objects whether the sprite depth is the one the scene gives to the bottom of its body (counted in the summary). The page
- * errors are collected, so a failing client update (like a missing import) fails the spec. The stopped recording also
+ * the objects whether the sprite depth is the bottom of its body (counted in the summary). The page errors are
+ * collected, so a failing client update (like a missing import) fails the spec. The stopped recording also
  * keeps the bullets still flying, and the bullets flight wait answers false when no bullet flew and ended in time. A
  * player or an object is on its stopped state once its sprite is there and its interpolation entry ended.
  *
@@ -42,10 +42,7 @@ class InterpolationFramesRecorder
             let readRenderedTexture = (sprite) => sprite?.visible && 0 < sprite.alpha ? sprite.texture?.key : false;
             let readPlayingAnimation = (sprite) => sprite?.anims?.isPlaying ? sprite.anims.currentAnim?.key : false;
             let isObjectDepthByY = (target) => 'object' !== target.kind || !target.sprite?.sceneSprite
-                || target.sprite.sceneSprite.depth === scene.fetchCharacterDepth(
-                    target.sprite.x,
-                    target.sprite.y + scene.map.tileHeight / 2
-                );
+                || target.sprite.sceneSprite.depth === target.sprite.y + scene.map.tileHeight / 2;
             let fetchTargets = () => [
                 ...tracked.players.map(key => ({
                     kind: 'player',

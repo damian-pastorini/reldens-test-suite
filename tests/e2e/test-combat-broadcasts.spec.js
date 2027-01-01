@@ -4,7 +4,7 @@
  *
  * Tests what the other clients of the room get from a fight on a placed forest enemy (CombatSkillCasting): the attack,
  * hit and effect sprites of another player, the enemy life bar updates, the death animation (drawn at the depth of the
- * dead enemy, under the map layers drawn over the players only when it died on one of their tiles), the removed life bar, the
+ * dead enemy, the bottom of its body), the removed life bar, the
  * cleared target and the enemy sprite hidden on both clients when the enemy dies, the restored full life bar and the
  * enemy sprite shown again on both clients when it respawns active (its sprite jumps to the respawn body position in
  * one frame, the respawn avoids the interpolation, and it is hidden again once the enemies are disabled from the
@@ -80,19 +80,9 @@ class TestCombatBroadcasts
             scene.sys.events.off('addedtoscene', onAdded);
             let enemy = scene.objectsAnimations[args.enemyKey];
             let enemyDepth = enemy.sceneSprite.depth;
-            let overPlayerLayers = Object.keys(scene.layers).map((layerIndex) => scene.layers[layerIndex]).filter(
-                (layer) => -1 !== layer.layer.name.indexOf('over-player')
-            );
-            let isBehindTiles = overPlayerLayers.some(
-                (layer) => layer.hasTileAtWorldXY(enemy.x, enemy.y + scene.map.tileHeight / 2 - 1)
-            );
+            let bodyDepth = enemy.y + scene.map.tileHeight / 2;
             Promise.resolve().then(() => {
-                window.e2eDeathDepths = {
-                    deathDepth: gameObject.depth,
-                    enemyDepth,
-                    isBehindTiles,
-                    overPlayerDepths: overPlayerLayers.map((layer) => layer.depth)
-                };
+                window.e2eDeathDepths = {deathDepth: gameObject.depth, enemyDepth, bodyDepth};
             });
         };
         scene.sys.events.on('addedtoscene', onAdded);
@@ -194,15 +184,10 @@ class TestCombatBroadcasts
         await CombatSkillCasting.castSkill(page, context, TestCombatBroadcasts.ATTACK_SHORT, 2);
         await SceneSpritesRecorder.waitForTextures(secondPage, [TestCombatBroadcasts.DEATH_ANIMATION_KEY], context.timeout);
         let deathDepths = await secondPage.evaluate(() => window.e2eDeathDepths);
-        expect(deathDepths.overPlayerDepths.length, 'The forest has layers drawn over the players').toBeGreaterThan(0);
         expect(
-            [
-                deathDepths.deathDepth,
-                deathDepths.overPlayerDepths.every((depth) => deathDepths.deathDepth < depth),
-                deathDepths.overPlayerDepths.every((depth) => deathDepths.deathDepth > depth)
-            ],
-            'The death sprite is drawn at the depth of the dead enemy, under the layers over the players only on their tiles'
-        ).toEqual([deathDepths.enemyDepth, deathDepths.isBehindTiles, !deathDepths.isBehindTiles]);
+            [deathDepths.deathDepth, deathDepths.enemyDepth],
+            'The death sprite is drawn at the depth of the dead enemy, the bottom of its body'
+        ).toEqual([deathDepths.bodyDepth, deathDepths.bodyDepth]);
         await expect.poll(
             async () => await secondPage.evaluate(() => window.reldens.getCurrentPlayer().currentTarget),
             {message: 'The second client target must be cleared', timeout: context.timeout}
