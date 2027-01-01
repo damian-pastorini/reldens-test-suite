@@ -9,9 +9,10 @@
  * sprite position (for the player the sprite position plus the size offsets, ISSUE #462), a moving entry and a stopped entry (the real state, so the sprites end where they started). The real
  * entries waiting for the next frame (a state update of any player or object received after the last frame) are set
  * aside during the evaluation and put back after it, so every branch runs only with the crafted entries. It also
- * reads the depth of every map layer the scene created, so the depths are compared with the layer name and index rules.
+ * reads the depth of every map layer the scene created, and the tiles of the over player layers with the depth of the end
+ * of their column next to the ones the scene draws with their depths, in the whole map and inside the camera.
  * For the long run videos (SceneInterpolationShowcase) it reads the client interpolation values, the player depths, the
- * walkable tiles covered by the over player layers and the layer covering a tile, and it sets an entry that the real
+ * walkable tiles covered by the over player layers and the layer drawn over a tile, and it sets an entry that the real
  * frames process, so a moving entry and the stopped entry with the real state are visible on the screen.
  *
  */
@@ -179,10 +180,9 @@ class SceneInterpolationProbe
             if(!scene?.map){
                 return false;
             }
+            let map = scene.map;
             let layersData = {
-                mapLayersCount: scene.map.layers.length,
-                mapHeight: scene.map.height,
-                tileHeight: scene.map.tileHeight,
+                mapLayersCount: map.layers.length,
                 belowPlayerDepth: window.reldens.config.get('client/map/layersDepth/belowPlayer'),
                 changePointsDepth: window.reldens.config.get('client/map/layersDepth/changePoints'),
                 layers: []
@@ -191,9 +191,33 @@ class SceneInterpolationProbe
                 layersData.layers.push({
                     layerIndex: Number(layerIndex),
                     name: scene.layers[layerIndex].layer.name,
-                    depth: scene.layers[layerIndex].depth
+                    depth: scene.layers[layerIndex].depth,
+                    isVisible: scene.layers[layerIndex].visible
                 });
             }
+            let readTile = (mapLayer, tile, depth) => [mapLayer.layerIndex, tile.x, tile.y, depth].join();
+            let fetchEndDepth = (tile) => scene.overPlayerEndRows[tile.y * map.width + tile.x] * map.tileHeight + 1;
+            let hiddenLayers = Object.keys(scene.layers).map(layerIndex => scene.layers[layerIndex]).filter(
+                mapLayer => mapLayer.layer.name.includes('over-player')
+            );
+            let drawnLayers = scene.children.list.filter(
+                child => 'TilemapLayer' === child.type && child.visible && child.layer.name.includes('over-player')
+            );
+            let readDrawnTiles = (camera) => drawnLayers.flatMap(
+                mapLayer => mapLayer.cull(camera).map(tile => readTile(mapLayer, tile, mapLayer.depth))
+            ).sort();
+            layersData.overPlayerTiles = hiddenLayers.flatMap(
+                mapLayer => mapLayer.getTilesWithin(0, 0, map.width, map.height, {isNotEmpty: true}).map(
+                    tile => readTile(mapLayer, tile, fetchEndDepth(tile))
+                )
+            ).sort();
+            layersData.drawnTiles = readDrawnTiles(
+                {worldView: {x: 0, y: 0, right: map.widthInPixels, bottom: map.heightInPixels}}
+            );
+            layersData.cameraTiles = hiddenLayers.flatMap(
+                mapLayer => mapLayer.cull(scene.cameras.main).map(tile => readTile(mapLayer, tile, fetchEndDepth(tile)))
+            ).sort();
+            layersData.drawnCameraTiles = readDrawnTiles(scene.cameras.main);
             return layersData;
         });
     }
@@ -203,9 +227,6 @@ class SceneInterpolationProbe
         let depth = 0;
         if(-1 !== layer.name.indexOf('below-player')){
             depth = layersData.belowPlayerDepth;
-        }
-        if(-1 !== layer.name.indexOf('over-player')){
-            depth = layersData.mapHeight * layersData.tileHeight / 2 + layer.layerIndex;
         }
         if(-1 !== layer.name.indexOf('change-points')){
             depth = layersData.changePointsDepth;
@@ -239,19 +260,16 @@ class SceneInterpolationProbe
     static async readCoveringLayer(page, tile, coverLayerName)
     {
         return await page.evaluate((args) => {
-            let layers = window.reldens.getActiveScene().layers;
-            let layerIndex = Object.keys(layers).find(
-                index => -1 !== layers[index].layer.name.indexOf(args.coverLayerName)
-                    && layers[index].hasTileAt(args.tile[0], args.tile[1])
+            let scene = window.reldens.getActiveScene();
+            let camera = {worldView: {x: 0, y: 0, right: scene.map.widthInPixels, bottom: scene.map.heightInPixels}};
+            let mapLayer = scene.children.list.find(
+                child => 'TilemapLayer' === child.type && child.visible && child.layer.name.includes(args.coverLayerName)
+                    && child.cull(camera).some(tile => args.tile[0] === tile.x && args.tile[1] === tile.y)
             );
-            if(!layerIndex){
+            if(!mapLayer){
                 return false;
             }
-            return {
-                layerIndex: Number(layerIndex),
-                name: layers[layerIndex].layer.name,
-                depth: layers[layerIndex].depth
-            };
+            return {name: mapLayer.layer.name, depth: mapLayer.depth};
         }, {tile, coverLayerName});
     }
 
