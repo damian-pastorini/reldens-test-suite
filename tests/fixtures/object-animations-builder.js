@@ -6,7 +6,8 @@
  * requested to the Phaser animations manager instead of reading a texture. The sprite context builds the stubs the
  * engine sprite creation uses: a game manager with the given config values, the room preload assets and the active
  * scene; a preloader with the loaded textures, the given frame numbers and the asset loader recording its loads and
- * its complete callbacks; and a scene that finds the created animations by key and creates recording sprites
+ * its complete callbacks, which answers the bottom of a body as its depth and records the asked positions; and a scene
+ * that finds the created animations by key and creates recording sprites
  * (CharacterSpriteBuilder ones, with their tints). The timing context adds what the client timing object uses: the room messages listeners, the sent
  * messages, the input check of the game DOM, and a preloader adding recording texts and graphics with a keyboard that
  * keeps its listeners.
@@ -94,6 +95,18 @@ class ObjectAnimationsBuilder
     }
 
     /**
+     * @param {Array<Array<number>>} depthPositions
+     * @param {number} x
+     * @param {number} bodyBottom
+     * @returns {number}
+     */
+    static recordDepthPosition(depthPositions, x, bodyBottom)
+    {
+        depthPositions.push([x, bodyBottom]);
+        return bodyBottom;
+    }
+
+    /**
      * @param {Object} options
      * @returns {Object}
      */
@@ -105,6 +118,7 @@ class ObjectAnimationsBuilder
             createdAnimations: [],
             loadedSpritesheets: [],
             loadCallbacks: [],
+            depthPositions: [],
             sprites: []
         };
         context.scene = {objectsAnimations: {}, physics: {add: {}}};
@@ -123,7 +137,12 @@ class ObjectAnimationsBuilder
             objectsAnimations: {},
             anims: {textureManager: {list: {}}},
             load: {},
-            map: {tileHeight: ObjectAnimationsBuilder.TILE_HEIGHT}
+            map: {tileHeight: ObjectAnimationsBuilder.TILE_HEIGHT},
+            fetchCharacterDepth: (x, bodyBottom) => ObjectAnimationsBuilder.recordDepthPosition(
+                context.depthPositions,
+                x,
+                bodyBottom
+            )
         };
         for(let textureKey of sc.get(options, 'textureKeys', [])){
             context.preloader.anims.textureManager.list[textureKey] = true;
