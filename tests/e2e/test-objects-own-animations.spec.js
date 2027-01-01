@@ -93,13 +93,14 @@ class TestObjectsOwnAnimations
     static async recordObjectPositions(page, objectKey)
     {
         await page.evaluate((key) => {
-            let objectAnimation = window.reldens.getActiveScene().objectsAnimations[key];
+            let scene = window.reldens.getActiveScene();
+            let objectAnimation = scene.objectsAnimations[key];
             window.e2eObjectPositions = [];
             objectAnimation.sceneSprite.scene.sys.events.on('postupdate', () => window.e2eObjectPositions.push({
                 position: [objectAnimation.x, objectAnimation.y],
                 spritePosition: [objectAnimation.sceneSprite.x, objectAnimation.sceneSprite.y],
                 depth: objectAnimation.sceneSprite.depth,
-                tileHeight: window.reldens.getActiveScene().map.tileHeight
+                bodyDepth: scene.fetchCharacterDepth(objectAnimation.x, objectAnimation.y + scene.map.tileHeight / 2)
             }));
         }, objectKey);
     }
@@ -135,7 +136,7 @@ class TestObjectsOwnAnimations
                 frames.filter(
                     frame => frame.position[0] + positionFix.x !== frame.spritePosition[0]
                         || frame.position[1] + positionFix.y !== frame.spritePosition[1]
-                        || frame.position[1] + frame.tileHeight / 2 !== frame.depth
+                        || frame.bodyDepth !== frame.depth
                 ),
                 'Every NPC frame draws its picture moved by its positionFix, with the depth of its body'
             ).toEqual([]);

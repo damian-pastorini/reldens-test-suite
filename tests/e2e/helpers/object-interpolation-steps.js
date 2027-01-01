@@ -89,7 +89,7 @@ class ObjectInterpolationSteps
         expect(summary.longestPlacedJump, 'The object placement must move its sprite in one frame')
             .toBeGreaterThanOrEqual(Navigation.TILE_SIZE);
         expect(summary.partialMoving, 'The walking object sprite must step toward its moving body').toBeGreaterThan(0);
-        expect(summary.objectDepthMismatches, 'The object sprite depth is the bottom of its body on every frame').toBe(0);
+        expect(summary.objectDepthMismatches, 'The object sprite depth is the one of its body on every frame').toBe(0);
     }
 
 }

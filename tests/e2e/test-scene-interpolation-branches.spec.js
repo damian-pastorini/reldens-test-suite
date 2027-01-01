@@ -14,8 +14,8 @@
  * players reset) every state change places the walking player sprite directly on its state position. The forest map
  * layers get the same depths, and the live registerLayers called on crafted maps registers nothing for a map without
  * layers, skips a layer that fails its creation while the next layers keep registering and gives an over player layer
- * at index 0 the map height in pixels (every over player layer gets its position plus one times that height, so it is
- * drawn over the players). The long run
+ * at index 0 half the map height in pixels (every over player layer gets that half plus its position, so it is drawn
+ * over the players standing on its tiles). The long run
  * videos start in gameplay and explain each check on screen (SceneInterpolationShowcase and
  * SceneInterpolationBranchesShowcase), the normal run keeps its walk and the checks are the same in both runs.
  *
@@ -53,8 +53,7 @@ class TestSceneInterpolationBranches
         layers: {},
         key: 'e2e-crafted-map',
         map: {
-            height: crafted.mapSize.height,
-            tileHeight: crafted.mapSize.tileHeight,
+            heightInPixels: crafted.mapSize.height * crafted.mapSize.tileHeight,
             layers: layersNames.map((name) => ({name})),
             createLayer: (name) => 'e2e-failing-layer' === name ? null : {
                 layer: {name},
@@ -231,15 +230,15 @@ class TestSceneInterpolationBranches
             mapSize: craftedMap,
             layersNamesList: [[], ['ground', 'e2e-failing-layer', 'over-player-last'], ['over-player-first', 'ground']]
         });
-        let mapPixelsHeight = craftedMap.height * craftedMap.tileHeight;
+        let halfMapHeight = craftedMap.height * craftedMap.tileHeight / 2;
         expect(crafted[0], 'A map with zero layers registers nothing').toEqual({registered: false, layers: []});
         expect(crafted[1], 'A failed layer is skipped and the next layers keep registering').toEqual({
             registered: true,
-            layers: [{name: 'ground', depth: 0}, {name: 'over-player-last', depth: 2 * mapPixelsHeight}]
+            layers: [{name: 'ground', depth: 0}, {name: 'over-player-last', depth: halfMapHeight + 1}]
         });
-        expect(crafted[2], 'An over player layer at index 0 gets the map height, over every player').toEqual({
+        expect(crafted[2], 'An over player layer at index 0 gets half the map height').toEqual({
             registered: true,
-            layers: [{name: 'over-player-first', depth: mapPixelsHeight}, {name: 'ground', depth: 0}]
+            layers: [{name: 'over-player-first', depth: halfMapHeight}, {name: 'ground', depth: 0}]
         });
     }
 

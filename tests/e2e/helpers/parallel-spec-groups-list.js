@@ -196,7 +196,7 @@ module.exports.ParallelSpecGroupsList = {
             'test-player-life-animations.spec.js',
             'test-objects-own-animations.spec.js',
             'test-objects-depth-by-players.spec.js',
-            'test-over-player-foot-rows.spec.js',
+            'test-characters-behind-over-player-tiles.spec.js',
             'test-enemy-own-animations.spec.js',
             'test-skill-sprites-rows.spec.js',
             'test-scene-audios-loaded.spec.js',

@@ -3,8 +3,9 @@
  * Reldens - Test Animation Engine Sprites
  *
  * Tests the sprites the AnimationEngine creates for an object: the load on demand, the frame size mismatch, the
- * autoStart, destroyOnComplete and highlight options, the positionFix position and the depth, which is the bottom of
- * the object body (one tile high) when it is created and when it moves, whatever its positionFix and picture height.
+ * autoStart, destroyOnComplete and highlight options, the positionFix position and the depth, which is the one the scene
+ * gives to the bottom of the object body (one tile high) when it is created and when it moves, whatever its positionFix
+ * and picture height.
  *
  */
 
@@ -173,16 +174,27 @@ class TestAnimationEngineSprites extends BaseTest
     async testTheDepthComesFromTheBody()
     {
         await this.test('the depth of an object is the bottom of its body, created and moved', async () => {
+            let movedX = this.doorProps.x + 40;
             let movedY = this.doorProps.y + 20;
             let depths = [{}, {positionFix: false}].map((props) => {
                 let context = this.createDoorEngine({}, props);
                 context.engine.createAnimation();
                 let createdDepth = context.sprites[0].depth;
-                context.engine.updateObjectAndSpritePositions(this.doorProps.x, movedY);
-                return [createdDepth, context.engine.updateObjectDepth(), context.sprites[0].depth];
+                context.engine.updateObjectAndSpritePositions(movedX, movedY);
+                return [
+                    createdDepth,
+                    context.engine.updateObjectDepth(),
+                    context.sprites[0].depth,
+                    context.depthPositions
+                ];
             });
             let halfBody = ObjectAnimationsBuilder.TILE_HEIGHT / 2;
-            let expected = [this.doorProps.y + halfBody, movedY + halfBody, movedY + halfBody];
+            let expected = [
+                this.doorProps.y + halfBody,
+                movedY + halfBody,
+                movedY + halfBody,
+                [[this.doorProps.x, this.doorProps.y + halfBody], [movedX, movedY + halfBody]]
+            ];
             this.assert.deepStrictEqual(depths, [expected, expected]);
         });
     }
